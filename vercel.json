@@ -11,7 +11,9 @@
           "value": "default-src 'self'; script-src 'self' 'sha256-BgEpxJ6qa1Mpqg2NxfP9qvrEnxAxAPHF9X9KqYWpTSk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://mnsbaanu.goatcounter.com; connect-src 'self' https://mnsbaanu.goatcounter.com wss://openplan-collab.mnsbaanu.workers.dev; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
         },
         { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Strict-Transport-Security", "value": "max-age=63072000; includeSubDomains" },
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=()" }
       ]
     }
   ]

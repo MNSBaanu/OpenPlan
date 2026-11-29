@@ -23,6 +23,10 @@ If you imported the repository into Vercel, turn off Vercel's own Git deployment
 Live collaboration needs the small relay in [`collab-server/`](../collab-server/README.md). Build with its address, for example
 `VITE_COLLAB_URL=wss://your-relay.workers.dev npm run build`. Without it, the live-session button is hidden.
 
+## Security headers
+
+The Vercel deployment sends a content security policy, HTTP strict transport security and a permissions policy. See [security headers](security-headers.md) for the current policy and why inline styles are still allowed.
+
 ## Visitor counts
 
 OpenPlan counts visitors with [GoatCounter](https://www.goatcounter.com), a free service that uses no cookies. The script tag is in `index.html`. It counts the landing page (`/`) and the app (`/app`) separately. Project data is never sent.
