@@ -17,7 +17,7 @@ describe('Vercel deployment workflow', () => {
 
   it('keeps main deployments, pull request previews, and fork pull request skips in place', () => {
     expect(workflow).toContain('branches: [main]');
-    expect(workflow).toMatch(/^  pull_request:\s*$/m);
+    expect(workflow).toMatch(/^ {2}pull_request:\s*$/m);
     expect(workflow).toContain("VERCEL_ENV: ${{ github.event_name == 'push' && 'production' || 'preview' }}");
     expect(workflow).toContain("VERCEL_PROD_FLAG: ${{ github.event_name == 'push' && '--prod' || '' }}");
     expect(workflow).toContain("CAN_DEPLOY: ${{ github.event_name == 'push' || (!github.event.pull_request.head.repo.fork && github.actor != 'dependabot[bot]') }}");
