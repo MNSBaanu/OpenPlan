@@ -57,6 +57,7 @@ A failing test prints the step that failed. The suites are in `e2e/`; each one i
 - Do not commit secrets, tokens or personal data. The live-session relay address is public and is the one value that is committed.
 - Commit messages start with a short summary line, such as `fix: keep links on dashed IDs`.
 - Start the pull request description with `Closes #123` when it fixes an issue, so the issue closes by itself when the pull request is merged.
+- When your pull request is merged, the change is saved under your name, so you are credited as the author and appear in the contributors list. For this to work, the email you use in git must be added to your GitHub account.
 
 ## Try live collaboration on your computer
 
