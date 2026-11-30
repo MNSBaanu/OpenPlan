@@ -61,4 +61,11 @@ describe('saved versions', () => {
     expect(msg).toContain('Browser storage is full');
     expect(listVersions().map(v => v.name)).toEqual(['Old']);
   });
+
+  it('says storage is unavailable when writes are blocked', () => {
+    vi.spyOn(localStorage, 'setItem').mockImplementation(() => { throw new DOMException('blocked', 'SecurityError'); });
+    const msg = saveVersion('New', plan());
+    expect(msg).toContain('Browser storage is full or unavailable');
+    expect(listVersions()).toEqual([]);
+  });
 });

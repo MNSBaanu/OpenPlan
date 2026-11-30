@@ -1,6 +1,7 @@
 import OP from '../core';
 import { S, VIEW_NAMES, ask, PREV_STORE, type Store } from '../store';
 import { gridItems } from './grid';
+import { networkSvgString, orgSvgString, wbsSvgString } from './diagramSvg';
 import { toXlsx } from './io/xlsx';
 import { projectFromMspXml } from './io/importMsp';
 import { projectToMspXml } from './io/exportMsp';
@@ -88,28 +89,14 @@ export function printView(o: PrintPrefs) {
   IO.printSVG(svgElement(svg), st.p.name + ' — ' + VIEW_NAMES[st.view], { ...o, ...(st.view === 'gantt' ? { hdr: C.HDR, rowH: C.ROW, tableW: C.TABLE_W } : {}) });
 }
 
-export function scopeRows(st: Store) {
-  if (st.netScope === 'all') return st.s.rows;
-  const r = st.s.rows.find((x: any) => String(x.task.uid) === String(st.netScope));
-  return r ? r.leaves.map((i: number) => st.s.rows[i]) : st.s.rows;
-}
-
 // SVG markup for the current view (null when the view is not a picture).
 export function viewSvgString(st: Store): string | null {
   if (st.view === 'gantt') {
     return C.gantt({ p: st.p, s: st.s, rows: gridItems(st), zoom: st.zoom, critical: st.critical, table: true, flat: st.group !== 'none', baseline: st.showBaseline && !!st.p.baseline }).svg;
   }
-  if (!st.s.rows.length && st.view !== 'org') return null;
-  if (st.view === 'network') {
-    const sr = st.netScope === 'all' ? null : st.s.rows.find((x: any) => String(x.task.uid) === String(st.netScope));
-    const title = sr ? sr.wbs + ' ' + sr.task.name : st.p.name + ' — activity network';
-    return C.network({ p: st.p, s: st.s, rows: scopeRows(st), critical: st.critical, dates: st.netDates, title }).svg;
-  }
-  if (st.view === 'wbs') return C.wbs({ p: st.p, s: st.s, depth: st.wbsDepth }).svg;
-  if (st.view === 'org') {
-    const people = st.p.resources.filter(r => r.kind === 'Work');
-    return people.length ? C.org({ p: { resources: people, currency: st.p.currency } }).svg : null;
-  }
+  if (st.view === 'network') return networkSvgString(st);
+  if (st.view === 'wbs') return wbsSvgString(st);
+  if (st.view === 'org') return orgSvgString(st.p);
   return null;
 }
 

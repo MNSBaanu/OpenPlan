@@ -1,6 +1,7 @@
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import { useApp, useStore, S } from '../store';
-import { runAction, viewSvgString } from '../lib/actions';
+import { runAction } from '../lib/actions';
+import { networkSvgString, orgSvgString, wbsSvgString } from '../lib/diagramSvg';
 import Icon from '../components/Icon';
 
 // Zoomable SVG canvas; clicking a task node selects it and opens the details panel.
@@ -54,8 +55,11 @@ const Empty = ({ title, text }: { title: string; text: string }) => (
 
 export function NetworkView() {
   const st = useApp();
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- viewSvgString reads only the fields listed here
-  const svg = useMemo(() => viewSvgString(st), [st.p, st.s, st.netScope, st.netDates, st.critical, st.view]);
+  const { p, s, netScope, netDates, critical } = st;
+  const svg = useMemo(
+    () => networkSvgString({ p, s, netScope, netDates, critical }),
+    [p, s, netScope, netDates, critical]
+  );
   const tops = st.s.rows.filter((r: any) => r.summary && r.task.level === 1);
   return (
     <div className="view">
@@ -79,8 +83,8 @@ export function NetworkView() {
 
 export function WbsView() {
   const st = useApp();
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- viewSvgString reads only the fields listed here
-  const svg = useMemo(() => viewSvgString(st), [st.p, st.s, st.wbsDepth, st.view]);
+  const { p, s, wbsDepth } = st;
+  const svg = useMemo(() => wbsSvgString({ p, s, wbsDepth }), [p, s, wbsDepth]);
   const maxLv = st.s.rows.reduce((a: number, r: any) => Math.max(a, r.task.level), 1);
   const levels: number[] = [];
   for (let l = 2; l <= Math.max(2, maxLv); l++) levels.push(l);
@@ -100,8 +104,8 @@ export function WbsView() {
 
 export function OrgView() {
   const st = useApp();
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- viewSvgString reads only the fields listed here
-  const svg = useMemo(() => viewSvgString(st), [st.p, st.view]);
+  const { p } = st;
+  const svg = useMemo(() => orgSvgString(p), [p]);
   return (
     <div className="view">
       <div className="view-head"><h1>Team structure</h1><span className="sub">Built from each person’s “Reports to” field</span></div>

@@ -14,21 +14,24 @@ export function listVersions(): Version[] {
   }
 }
 
-function store(list: Version[]) {
-  localStorage.setItem(KEY, JSON.stringify(list));
+function store(list: Version[]): boolean {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(list));
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 // Returns an error message when the version could not be saved.
 export function saveVersion(name: string, p: Project): string | null {
   const v: Version = { id: Date.now().toString(36), name: name.trim() || 'Version', project: p.name, at: new Date().toISOString(), json: JSON.stringify(p) };
-  try {
-    store([v, ...listVersions()].slice(0, MAX));
-    return null;
-  } catch {
+  if (!store([v, ...listVersions()].slice(0, MAX))) {
     return 'Browser storage is full or unavailable. Delete some versions, or save a project file instead.';
   }
+  return null;
 }
 
 export function deleteVersion(id: string) {
-  try { store(listVersions().filter(v => v.id !== id)); } catch { /* storage unavailable */ }
+  store(listVersions().filter(v => v.id !== id));
 }
