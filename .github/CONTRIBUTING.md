@@ -56,6 +56,7 @@ A failing test prints the step that failed. The suites are in `e2e/`; each one i
 - Write plain English in the interface and the docs. Short sentences are best.
 - Do not commit secrets, tokens or personal data. The live-session relay address is public and is the one value that is committed.
 - Commit messages start with a short summary line, such as `fix: keep links on dashed IDs`.
+- Start the pull request description with `Closes #123` when it fixes an issue, so the issue closes by itself when the pull request is merged.
 
 ## Try live collaboration on your computer
 
@@ -70,6 +71,18 @@ In the main folder, build with the relay address and serve it:
 VITE_COLLAB_URL=ws://localhost:8787 npm run build && npm run preview
 ```
 
+## Pick something to work on
+
+- Issues labelled [good first issue](https://github.com/MNSBaanu/OpenPlan/labels/good%20first%20issue) are small and a good place to start. Issues labelled [help wanted](https://github.com/MNSBaanu/OpenPlan/labels/help%20wanted) are open for anyone.
+- Before you start, comment on the issue, for example "I'll take this". This stops two people fixing the same thing. If nobody has replied after a few days, go ahead.
+- Work on a fork and open a pull request when you are ready. Say which issue it fixes.
+
+## Fix something you found yourself
+
+You do not need an issue first for a small fix, such as a typo, a broken label or a clear bug with a short fix. Open a pull request and describe the problem in it.
+
+For anything bigger, such as a new feature, a change to how scheduling works or a large refactor, open an issue first so we can agree on the idea before you spend time on it.
+
 ## Report a problem
 
-Open an issue and use the template. A screenshot, the steps to repeat it, and your browser name help most. For a security problem, see [SECURITY.md](SECURITY.md).
+Open an issue and use the template. A screenshot, the steps to repeat it, and your browser name help most. If you also want to fix it, say so in the issue. For a security problem, see [SECURITY.md](SECURITY.md).
