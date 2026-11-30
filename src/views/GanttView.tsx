@@ -425,8 +425,11 @@ function dragEnd(e: PointerEvent) {
 
 export default function GanttView() {
   const st = useApp();
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- gridItems reads only the fields listed here
-  const list = useMemo(() => gridItems(st), [st.p, st.s, st.filter, st.group, st.sort, st.collapsed]);
+  const { p, s, filter, group, sort, collapsed } = st;
+  const list = useMemo(
+    () => gridItems({ p, s, filter, group, sort, collapsed }),
+    [p, s, filter, group, sort, collapsed]
+  );
   const md = menuData(st);
   const gridRef = useRef<HTMLDivElement>(null);
   const syncing = useRef(false);

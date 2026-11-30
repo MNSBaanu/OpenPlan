@@ -2,6 +2,8 @@ import OP from '../core';
 import type { Store } from '../store';
 import type { Row } from '../types';
 
+export type GridInput = Pick<Store, 'p' | 's' | 'filter' | 'group' | 'sort' | 'collapsed'>;
+
 const U = OP.util, M = OP.model;
 
 /* ---------- columns ---------- */
@@ -115,7 +117,7 @@ export function menuData(st: Store) {
   return { filters, groups, sorts: SORTS };
 }
 
-function matches(st: Store, r: Row) {
+function matches(st: GridInput, r: Row) {
   const f = st.filter, t = r.task;
   if (f === 'all') return true;
   if (f === 'summary') return r.summary;
@@ -134,7 +136,7 @@ function matches(st: Store, r: Row) {
   return true;
 }
 
-function sortKey(st: Store, r: Row): number | string {
+function sortKey(st: GridInput, r: Row): number | string {
   switch (st.sort) {
     case 'start': return r.startDn;
     case 'finish': return r.finishDn;
@@ -147,7 +149,7 @@ function sortKey(st: Store, r: Row): number | string {
   }
 }
 
-function groupKeys(st: Store, r: Row): string[] {
+function groupKeys(st: GridInput, r: Row): string[] {
   const g = st.group, t = r.task;
   if (g === 'critical') return [r.critical ? 'Critical' : 'Not critical'];
   if (g === 'milestone') return [r.milestone ? 'Milestones' : 'Tasks'];
@@ -166,7 +168,7 @@ function groupKeys(st: Store, r: Row): string[] {
 export interface GroupItem { group: true; key: string; label: string; count: number; cost: number; startDn: number; finishDn: number }
 
 // Rows to display, honouring filter, grouping, sorting and collapsed summaries.
-export function gridItems(st: Store): (Row | GroupItem)[] {
+export function gridItems(st: GridInput): (Row | GroupItem)[] {
   const rows: Row[] = st.s.rows;
   const cmp = (a: Row, b: Row) => {
     const x = sortKey(st, a), y = sortKey(st, b);
