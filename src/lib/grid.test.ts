@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { COLS, COL_GROUPS, FILTERS, GROUPS, SORTS, toggleCol } from './grid';
+import OP from '../core';
+import { COLS, COL_GROUPS, FILTERS, GROUPS, SORTS, gridItems, toggleCol } from './grid';
 
 describe('toggleCol', () => {
   it('puts a column that is turned on in its standard place, not at the end', () => {
@@ -42,6 +43,16 @@ describe('toggleCol', () => {
     expect(toggleCol(cols, 'start', true)).not.toBe(cols);
     expect(toggleCol(cols, 'finish', false)).not.toBe(cols);
     expect(cols).toEqual(copy);
+  });
+});
+
+describe('gridItems', () => {
+  it('builds the displayed rows from only the project, schedule and grid settings', () => {
+    const p = OP.model.normalize(OP.demo()), s = OP.schedule(p);
+    const rows = gridItems({ p, s, filter: 'all', group: 'none', sort: 'id', collapsed: {} });
+
+    expect(rows).toHaveLength(s.rows.length);
+    expect(rows.map((r: any) => r.task?.uid || r.key)).toEqual(s.rows.map((r: any) => r.task.uid));
   });
 });
 
