@@ -5,7 +5,9 @@ const workflow = readFileSync(new URL('../.github/workflows/vercel.yml', import.
 
 describe('Vercel deployment workflow', () => {
   it('passes the Vercel token through the environment instead of CLI arguments', () => {
-    expect(workflow).toContain('VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}');
+    // The token is given only to the three Vercel steps, not to the whole job (npm install, tests, build check).
+    expect(workflow.split('VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}')).toHaveLength(4);
+    expect(workflow).not.toMatch(/jobs:[\s\S]*?CAN_DEPLOY:[^\n]*\n\s+VERCEL_TOKEN/);
     expect(workflow).not.toContain('--token=${{ secrets.VERCEL_TOKEN }}');
 
     for (const command of ['vercel pull', 'vercel build', 'vercel deploy']) {
