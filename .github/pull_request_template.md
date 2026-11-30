@@ -2,6 +2,8 @@
 
 <!-- One or two sentences: what does it do, and why? -->
 
+Closes #<!-- issue number, or delete this line if there is no issue -->
+
 ## How I checked it
 
 - [ ] `npm run typecheck`, `npm run lint`, `npm test` and `npm run build` pass
