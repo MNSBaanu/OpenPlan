@@ -1036,6 +1036,8 @@ html, body { overscroll-behavior-y: none; }
      keeps aligning with the SVG chart it scrolls in sync with */
   .split[data-hide="chart"] table.grid { --row: 41px; }
   .split[data-hide="chart"] .caret { width: 40px; height: 40px; }
+  /* the splitter buttons that hide the table or the chart: a finger needs more than 14 x 28 px (seen on a phone turned sideways) */
+  .split-btns button { width: 28px; height: 40px; }
   /* board card move arrows and the resource row buttons: 40 px hit areas, icons stay small */
   .board-move .icon-btn, table.data td.nowrap .icon-btn { width: 40px; height: 40px; }
   /* keep Delete clearly away from Details so a finger cannot hit the wrong one */
