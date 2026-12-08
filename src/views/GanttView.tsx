@@ -484,7 +484,7 @@ export default function GanttView() {
 
   const conflicts = st.s.rows.filter((r: Row) => r.conflict).length;
   const sync = (from: HTMLDivElement | null, to: HTMLDivElement | null) => {
-    if (!from || !to) return;
+    if (!from || !to || !to.clientHeight) return;
     if (Math.abs(to.scrollTop - from.scrollTop) > 0.5) to.scrollTop = from.scrollTop;
     if (Math.abs(to.scrollTop - from.scrollTop) > 0.5) from.scrollTop = to.scrollTop;
   };
