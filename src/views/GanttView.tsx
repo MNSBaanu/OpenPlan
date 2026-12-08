@@ -22,6 +22,8 @@ export function scrollToSelected() {
   chartEl.scrollLeft = Math.max(0, chartGeom.X(r ? r.startDn : st.s.startDn) - 60);
 }
 
+let tabFromNew = false;
+
 function taskUids(st: Store) { return gridItems(st).filter((x): x is Row => !(x as GroupItem).group).map(r => r.task.uid); }
 
 function clickSelect(uid: number, e: { shiftKey: boolean; ctrlKey: boolean; metaKey: boolean }) {
@@ -217,9 +219,17 @@ function Grid({ st, list }: { st: Store; list: (Row | GroupItem)[] }) {
           {st.filter === 'all' && st.group === 'none' && (
             <tr className="newrow">
               <td className="id">{st.p.tasks.length + 1}</td><td />
-              <td><div className="namecell" style={{ paddingLeft: 4 }}><span className="caret none" />
+              <td onKeyDownCapture={e => {
+                const inp = e.target as HTMLInputElement;
+                if (e.key === 'Tab' && !e.shiftKey && inp.value.trim()) { e.preventDefault(); tabFromNew = true; inp.blur(); }
+              }}><div className="namecell" style={{ paddingLeft: 4 }}><span className="caret none" />
                 <Field className="cell" fk="new" value="" placeholder="Type a new task name and press Enter…" spellCheck={false}
-                  onCommit={v => { if (v.trim()) ops.addTaskNamed(v.trim()); return false; }} onNav={() => focusKey('new', false)} />
+                  onCommit={v => {
+                    const toDuration = tabFromNew;
+                    tabFromNew = false;
+                    if (v.trim()) { const uid = ops.addTaskNamed(v.trim()); if (toDuration) focusKey(uid + ':duration'); }
+                    return false;
+                  }} onNav={() => focusKey('new', false)} />
               </div></td>
               <td colSpan={Math.max(1, ks.length - 3)} />
             </tr>
@@ -432,7 +442,6 @@ export default function GanttView() {
   );
   const md = menuData(st);
   const gridRef = useRef<HTMLDivElement>(null);
-  const syncing = useRef(false);
 
   // A finger that lifts outside the pane still ends its pinch there.
   useEffect(() => {
@@ -476,10 +485,14 @@ export default function GanttView() {
   const conflicts = st.s.rows.filter((r: Row) => r.conflict).length;
   const sync = (from: HTMLDivElement | null, to: HTMLDivElement | null) => {
     if (!from || !to) return;
-    if (syncing.current) { syncing.current = false; return; }
-    syncing.current = true;
-    to.scrollTop = from.scrollTop;
+    if (Math.abs(to.scrollTop - from.scrollTop) > 0.5) to.scrollTop = from.scrollTop;
+    if (Math.abs(to.scrollTop - from.scrollTop) > 0.5) from.scrollTop = to.scrollTop;
   };
+  const pinHead = (pane: HTMLDivElement | null) => {
+    const head = pane?.querySelector('.ghead');
+    if (head) head.setAttribute('transform', 'translate(0,' + pane!.scrollTop + ')');
+  };
+  useLayoutEffect(() => { pinHead(chartEl); }, [g]);
 
   const hide = st.ganttHide;
   const startSplit = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -546,7 +559,7 @@ export default function GanttView() {
           </div>
         </div>
         <div className="chart-pane" ref={el => { chartEl = el; }}
-          onScroll={e => sync(e.currentTarget, gridRef.current)}
+          onScroll={e => { pinHead(e.currentTarget); sync(e.currentTarget, gridRef.current); }}
           onClick={onChartClick}
           onDoubleClick={e => { if ((e.target as Element).closest('.gbar')) st.setUI({ drawer: true }); }}
           onKeyDown={e => {
