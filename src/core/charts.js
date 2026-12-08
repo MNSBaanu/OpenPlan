@@ -71,7 +71,8 @@ OP.charts = (function () {
       '<marker id="ahc" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="ah c" d="M0,0L8,4L0,8z"/></marker></defs>');
 
     // Non-working day shading and header
-    h.push('<rect class="hdr" x="0" y="0" width="' + W + '" height="' + HDR + '"/>');
+    var hd = [], both = function (str) { h.push(str); hd.push(str); };
+    both('<rect class="hdr" x="0" y="0" width="' + W + '" height="' + HDR + '"/>');
     for (var dn = start; dn < end; dn++) {
       if (ppd >= 10 && !cal.isWorking(dn)) h.push('<rect class="wk" x="' + X(dn) + '" y="' + HDR + '" width="' + ppd + '" height="' + (H - HDR) + '"/>');
     }
@@ -94,15 +95,16 @@ OP.charts = (function () {
     }
     top.forEach(function (t, i) {
       var x = X(t[0]), nx = i + 1 < top.length ? X(top[i + 1][0]) : W;
-      h.push('<line class="gls" x1="' + x + '" y1="0" x2="' + x + '" y2="' + HDR + '"/>');
-      if (nx - x > t[1].length * 6.5 + 10) h.push('<text class="b sm" x="' + (x + 6) + '" y="14">' + esc(t[1]) + '</text>');
+      both('<line class="gls" x1="' + x + '" y1="0" x2="' + x + '" y2="' + HDR + '"/>');
+      if (nx - x > t[1].length * 6.5 + 10) both('<text class="b sm" x="' + (x + 6) + '" y="14">' + esc(t[1]) + '</text>');
     });
     bot.forEach(function (b) {
       var x = X(b[0]);
       h.push('<line class="gl" x1="' + x + '" y1="20" x2="' + x + '" y2="' + H + '"/>');
-      h.push('<text class="m sm" x="' + (x + 4) + '" y="34">' + esc(b[1]) + '</text>');
+      hd.push('<line class="gl" x1="' + x + '" y1="20" x2="' + x + '" y2="' + HDR + '"/>');
+      both('<text class="m sm" x="' + (x + 4) + '" y="34">' + esc(b[1]) + '</text>');
     });
-    h.push('<line class="gls" x1="0" y1="20" x2="' + W + '" y2="20"/><line class="gls" x1="0" y1="' + HDR + '" x2="' + W + '" y2="' + HDR + '"/>');
+    both('<line class="gls" x1="0" y1="20" x2="' + W + '" y2="20"/><line class="gls" x1="0" y1="' + HDR + '" x2="' + W + '" y2="' + HDR + '"/>');
 
     // Table (image export only)
     if (o.table) {
@@ -222,6 +224,7 @@ OP.charts = (function () {
       var sxl = X(s.statusDn) + ppd;
       h.push('<line class="gstat" x1="' + sxl + '" y1="' + HDR + '" x2="' + sxl + '" y2="' + H + '"/><text class="sm gstat-t" x="' + (sxl + 4) + '" y="' + (HDR + 11) + '">Status date</text>');
     }
+    if (o.edit) h.push('<g class="ghead">' + hd.join('') + '</g>');
     h.push('</svg>');
     return { svg: h.join(''), X: X, ppd: ppd, start: start, tableWidth: tw, pos: pos };
   }

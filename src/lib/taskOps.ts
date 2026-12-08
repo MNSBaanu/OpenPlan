@@ -129,6 +129,7 @@ export function addTaskNamed(name: string) {
   let uid = 0;
   st.commit(pp => { const t = M.newTask(pp, { name, level: lvl }); uid = t.uid; pp.tasks.push(t); });
   st.select([uid], uid);
+  return uid;
 }
 
 export function indent(dir: 1 | -1) {
@@ -224,8 +225,22 @@ export function markPercent(v: number) {
 }
 
 // Set progress on every task to what the plan says should be done by the status date.
+type OnTrackMark = { uid: any; prev: [any, any, any]; set: [any, any, any] };
+
 export function updateAsScheduled() {
   const st = S(), s = st.s, statusIdx = s.cal.finishIndex(s.statusDn);
+  const fields = (t: any): [any, any, any] => [t.percent, t.actualStart, t.actualFinish];
+  const same = (a: any[], b: any[]) => a.every((v, i) => (v || '') === (b[i] || ''));
+  const marks: OnTrackMark[] | undefined = (st.p as any).onTrackMarks;
+  if (marks?.length && marks.every(m => { const t = findTask(st.p, m.uid); return t && same(fields(t), m.set); })) {
+    st.commit(p => {
+      marks.forEach(m => { const t = findTask(p, m.uid); [t.percent, t.actualStart, t.actualFinish] = m.prev; });
+      delete (p as any).onTrackMarks;
+    });
+    st.toast('Removed on-track progress from ' + marks.length + ' tasks');
+    return;
+  }
+  const changed: OnTrackMark[] = [];
   let n = 0;
   st.commit(p => {
     s.rows.forEach((r: any) => {
@@ -234,12 +249,15 @@ export function updateAsScheduled() {
       let pct = sp > 0 ? Math.max(0, Math.min(1, (statusIdx - r.es) / sp)) : (statusIdx >= r.es ? 1 : 0);
       pct = Math.round(pct * 100);
       if (pct <= (+t.percent || 0)) return;
+      const prev = fields(t);
       t.percent = pct; n++;
       if (!t.actualStart) t.actualStart = U.iso(r.startDn);
       if (pct >= 100 && !t.actualFinish) t.actualFinish = U.iso(r.finishDn);
+      changed.push({ uid: r.task.uid, prev, set: fields(t) });
     });
+    if (changed.length) (p as any).onTrackMarks = changed;
   });
-  st.toast(n ? 'Updated ' + n + ' tasks to ' + U.fmt(s.statusDn) : 'Nothing to update — tasks are already at or ahead of the status date.');
+  st.toast(n ? 'Updated ' + n + ' tasks to ' + U.fmt(s.statusDn) : 'Nothing to update — tasks are already at or ahead of the status date. To clear progress, select tasks and click 0%.');
 }
 
 export function setBaseline() {

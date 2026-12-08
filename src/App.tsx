@@ -29,6 +29,8 @@ function onKeyDown(e: KeyboardEvent) {
   if (mod && !editing && key === 'y') { e.preventDefault(); st.redoAct(); return; }
   if (e.key === 'Escape' && st.menu) { st.setUI({ menu: null }); return; }
   if (st.view !== 'gantt') return;
+  const inp = e.target as HTMLInputElement, cellAllSelected = tag === 'input' && !!inp.dataset.fk && inp.selectionStart === 0 && inp.selectionEnd === inp.value.length;
+  if (mod && (!editing || cellAllSelected) && key === 'a') { e.preventDefault(); const all = st.s.rows.map((r: any) => r.task.uid); st.select(all, all[0]); return; }
   if (e.altKey && e.shiftKey && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
     e.preventDefault();
     const fk = (document.activeElement as HTMLElement | null)?.dataset?.fk;
