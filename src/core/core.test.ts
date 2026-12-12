@@ -65,6 +65,19 @@ describe('predecessor parsing', () => {
     ]);
     expect(res.errors).toEqual(['3FF-1d', 'x', '9']);
   });
+
+  it('keeps one link per task and reports a repeated task', () => {
+    const { p } = plan([{ name: 'A', duration: 1 }, { name: 'B', duration: 1 }, { name: 'C', duration: 1 }]);
+    const res = M.parsePreds(p, '1, 1', p.tasks[2].uid);
+    expect(res.preds).toEqual([{ uid: p.tasks[0].uid, type: 'FS', lag: 0 }]);
+    expect(res.errors).toEqual(['1']);
+    const mixed = M.parsePreds(p, '1, 2SS, 1FF+2d', p.tasks[2].uid);
+    expect(mixed.preds).toEqual([
+      { uid: p.tasks[0].uid, type: 'FS', lag: 0 },
+      { uid: p.tasks[1].uid, type: 'SS', lag: 0 }
+    ]);
+    expect(mixed.errors).toEqual(['1FF+2d']);
+  });
 });
 
 describe('project files', () => {

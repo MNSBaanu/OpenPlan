@@ -310,7 +310,7 @@ OP.model = (function () {
 
   // "3, 5SS+2d, 7FF-1" -> [{uid, type, lag}] using row IDs (1-based) like MS Project.
   function parsePreds(p, text, selfUid) {
-    var out = [], errors = [];
+    var out = [], errors = [], seen = {};
     String(text || '').split(/[,;]/).forEach(function (part) {
       part = part.trim();
       if (!part) return;
@@ -320,6 +320,9 @@ OP.model = (function () {
       if (!t || t.uid === selfUid) { errors.push(part); return; }
       var lag = m[3] ? (m[3] === '-' ? -1 : 1) * +m[4] : 0;
       if (Math.abs(lag) > MAX_DAYS) { errors.push(part); return; }
+      // Only one link between two tasks: keep the first and report the repeats.
+      if (seen[t.uid]) { errors.push(part); return; }
+      seen[t.uid] = true;
       out.push({ uid: t.uid, type: (m[2] || 'FS').toUpperCase(), lag: lag });
     });
     return { preds: out, errors: errors };
