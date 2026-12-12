@@ -5,8 +5,31 @@ import type { Project } from '../types';
 // the part of a URL after "#" is not sent with requests.
 export const SHARE_PREFIX = '#plan=';
 
-async function pipe(bytes: Uint8Array<ArrayBuffer>, stream: CompressionStream | DecompressionStream) {
-  return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+// Decompressed share links past this size are refused while they are still being read, so a
+// link built to expand hugely (deflate shrinks repetitive data about 1000 times) cannot
+// freeze the tab before the user is asked. Far larger than any real plan.
+export const MAX_DECOMPRESSED_PLAN_BYTES = 50 * 1024 * 1024;
+
+async function pipe(bytes: Uint8Array<ArrayBuffer>, stream: CompressionStream | DecompressionStream, maxBytes?: number) {
+  const readable = new Blob([bytes]).stream().pipeThrough(stream);
+  if (maxBytes === undefined) return new Uint8Array(await new Response(readable).arrayBuffer());
+  const reader = readable.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > maxBytes) {
+      try { await reader.cancel(); } catch { /* already stopping */ }
+      throw new Error('This share link is too large: it expands past the size limit.');
+    }
+    chunks.push(value);
+  }
+  const out = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) { out.set(chunk, offset); offset += chunk.byteLength; }
+  return out;
 }
 
 function toBase64Url(bytes: Uint8Array) {
@@ -25,7 +48,7 @@ export async function encodePlan(p: Project) {
 }
 
 export async function decodePlan(data: string): Promise<Project> {
-  const bytes = await pipe(fromBase64Url(data), new DecompressionStream('deflate-raw'));
+  const bytes = await pipe(fromBase64Url(data), new DecompressionStream('deflate-raw'), MAX_DECOMPRESSED_PLAN_BYTES);
   return OP.io.fromJSON(new TextDecoder().decode(bytes));
 }
 
