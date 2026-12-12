@@ -370,11 +370,16 @@ OP.model = (function () {
   }
 
   // Standard hourly rate in force on a given day (rate table entries override the base rate from their date).
+  // The rate on day dn: the rate change with the latest date on or before dn, whatever the order
+  // of the list (a plan loaded from a file or a live session can keep it unsorted), else the base rate.
   function rateOn(res, dn) {
-    var rate = +res.rate || 0;
+    var rate = +res.rate || 0, latest = null;
     (res.rates || []).forEach(function (e) {
       var from = OP.util.parseDate(e.from);
-      if (from != null && from <= dn) rate = +e.rate || 0;
+      if (from != null && from <= dn && (latest == null || from >= latest)) {
+        latest = from;
+        rate = +e.rate || 0;
+      }
     });
     return rate;
   }
