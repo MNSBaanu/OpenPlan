@@ -44,6 +44,19 @@ jobs:
         run: npm ci
         working-directory: collab-server
 
+      - name: Run the relay protocol test
+        working-directory: collab-server
+        run: |
+          setsid npx wrangler dev --port 8787 --var ALLOWED_ORIGINS:http://localhost:4173 > /tmp/relay-protocol.log 2>&1 &
+          RELAY_PID=$!
+          trap 'kill -- -"$RELAY_PID" 2>/dev/null || true' EXIT
+          for i in $(seq 1 60); do
+            curl -sf http://localhost:8787/ > /dev/null && break
+            sleep 1
+          done
+          curl -sf http://localhost:8787/ > /dev/null || { echo "relay did not come up"; exit 1; }
+          npm test
+
       - name: Install the browser
         run: npx playwright install --with-deps chromium
 
