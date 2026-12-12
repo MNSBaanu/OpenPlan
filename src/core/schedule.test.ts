@@ -271,6 +271,27 @@ describe('resources and cost', () => {
     expect(OP.schedule(p).resStats[p.resources[0].uid].over).toBe(false);
   });
 
+  it('does not flag two half-day tasks done one after the other', () => {
+    const { p } = plan([{ name: 'A', duration: 0.5 }, { name: 'B', duration: 0.5, preds: '1' }], q => { q.resources.push(M.newResource(q, { name: 'Ann' })); });
+    p.tasks.forEach((t: any) => t.assignments.push({ res: p.resources[0].uid, units: 100 }));
+    const s = OP.schedule(p);
+    expect(s.resStats[p.resources[0].uid].over).toBe(false);
+    // Peak is the busiest day's booked share: two half-days at 100% fill one day.
+    expect(s.resStats[p.resources[0].uid].peak).toBe(100);
+  });
+
+  it('still flags a half-day task overlapping a full-day task', () => {
+    const { p } = plan([{ name: 'A', duration: 0.5 }, { name: 'B', duration: 1 }], q => { q.resources.push(M.newResource(q, { name: 'Ann' })); });
+    p.tasks.forEach((t: any) => t.assignments.push({ res: p.resources[0].uid, units: 100 }));
+    expect(OP.schedule(p).resStats[p.resources[0].uid].over).toBe(true);
+  });
+
+  it('leaves sequential half-day tasks alone when leveling', () => {
+    const { p } = plan([{ name: 'A', duration: 0.5 }, { name: 'B', duration: 0.5, preds: '1' }], q => { q.resources.push(M.newResource(q, { name: 'Ann' })); });
+    p.tasks.forEach((t: any) => t.assignments.push({ res: p.resources[0].uid, units: 100 }));
+    expect(OP.level(p)).toEqual({ moved: 0, unresolved: [] });
+  });
+
   it('counts a vacation day as no capacity', () => {
     const { p } = plan([{ name: 'A', duration: 1 }], q => { q.resources.push(M.newResource(q, { name: 'Ann', vacations: [START] })); });
     p.tasks[0].assignments.push({ res: p.resources[0].uid, units: 100 });
