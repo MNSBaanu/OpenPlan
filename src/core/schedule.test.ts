@@ -245,6 +245,16 @@ describe('resources and cost', () => {
     expect(row(assign(p, 100), 'A').cost).toBe(80 + 160); // Monday at 10, Tuesday at 20
   });
 
+  it('uses the latest rate change whatever the order of the list', () => {
+    // A plan loaded from a file can keep the rate changes out of date order.
+    const rates = [{ from: '2026-06-01', rate: 30 }, { from: '2026-02-01', rate: 20 }];
+    const { p } = withResource({ rate: 10, rates }, 100, { duration: 1 }, q => { q.start = '2026-07-01'; });
+    expect(row(assign(p, 100), 'A').cost).toBe(240); // 8 h x 30
+    const res = p.resources[0];
+    expect(M.rateOn(res, U.parseDate('2026-03-02'))).toBe(20);
+    expect(M.rateOn(res, U.parseDate('2026-01-05'))).toBe(10);
+  });
+
   it('costs materials by quantity and cost resources by amount', () => {
     const { p } = plan([{ name: 'A', duration: 2, fixedCost: 100 }], q => {
       q.resources.push(M.newResource(q, { name: 'Bricks', kind: 'Material', rate: 5 }));
