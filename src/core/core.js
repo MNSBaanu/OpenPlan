@@ -629,7 +629,7 @@ OP.schedule = function (p, opts) {
         for (var day = Math.floor(sg[0]); day < Math.ceil(sg[1]); day++) {
           var frac = Math.min(sg[1], day + 1) - Math.max(sg[0], day);
           if (frac <= 0) continue;
-          load[res.uid][day] = (load[res.uid][day] || 0) + as.units;
+          load[res.uid][day] = (load[res.uid][day] || 0) + as.units * frac;
           (contrib[res.uid][day] = contrib[res.uid][day] || []).push(r.i);
           var c = perDay * frac * M.rateOn(res, cal.date(day));
           r.cost += c;
@@ -823,8 +823,11 @@ function levelPass(p, movedSet, s) {
       return work.every(function (a) {
         var st = s.resStats[a.res], U = usage[a.res];
         return rel.every(function (sg) {
-          for (var d = Math.floor(r.es + dir * k + sg[0]); d < Math.ceil(r.es + dir * k + sg[1]); d++) {
-            if ((U[d] || 0) + a.units > st.capOn(d) + 1e-9) return false;
+          var b0 = r.es + dir * k + sg[0], b1 = r.es + dir * k + sg[1];
+          for (var d = Math.floor(b0); d < Math.ceil(b1); d++) {
+            var frac = Math.min(b1, d + 1) - Math.max(b0, d);
+            if (frac <= 0) continue;
+            if ((U[d] || 0) + a.units * frac > st.capOn(d) + 1e-9) return false;
           }
           return true;
         });
@@ -836,7 +839,11 @@ function levelPass(p, movedSet, s) {
     if (k) { t.levelDelay = (+t.levelDelay || 0) + k; movedSet[t.uid] = true; }
     work.forEach(function (a) {
       rel.forEach(function (sg) {
-        for (var d = Math.floor(r.es + dir * k + sg[0]); d < Math.ceil(r.es + dir * k + sg[1]); d++) usage[a.res][d] = (usage[a.res][d] || 0) + a.units;
+        var b0 = r.es + dir * k + sg[0], b1 = r.es + dir * k + sg[1];
+        for (var d = Math.floor(b0); d < Math.ceil(b1); d++) {
+          var frac = Math.min(b1, d + 1) - Math.max(b0, d);
+          if (frac > 0) usage[a.res][d] = (usage[a.res][d] || 0) + a.units * frac;
+        }
       });
     });
     placed[r.i] = true;
