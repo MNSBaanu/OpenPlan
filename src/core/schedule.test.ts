@@ -271,6 +271,16 @@ describe('resources and cost', () => {
     expect(OP.schedule(p).resStats[p.resources[0].uid].over).toBe(false);
   });
 
+  it('does not flag two half-day tasks that share a day as overallocated', () => {
+    const { p } = plan([{ name: 'A', duration: 0.5 }, { name: 'B', duration: 0.5, preds: '1' }], q => { q.resources.push(M.newResource(q, { name: 'Ann' })); });
+    p.tasks.forEach((t: any) => t.assignments.push({ res: p.resources[0].uid, units: 100 }));
+    const s = OP.schedule(p);
+    expect(s.resStats[p.resources[0].uid].over).toBe(false);
+    expect(s.resStats[p.resources[0].uid].peak).toBe(100);
+    expect(row(s, 'A').over).toBe(false);
+    expect(row(s, 'B').over).toBe(false);
+  });
+
   it('counts a vacation day as no capacity', () => {
     const { p } = plan([{ name: 'A', duration: 1 }], q => { q.resources.push(M.newResource(q, { name: 'Ann', vacations: [START] })); });
     p.tasks[0].assignments.push({ res: p.resources[0].uid, units: 100 });
@@ -302,6 +312,12 @@ describe('resource leveling', () => {
 
   it('leaves a plan with no clashes alone', () => {
     const { p } = plan([{ name: 'A', duration: 2 }, { name: 'B', duration: 2, preds: '1' }]);
+    expect(OP.level(p)).toEqual({ moved: 0, unresolved: [] });
+  });
+
+  it('does not move two half-day tasks that share a day', () => {
+    const { p } = plan([{ name: 'A', duration: 0.5 }, { name: 'B', duration: 0.5, preds: '1' }], q => { q.resources.push(M.newResource(q, { name: 'Ann' })); });
+    p.tasks.forEach((t: any) => t.assignments.push({ res: p.resources[0].uid, units: 100 }));
     expect(OP.level(p)).toEqual({ moved: 0, unresolved: [] });
   });
 
