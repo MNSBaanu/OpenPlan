@@ -40,7 +40,9 @@ function onKeyDown(e: KeyboardEvent) {
   }
   // Insert does nothing in a text box, so it can add a task even while the cursor is in a task cell.
   if (editing && !(e.key === 'Insert' && (e.target as HTMLElement).classList.contains('cell'))) return;
-  if (e.key === 'Delete') { e.preventDefault(); ops.deleteSelected(); }
+  // A Mac keyboard's "delete" key sends Backspace and it has no Delete or Insert key (#85). Outside a text
+  // field Backspace deletes the selected tasks too; in a field it still only deletes a letter.
+  if (e.key === 'Delete' || (e.key === 'Backspace' && !mod && !(e.target as HTMLElement).isContentEditable)) { e.preventDefault(); ops.deleteSelected(); }
   else if (e.key === 'Insert') { e.preventDefault(); ops.addTask(false); }
 }
 
