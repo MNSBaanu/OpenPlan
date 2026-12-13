@@ -47,7 +47,7 @@ async function all(path) {
 
 // "---\ntitle: ...\nlabels: a, b\n---\nbody"
 function parseQueueFile(file) {
-  const text = readFileSync(join(QUEUE_DIR, file), 'utf8').replace(/^﻿/, '');
+  const text = readFileSync(join(QUEUE_DIR, file), 'utf8').replace(/^\uFEFF/, '');
   const m = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/.exec(text);
   if (!m) throw new Error(file + ': missing the --- header with a title and labels');
   const head = Object.fromEntries(m[1].split(/\r?\n/).filter(Boolean).map(line => {
