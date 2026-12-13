@@ -15,8 +15,9 @@ const target = Number(process.env.TARGET || 10);
 const dryRun = process.env.DRY_RUN === '1';
 
 if (!token) {
-  console.error('::error::The ISSUE_QUEUE_TOKEN secret is not set, so no issues can be posted. See .github/issue-queue/README.md.');
-  process.exit(1);
+  // Not an error, so the workflow does not fail (and email the maintainer) on every issue comment before setup.
+  console.log('::warning::The ISSUE_QUEUE_TOKEN secret is not set, so no issues were posted. See .github/issue-queue/README.md.');
+  process.exit(0);
 }
 if (!repo) { console.error('::error::GITHUB_REPOSITORY is not set.'); process.exit(1); }
 

@@ -23,4 +23,4 @@ The issue description, in Markdown.
 
 ## Setup
 
-The issues are posted with the `ISSUE_QUEUE_TOKEN` secret, so they show as opened by the token's owner. It needs a fine-grained personal access token with access to this repository only and the **Issues: Read and write** permission. Without it the workflow fails and posts nothing.
+The issues are posted with the `ISSUE_QUEUE_TOKEN` secret, so they show as opened by the token's owner. It needs a fine-grained personal access token with access to this repository only and the **Issues: Read and write** permission. Without it the workflow posts nothing and shows a warning in the Actions tab.
