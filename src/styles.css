@@ -630,6 +630,9 @@ kbd { font: var(--fs-xs) Consolas, monospace; border: 1px solid var(--border-str
 .lp-footer a { color: var(--text-muted); text-decoration: none; }
 .lp-footer a:hover { color: var(--text); text-decoration: underline; }
 .lp-footer .lp-brand { color: var(--text); text-decoration: none; }
+.lp-footer .lp-foot-badge { display: inline-flex; line-height: 0; }
+.lp-footer .lp-foot-badge:hover { text-decoration: none; opacity: .85; }
+.lp-foot-badge img { max-width: 100%; height: auto; }
 
 @media (max-width: 900px) {
   .lp-bento, .lp-cols { grid-template-columns: minmax(0, 1fr); }

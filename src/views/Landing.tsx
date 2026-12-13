@@ -294,6 +294,9 @@ export default function Landing() {
           <a href={REPO + '/blob/main/LICENSE'} target="_blank" rel="noreferrer">MIT License</a>
         </nav>
         <p className="lp-foot-credit">Made by <a href="https://github.com/MNSBaanu" target="_blank" rel="noreferrer">MNS Baanu</a></p>
+        <a className="lp-foot-badge" href="https://builtlist.space/products/openplan?utm_source=badge&utm_medium=embed&utm_campaign=listed" target="_blank" rel="noopener">
+          <img src="https://builtlist.space/badges/listed-dark.png" width={250} height={68} alt="Listed on BuiltList" />
+        </a>
       </footer>
     </div>
   );
