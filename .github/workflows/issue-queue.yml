@@ -1,0 +1,43 @@
+# Keeps 10 issues available for contributors: when fewer are open and unclaimed, posts the next ones
+# from .github/issue-queue/. The issues are opened with the ISSUE_QUEUE_TOKEN secret, so they show as
+# opened by its owner. See .github/issue-queue/README.md.
+name: Issue queue
+
+on:
+  issues:
+    types: [closed, assigned, labeled, unlabeled]
+  issue_comment:
+    types: [created]
+  push:
+    branches: [main]
+    paths: ['.github/issue-queue/**']
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One run at a time, so two runs never post the same issue.
+concurrency:
+  group: issue-queue
+  cancel-in-progress: false
+
+jobs:
+  top-up:
+    # Comments on pull requests do not change the issue count.
+    if: github.event_name != 'issue_comment' || !github.event.issue.pull_request
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          sparse-checkout: .github
+          persist-credentials: false
+
+      - name: Post issues from the queue
+        run: node .github/scripts/issue-queue.mjs
+        env:
+          GH_TOKEN: ${{ secrets.ISSUE_QUEUE_TOKEN }}
+          TARGET: '10'
