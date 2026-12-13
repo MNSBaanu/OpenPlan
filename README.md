@@ -70,7 +70,8 @@ To host your own copy, see [docs/deploy.md](docs/deploy.md).
 | Ctrl+S | Save |
 | Ctrl+P | Print |
 | Ctrl+Z / Ctrl+Y | Undo / redo |
-| Insert / Delete | Add / delete a task |
+| Insert | Add a task |
+| Delete or Backspace (the Mac delete key) | Delete the selected tasks |
 | Alt+Shift+→ / ← | Indent / outdent |
 | ↑ / ↓ | Move between rows |
 | Ctrl+F1 | Hide or show the toolbar |
