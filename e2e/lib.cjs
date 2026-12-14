@@ -15,7 +15,9 @@ exports.fresh = async (b, opts = {}) => {
   });
   const pg = await ctx.newPage(); pg.setDefaultTimeout(6000); pg.errors = [];
   pg.on('pageerror', e => pg.errors.push('PAGEERROR ' + e.message));
-  pg.on('console', m => { if (m.type() === 'error') pg.errors.push('CONSOLE ' + m.text().slice(0, 200)); });
+  // A file from another site that fails to load (such as the BuiltList badge on the landing page) is not the app's error.
+  const outside = m => /^Failed to load resource/.test(m.text()) && !/^https?:\/\/localhost:4173\//.test(m.location().url || 'http://localhost:4173/');
+  pg.on('console', m => { if (m.type() === 'error' && !outside(m)) pg.errors.push('CONSOLE ' + m.text().slice(0, 200)); });
   return pg;
 };
 exports.open = async (pg, hash = '#app') => { await pg.goto('http://localhost:4173/' + hash); await pg.waitForSelector(hash === '#app' ? '.ribbon-tabs' : '.landing'); await pg.waitForTimeout(400); };
