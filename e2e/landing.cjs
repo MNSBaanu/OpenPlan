@@ -1,7 +1,9 @@
 // End-to-end test: drives the built app in a real browser. Run all suites with `npm run e2e`.
 const L = require('./lib.cjs'); const { step, eq, ok } = L;
 (async () => {
-  const b = await L.launch(); const pg = await L.fresh(b); const failed = []; pg.on('requestfailed', r => failed.push(r.url())); await L.open(pg, '');
+  const b = await L.launch(); const pg = await L.fresh(b); const failed = [];
+  // Only the app's own files count: an outside image such as the BuiltList badge can fail to load on the test machine.
+  pg.on('requestfailed', r => { if (new URL(r.url()).host === 'localhost:4173') failed.push(r.url()); }); await L.open(pg, '');
   await step('landing: 5 preview tabs each show a loaded, full-size screenshot', async () => { const seen = [];
     for (const t of ['Gantt chart', 'Network diagram', 'WBS', 'Budget', 'Reports']) { await pg.locator('.lp-tabs button', { hasText: t }).click(); await pg.waitForTimeout(500); seen.push(await pg.evaluate(() => { const i = document.querySelector('.lp-shot img'); return i && i.complete && i.naturalWidth === 2400 && i.alt.length > 40 ? 'ok' : 'BROKEN'; })); }
     eq(seen, ['ok', 'ok', 'ok', 'ok', 'ok']); });
