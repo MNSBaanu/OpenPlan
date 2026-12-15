@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import OP from '../core';
 import { S, ask } from '../store';
 import Icon from '../components/Icon';
+import { TEMPLATES, fromTemplate, type Template } from '../lib/templates';
 
 const REPO = 'https://github.com/MNSBaanu/OpenPlan';
 // The page title from index.html; the app replaces it with the project name.
@@ -17,55 +18,53 @@ function openSample() {
   }, 'Open sample');
 }
 
+function openTemplate(t: Template) {
+  ask('Start a new plan from the “' + t.name + '” template? Your current plan can be restored with Undo.', () => {
+    S().replaceProject(fromTemplate(t), t.name + ' template loaded');
+    enterApp();
+  }, 'Use template');
+}
+
 const TRUST: [string, string][] = [
-  ['check', 'Free forever'],
+  ['check', 'Free and open source'],
   ['shield', 'No sign-up'],
   ['bolt', 'Works offline'],
-  ['save', 'Data stays on your computer']
+  ['save', 'Plans stay on your device']
 ];
 
-const STATS: [string, string][] = [['8', 'views of one plan'], ['11', 'ready-made reports'], ['4', 'dependency link types'], ['6', 'project templates']];
-
-const STEPS: [string, string, string][] = [
-  ['table', 'List the work', 'Type your tasks and durations, then indent them into phases. That outline becomes your WBS.'],
-  ['link', 'Link the tasks', 'Say which task depends on which. OpenPlan schedules everything and finds the critical path.'],
-  ['users', 'Add people and costs', 'Assign team members, rates and materials. Overloaded people are flagged and costs are totalled.'],
-  ['download', 'Export the results', 'Download the Gantt chart, network diagram, WBS, budget and reports for your document.']
+// [icon, group, items]
+const FEATURES: [string, string, string[]][] = [
+  ['gantt', 'Schedule', [
+    'Gantt chart with phases, subtasks and milestones',
+    'Four link types with lead and lag',
+    'Critical path and slack, worked out for you',
+    'Constraints, deadlines and drag-to-move bars'
+  ]],
+  ['users', 'People and money', [
+    'People, materials and fixed costs',
+    'Working calendars, holidays and time off',
+    'Workload heatmap and resource leveling',
+    'Budget by phase, by person and by month'
+  ]],
+  ['target', 'Track progress', [
+    'Baselines to compare against the original plan',
+    '% complete and actual dates',
+    'Earned value: SPI, CPI and estimate at completion',
+    'Task board with Not started, In progress and Done'
+  ]],
+  ['share', 'Share and export', [
+    '11 printable reports, or save them as PDF',
+    'Charts as PNG or SVG for your documents',
+    'Excel, CSV and Microsoft Project XML',
+    'Milestones as a calendar file (.ics)'
+  ]]
 ];
 
-// [icon, title, text, wide]
-const FEATURES: [string, string, string, boolean?][] = [
-  ['gantt', 'Gantt chart', 'A task outline with summary tasks and subtasks, FS/SS/FF/SF links with lag, milestones, constraints and deadlines. Drag bars to move tasks, resize them or link them.', true],
-  ['network', 'Critical path', 'Forward and backward passes give ES, EF, LS, LF, total and free slack, highlighted in every view.'],
-  ['tree', 'WBS and network diagrams', 'Drawn from your outline and exported as PNG or SVG.'],
-  ['users', 'Resources and leveling', 'Work, material and cost resources, calendars, vacations, a workload heatmap and leveling.'],
-  ['target', 'Baselines and earned value', 'Track % complete and actual dates, then read SPI, CPI and EAC against your baseline.'],
-  ['wallet', 'Budget', 'Cost by work package and by resource, with monthly and cumulative spend.'],
-  ['columns', 'Task board', 'A Not started, In progress and Done board. Dragging a card updates its % complete.'],
-  ['sparkle', 'Templates', 'Start from a final-year project, software sprint, event or research project.'],
-  ['report', '11 printable reports', 'Project overview, critical tasks, milestones, cost, earned value, baseline variance and more. Print them one by one or all at once, or save them as PDF.', true],
-  ['share', 'Share and versions', 'Share a copy of a plan as a link (nothing is uploaded) and keep named versions in your browser.']
-];
-
-const OUTPUTS = [
-  'Gantt chart with milestones and the critical path',
-  'Network diagram with ES, EF, LS, LF and slack',
-  'Work breakdown structure (WBS)',
-  'Team structure and resource allocation',
-  'Budget with cost per task, phase and person',
-  'Baseline, progress tracking and earned value'
-];
-
-const AUDIENCE: [string, string, string][] = [
-  ['report', 'Students', 'Coursework that asks for a WBS, Gantt chart, network diagram, resource plan and budget, all produced from one plan.'],
-  ['users', 'Small teams', 'Plan phases or sprints, assign people, and see who is overloaded before it becomes a problem, with no licences to buy.'],
-  ['target', 'Lecturers', 'One free tool the whole class can open in a browser, with charts and reports ready to hand in.']
-];
-
-const PRIVACY: [string, string, string][] = [
-  ['save', 'In your browser', 'Every change is saved automatically on this device, so you can close the tab and continue later.'],
-  ['file', 'In .openplan files', 'Save to a file on your computer. In Chrome and Edge, install the app and double-click a file to open it.'],
-  ['download', 'In other tools', 'Export Excel or CSV for spreadsheets, and PNG or SVG for your report.']
+const STEPS: [string, string][] = [
+  ['List the work', 'Type your tasks and how long they take, then indent them into phases. That outline is your WBS.'],
+  ['Link the tasks', 'Say which task waits for which. OpenPlan schedules everything and finds the critical path.'],
+  ['Add people and costs', 'Assign people, rates and materials. Anyone overloaded is flagged, and costs add up as you go.'],
+  ['Share the plan', 'Print reports, export the charts, or invite others to edit the plan with you live.']
 ];
 
 // [feature, OpenPlan, paid desktop software]; true = yes, false = no, string = text
@@ -74,19 +73,26 @@ const COMPARE: [string, boolean | string, boolean | string][] = [
   ['Account or sign-up', 'None', 'Licence needed'],
   ['Gantt chart, critical path and WBS', true, true],
   ['Resources, baselines and earned value', true, true],
-  ['Charts and reports ready for coursework', true, true],
-  ['Real-time team collaboration', 'Optional live sessions', true],
+  ['Printable reports and chart exports', true, true],
+  ['Editing one plan together', 'Live, end-to-end encrypted', true],
   ['Enterprise portfolio management', false, true]
+];
+
+const PRIVACY: [string, string][] = [
+  ['Saved in your browser', 'Every change is saved on this device as you work, so you can close the tab and carry on later.'],
+  ['Saved as a file', 'Keep a .openplan file on your computer. Installed from Chrome or Edge, a double-click opens it.'],
+  ['Never uploaded', 'Plans are only sent during a live session, and then encrypted first. Visits are counted anonymously, without cookies.']
 ];
 
 const FAQ: [string, string][] = [
   ['Is OpenPlan really free?', 'Yes. There are no accounts, trials or paid tiers, and the source code is open under the MIT License.'],
-  ['How is it different from Microsoft Project?', 'OpenPlan covers the planning techniques that courses and small teams use: scheduling, the critical path, resources, baselines, earned value, budgets and reports. It runs in your browser for free, and several people can edit one plan together live. It does not open .mpp files directly and has no enterprise features. It is not affiliated with Microsoft.'],
-  ['Where is my project stored?', 'In this browser, saved automatically as you work, and in .openplan files you save to your computer. Your plan is not uploaded anywhere unless you start an optional live session, and then it is encrypted in your browser before it leaves.'],
+  ['Can several people edit one plan?', 'Yes. Start a live session and send the invite link. Everyone sees the same plan update as it is edited, who else is there, and the comments left on tasks. The plan is encrypted in your browser with a key that only travels in the link, so the relay that passes the changes on cannot read it.'],
+  ['How is it different from Microsoft Project?', 'OpenPlan covers the planning most projects need: scheduling, the critical path, resources, baselines, earned value, budgets and reports. It runs in your browser for free, and several people can edit one plan together live. It does not open .mpp files directly and has no enterprise features. It is not affiliated with Microsoft.'],
+  ['Where is my project stored?', 'In this browser, saved automatically as you work, and in .openplan files you save to your computer. Your plan is not uploaded anywhere unless you start a live session, and then it is encrypted in your browser before it leaves.'],
   ['Can I move a task list in from a spreadsheet?', 'Yes. Paste rows from Excel, or choose a CSV file with File › Open, and OpenPlan turns them into tasks.'],
   ['Can I bring in a plan from Microsoft Project?', 'Yes, as XML. In Microsoft Project choose File › Save As and pick XML (ProjectLibre, which is free, can do the same and can also open .mpp files). Then use File › Open › Import from Microsoft Project XML in OpenPlan. Tasks, links with lag, constraints, resources, assignments and holidays come across, and anything that cannot is listed after the import. You can also export a plan as Microsoft Project XML, so plans move both ways. OpenPlan does not open .mpp files directly.'],
-  ['Can I put the charts in my report?', 'Yes. Every chart exports as PNG or SVG, and each of the 11 reports prints or saves as a PDF.'],
-  ['Does it work on a phone?', 'This page does. The planner itself has a spreadsheet-style grid and a timeline, so it works best on a laptop or desktop screen.']
+  ['Can I put the charts in a report?', 'Yes. Every chart exports as PNG or SVG, and each of the 11 reports prints or saves as a PDF.'],
+  ['Does it work on a phone?', 'Yes. On a phone you can switch between the task table and the chart, and pinch to zoom the timeline. Large plans are still easiest to edit on a laptop or desktop.']
 ];
 
 // Screenshots of the real app, taken from the sample project (see public/assets/shots).
@@ -131,12 +137,52 @@ function Preview() {
   );
 }
 
-function Head({ label, title, text }: { label: string; title: string; text: string }) {
+// A small drawing of a live session: two people working in the same Gantt chart.
+// [task, start column, length in columns, who is editing it]
+const LIVE_ROWS: [string, number, number, string?][] = [
+  ['Agree the scope', 1, 3],
+  ['Design the screens', 4, 4, 'Priya'],
+  ['Build the app', 6, 6],
+  ['Test with users', 12, 3, 'Tom'],
+  ['Launch', 15, 0]
+];
+const LIVE_COLORS: Record<string, string> = { Priya: '#2f7d6d', Tom: '#3d5fa8' };
+
+function LiveDrawing() {
+  return (
+    <div className="lp-live-art" aria-hidden="true">
+      <div className="lp-live-bar">
+        <span className="lp-live-title">Booking app launch</span>
+        <span className="lp-live-people">
+          {Object.entries(LIVE_COLORS).map(([n, c]) => <i key={n} style={{ background: c }}>{n[0]}</i>)}
+          <b>3 people here</b>
+        </span>
+      </div>
+      <ul>
+        {LIVE_ROWS.map(([name, start, len, who]) => (
+          <li key={name}>
+            <span className="lp-live-name">{name}</span>
+            <span className="lp-live-track">
+              <span className={'lp-live-task' + (len ? '' : ' ms') + (who ? ' busy' : '')}
+                style={{ gridColumn: len ? start + ' / span ' + len : start + ' / span 1', ...(who ? { '--who': LIVE_COLORS[who] } as React.CSSProperties : {}) }}>
+                {who && <em>{who}</em>}
+              </span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p className="lp-live-note" style={{ '--who': LIVE_COLORS.Tom } as React.CSSProperties}>
+        <b>Tom</b> Can testing start on Monday instead?
+      </p>
+    </div>
+  );
+}
+
+function Head({ title, text }: { title: string; text?: string }) {
   return (
     <div className="lp-head">
-      <p className="lp-label">{label}</p>
       <h2>{title}</h2>
-      <p>{text}</p>
+      {text && <p>{text}</p>}
     </div>
   );
 }
@@ -150,16 +196,17 @@ function Cell({ v }: { v: boolean | string }) {
 
 export default function Landing() {
   useEffect(() => { document.title = PAGE_TITLE; }, []);
+  const toTop = (e: React.MouseEvent) => { e.preventDefault(); document.querySelector('.landing')?.scrollTo({ top: 0, behavior: 'smooth' }); };
   return (
     <div className="landing">
       <header className="lp-nav">
-        <a className="lp-brand" href="#" onClick={e => { e.preventDefault(); document.querySelector('.landing')?.scrollTo({ top: 0, behavior: 'smooth' }); }}>
+        <a className="lp-brand" href="#" onClick={toTop}>
           <img className="logo" src="./assets/OpenPlan.png" alt="" width={26} height={26} />OpenPlan
         </a>
         <nav className="lp-links" aria-label="Sections">
           <button onClick={() => scrollTo('features')}>Features</button>
-          <button onClick={() => scrollTo('how')}>How it works</button>
-          <button onClick={() => scrollTo('compare')}>Compare</button>
+          <button onClick={() => scrollTo('live')}>Plan together</button>
+          <button onClick={() => scrollTo('templates')}>Templates</button>
           <button onClick={() => scrollTo('faq')}>FAQ</button>
         </nav>
         <button className="lp-btn" onClick={enterApp}>Open the app</button>
@@ -167,18 +214,18 @@ export default function Landing() {
 
       <main>
         <section className="lp-hero">
-          <a className="lp-pill" href={REPO} target="_blank" rel="noreferrer">
-            <span>Open source</span>Free project planning, built for students and small teams <Icon name="chevR" />
-          </a>
-          <h1>Turn a task list into a <em>complete project plan.</em></h1>
-          <p className="lp-lede">
-            Enter your tasks, how long they take and what depends on what. OpenPlan builds the schedule and
-            gives you the Gantt chart, critical path, network diagram, WBS, resource plan and budget,
-            ready to export into your report.
-          </p>
-          <div className="lp-actions center">
-            <button className="lp-btn lg" onClick={enterApp}>Start planning <Icon name="chevR" /></button>
-            <button className="lp-btn lg ghost" onClick={openSample}>Try the sample project</button>
+          <div className="lp-hero-text">
+            <h1>Turn a task list into a complete project plan.</h1>
+            <div className="lp-hero-side">
+              <p className="lp-lede">
+                Type your tasks, how long they take and what depends on what. OpenPlan schedules the work, finds the
+                critical path, and draws the Gantt chart, network diagram, WBS and budget for you.
+              </p>
+              <div className="lp-actions">
+                <button className="lp-btn lg" onClick={enterApp}>Start planning <Icon name="chevR" /></button>
+                <button className="lp-btn lg ghost" onClick={openSample}>Try the sample project</button>
+              </div>
+            </div>
           </div>
           <ul className="lp-trust" aria-label="Highlights">
             {TRUST.map(([icon, label]) => <li key={label}><Icon name={icon} />{label}</li>)}
@@ -186,31 +233,41 @@ export default function Landing() {
           <div className="lp-stage">
             <Preview />
           </div>
-          <ul className="lp-stats" aria-label="At a glance">
-            {STATS.map(([n, label]) => <li key={label}><b>{n}</b><span>{label}</span></li>)}
-          </ul>
         </section>
 
         <section className="lp-block" id="features">
-          <Head label="Features" title="Everything a course project plan needs" text="The parts of desktop project software that students and small teams actually use, in one free tool." />
-          <div className="lp-bento">
-            {FEATURES.map(([icon, title, text, wide]) => (
-              <article key={title} className={'lp-card' + (wide ? ' wide' : '')}>
-                <span className="lp-chip"><Icon name={icon} /></span>
-                <h3>{title}</h3>
-                <p>{text}</p>
-              </article>
+          <Head title="One plan, every chart and report" text="Everything is drawn from the same plan and updates as you edit it, so the charts never drift out of date." />
+          <div className="lp-groups">
+            {FEATURES.map(([icon, title, items]) => (
+              <div key={title} className="lp-group">
+                <h3><Icon name={icon} />{title}</h3>
+                <ul>{items.map(i => <li key={i}>{i}</li>)}</ul>
+              </div>
             ))}
           </div>
         </section>
 
+        <section className="lp-live" id="live">
+          <div className="lp-live-text">
+            <h2>Plan together, live</h2>
+            <p>
+              Send an invite link and edit the same plan at the same time. You see who is there, what they are working
+              on, and the comments they leave on tasks.
+            </p>
+            <p>
+              The plan is encrypted in your browser with a key that only travels in the link, so the relay that passes
+              changes on cannot read it. No accounts, for anyone.
+            </p>
+            <button className="lp-btn lg light" onClick={enterApp}>Start a plan <Icon name="chevR" /></button>
+          </div>
+          <LiveDrawing />
+        </section>
+
         <section className="lp-block" id="how">
-          <Head label="How it works" title="From a list of tasks to a finished plan" text="Four steps. You don’t need any project management software experience." />
+          <Head title="From a list of tasks to a finished plan" text="You don’t need any experience with project management software." />
           <ol className="lp-steps">
-            {STEPS.map(([icon, title, text], i) => (
+            {STEPS.map(([title, text]) => (
               <li key={title}>
-                <span className="lp-num">{i + 1}</span>
-                <Icon name={icon} />
                 <h3>{title}</h3>
                 <p>{text}</p>
               </li>
@@ -218,15 +275,23 @@ export default function Landing() {
           </ol>
         </section>
 
-        <section className="lp-block" id="outputs">
-          <Head label="What you get" title="Charts that always match your schedule" text="Every chart is drawn from your plan and updates as you edit, so your diagrams never drift out of date." />
-          <ul className="lp-outputs">
-            {OUTPUTS.map(o => <li key={o}><Icon name="check" />{o}</li>)}
+        <section className="lp-block" id="templates">
+          <Head title="Start from a template" text="Coursework, software, events, research or a home renovation: pick the closest one and change it to fit." />
+          <ul className="lp-templates">
+            {TEMPLATES.map(t => (
+              <li key={t.id}>
+                <div>
+                  <h3>{t.name}</h3>
+                  <p>{t.desc}. {t.tasks.length} tasks.</p>
+                </div>
+                <button className="lp-btn ghost" onClick={() => openTemplate(t)} aria-label={'Open the ' + t.name + ' template'}>Open</button>
+              </li>
+            ))}
           </ul>
         </section>
 
         <section className="lp-block" id="compare">
-          <Head label="Compare" title="Free, and honest about what it does" text="OpenPlan covers the core planning techniques without a licence. It is not a replacement for enterprise tools." />
+          <Head title="Free, and honest about what it does" text="OpenPlan covers the core planning techniques without a licence. It is not a replacement for enterprise tools." />
           <div>
             <div className="lp-table-wrap">
               <table className="lp-table">
@@ -244,26 +309,15 @@ export default function Landing() {
           </div>
         </section>
 
-        <section className="lp-block" id="audience">
-          <Head label="Who it’s for" title="Plan without buying a licence" text="Anyone who needs a proper project plan without buying desktop project management software." />
-          <div className="lp-cols">
-            {AUDIENCE.map(([icon, title, text]) => (
-              <article key={title} className="lp-card"><span className="lp-chip"><Icon name={icon} /></span><h3>{title}</h3><p>{text}</p></article>
-            ))}
-          </div>
-        </section>
-
-        <section className="lp-block" id="files">
-          <Head label="Privacy" title="Your work stays with you" text="OpenPlan has no account, and your plan stays in your browser. Anonymous visit counts (page, referrer, screen size, browser) are collected with cookie-free GoatCounter analytics. Project data is never sent, unless you start an optional live session: it is then encrypted in your browser, and the relay only sees scrambled data." />
-          <div className="lp-cols">
-            {PRIVACY.map(([icon, title, text]) => (
-              <article key={title} className="lp-card"><span className="lp-chip"><Icon name={icon} /></span><h3>{title}</h3><p>{text}</p></article>
-            ))}
-          </div>
+        <section className="lp-block" id="privacy">
+          <Head title="Your work stays with you" />
+          <dl className="lp-privacy">
+            {PRIVACY.map(([title, text]) => <div key={title}><dt>{title}</dt><dd>{text}</dd></div>)}
+          </dl>
         </section>
 
         <section className="lp-block" id="faq">
-          <Head label="FAQ" title="Questions" text="Short answers to what people usually ask first." />
+          <Head title="Questions" />
           <div className="lp-faq">
             {FAQ.map(([q, a]) => <details key={q}><summary>{q}<Icon name="chevD" /></summary><p>{a}</p></details>)}
           </div>
@@ -283,7 +337,7 @@ export default function Landing() {
 
       <footer className="lp-footer">
         <div className="lp-foot-brand">
-          <a className="lp-brand" href="#" onClick={e => { e.preventDefault(); document.querySelector('.landing')?.scrollTo({ top: 0, behavior: 'smooth' }); }}>
+          <a className="lp-brand" href="#" onClick={toTop}>
             <img className="logo" src="./assets/OpenPlan.png" alt="" width={22} height={22} />OpenPlan
           </a>
           <p>Free, browser-based project planning.</p>
