@@ -45,8 +45,8 @@ fs.writeFileSync(T + 'site.xml', xml); fs.writeFileSync(T + 'bad.xml', '<Project
   await step('app: no page errors during any of this', async () => { eq(pg.errors, []); });
   // landing FAQ
   pg = await L.fresh(b); await L.open(pg, '');
-  await step('landing: new FAQ answer present (7 questions), and the .mpp row is gone from the table', async () => {
-    eq(await pg.locator('.lp-faq details').count(), 7); const q = pg.locator('.lp-faq details', { hasText: 'plan from Microsoft Project' }); await q.locator('summary').click(); ok(/XML/.test(await q.innerText()) && /does not open \.mpp files directly/.test(await q.innerText()), 'answer');
+  await step('landing: new FAQ answer present (8 questions), and the .mpp row is gone from the table', async () => {
+    eq(await pg.locator('.lp-faq details').count(), 8); const q = pg.locator('.lp-faq details', { hasText: 'plan from Microsoft Project' }); await q.locator('summary').click(); ok(/XML/.test(await q.innerText()) && /does not open \.mpp files directly/.test(await q.innerText()), 'answer');
     const rows = await pg.locator('.lp-table tbody th').allInnerTexts(); ok(!rows.some(r => /mpp/i.test(r)), 'row still there: ' + rows.join('|')); eq(rows.length, 7); });
   console.log('SUMMARY', JSON.stringify(L.counts())); await b.close();
 })();
