@@ -21,6 +21,37 @@ describe('table import', () => {
     expect(parseTable('Task\tDays\nDesign\t5')).toEqual([['Task', 'Days'], ['Design', '5']]);
   });
 
+  it('reads semicolon-separated files, as saved by spreadsheets in many European languages', () => {
+    expect(parseTable('Task Name;Duration;Predecessors\nDesign;5;\nBuild;3;1')).toEqual([
+      ['Task Name', 'Duration', 'Predecessors'], ['Design', '5', ''], ['Build', '3', '1']
+    ]);
+    const res = projectFromTable('Task Name;Duration;Predecessors\nDesign;5;\nBuild;3;1');
+    expect(res.project.tasks.map((t: any) => [t.name, t.duration])).toEqual([['Design', 5], ['Build', 3]]);
+  });
+
+  it('keeps a comma inside a quoted cell of a semicolon-separated file', () => {
+    expect(parseTable('Task Name;Duration\n"Design, build";5')).toEqual([['Task Name', 'Duration'], ['Design, build', '5']]);
+  });
+
+  it('ignores separators inside quotes when choosing the separator from the heading line', () => {
+    expect(parseTable('"Task; name",Duration\nDesign,5')).toEqual([['Task; name', 'Duration'], ['Design', '5']]);
+    expect(parseTable('"Task; name; or title",Duration\nDesign,5')).toEqual([['Task; name; or title', 'Duration'], ['Design', '5']]);
+    expect(parseTable('"Name, in full";Duration\nDesign;5')).toEqual([['Name, in full', 'Duration'], ['Design', '5']]);
+    expect(parseTable('"Task\tname",Duration\nDesign,5')).toEqual([['Task\tname', 'Duration'], ['Design', '5']]);
+    expect(parseTable('"Say ""a; b; c""",Days\nDesign,5')).toEqual([['Say "a; b; c"', 'Days'], ['Design', '5']]);
+  });
+
+  it('reads Windows line endings, with or without a newline at the end', () => {
+    const rows = [['Task', 'Days'], ['Design', '5'], ['Build', '3']];
+    expect(parseTable('Task;Days\r\nDesign;5\r\nBuild;3\r\n')).toEqual(rows);
+    expect(parseTable('Task;Days\r\nDesign;5\r\nBuild;3')).toEqual(rows);
+    expect(parseTable('Task,Days\r\nDesign,5\r\nBuild,3')).toEqual(rows);
+  });
+
+  it('skips empty lines in the middle', () => {
+    expect(parseTable('Task;Days\n\nDesign;5\r\n\r\n;\nBuild;3\n\n')).toEqual([['Task', 'Days'], ['Design', '5'], ['Build', '3']]);
+  });
+
   it('matches columns by heading and maps predecessors from the ID column', () => {
     const res = projectFromTable([
       'ID,WBS,Task Name,Duration,Predecessors,Resources,% Complete',
