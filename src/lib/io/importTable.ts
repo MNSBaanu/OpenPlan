@@ -3,10 +3,27 @@ import type { Project } from '../../types';
 
 const M = OP.model;
 
+// Picks the separator from the first line: a tab if there is one, otherwise ; or , whichever appears more often.
+// Characters inside quoted cells don't count, so a heading such as "Task; name" doesn't decide it.
+function detectSeparator(text: string): string {
+  const count: Record<string, number> = { '\t': 0, ';': 0, ',': 0 };
+  let quoted = false, cellStart = true;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (!quoted && (c === '\n' || c === '\r')) break;
+    if (quoted) {
+      if (c === '"' && text[i + 1] === '"') i++;
+      else if (c === '"') quoted = false;
+    } else if (c === '"' && cellStart) quoted = true;
+    else if (c in count) count[c]++;
+    cellStart = !quoted && c in count;
+  }
+  return count['\t'] ? '\t' : count[';'] > count[','] ? ';' : ',';
+}
+
 // Splits CSV, or tab-separated text pasted from Excel or Sheets, into rows of cells.
 export function parseTable(text: string): string[][] {
-  const first = text.split(/\r?\n/, 1)[0];
-  const sep = first.includes('\t') ? '\t' : first.split(';').length > first.split(',').length ? ';' : ',';
+  const sep = detectSeparator(text);
   const rows: string[][] = [];
   let row: string[] = [], cell = '', quoted = false;
   for (let i = 0; i < text.length; i++) {
