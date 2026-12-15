@@ -6,6 +6,23 @@ import { decodePlan, encodePlan } from './share';
 import { toXlsx } from './io/xlsx';
 
 describe('templates', () => {
+  it('has unique template ids', () => {
+    expect(new Set(TEMPLATES.map(template => template.id)).size).toBe(TEMPLATES.length);
+  });
+
+  it.each(TEMPLATES.map(template => [template.name, template] as const))('%s has useful durations, milestones and a valid outline', (_, template) => {
+    const project = fromTemplate(template);
+    expect(project.tasks.some(task => task.milestone)).toBe(true);
+    expect(project.tasks[0].level).toBe(1);
+    project.tasks.forEach((task, index) => {
+      if (index > 0) expect(task.level).toBeLessThanOrEqual(project.tasks[index - 1].level + 1);
+      if (!task.milestone && !OP.model.isSummary(project, index)) {
+        expect(task.duration).toBeGreaterThanOrEqual(0.5);
+        expect(task.duration).toBeLessThanOrEqual(60);
+      }
+    });
+  });
+
   it.each(TEMPLATES.map(t => [t.name, t] as const))('%s schedules without loops or bad links', (_, t) => {
     const p = fromTemplate(t), s = OP.schedule(p);
     expect(p.tasks).toHaveLength(t.tasks.length);
