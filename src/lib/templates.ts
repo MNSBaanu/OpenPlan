@@ -56,6 +56,37 @@ export const TEMPLATES: Template[] = [
     ]
   },
   {
+    id: 'wedding', name: 'Wedding', desc: 'Budget, venue, suppliers, invitations, final preparations and the wedding day',
+    tasks: [
+      [1, 'Budget and guest list', 1],
+      [2, 'Agree the budget and priorities', 3],
+      [2, 'Draft the guest list', 5, '2'],
+      [2, 'Choose preferred dates', 2, '3'],
+      [1, 'Venue and date', 1],
+      [2, 'Visit and compare venues', 10, '4'],
+      [2, 'Book the venue and confirm the date', 3, '6'],
+      [2, 'Arrange the ceremony and paperwork', 15, '7'],
+      [1, 'Suppliers', 1],
+      [2, 'Book catering and plan the menu', 10, '7'],
+      [2, 'Book the photographer', 7, '7'],
+      [2, 'Book music and flowers', 7, '7'],
+      [2, 'Choose outfits and arrange fittings', 20, '7'],
+      [1, 'Invitations', 1],
+      [2, 'Confirm guest addresses', 5, '3'],
+      [2, 'Design and send invitations', 5, '7, 15'],
+      [2, 'Collect replies and dietary requirements', 30, '16'],
+      [1, 'Final preparations', 1],
+      [2, 'Prepare the seating plan', 3, '17'],
+      [2, 'Confirm guest numbers and menu', 2, '10, 17'],
+      [2, 'Confirm the schedule with suppliers', 2, '8, 11, 12, 19, 20'],
+      [2, 'Complete final fittings', 2, '13'],
+      [2, 'Rehearse the ceremony', 1, '21, 22'],
+      [1, 'The day', 1],
+      [2, 'Set up the venue', 1, '23'],
+      [2, 'Wedding day', 0, '25']
+    ]
+  },
+  {
     id: 'renovation', name: 'Home renovation', desc: 'Plan and budget, permits, demolition, building work, finishes and moving back in',
     tasks: [
       [1, 'Plan and budget', 1], [2, 'Measure the rooms and sketch the design', 5], [2, 'Set the budget and get quotes', 7, '2'], [2, 'Hire contractors', 5, '3'],
