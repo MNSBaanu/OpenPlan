@@ -63,9 +63,20 @@ const L = require('./lib.cjs'); const { step, eq, ok, proj, toast, row, tab, con
     await pg.locator('dialog[open] select[name="currencyCode"]').selectOption('KRW'); eq(await pg.locator('dialog[open] input[name="currency"]').inputValue(), '₩');
     await pg.locator('dialog[open] select[name="currencyCode"]').selectOption('PLN'); eq(await pg.locator('dialog[open] input[name="currency"]').inputValue(), 'zł');
     await pg.locator('dialog[open] .btn.primary').click(); const p = await proj(pg); eq([p.currency, p.currencyCode], ['zł', 'PLN']); return codes.length + ' currencies'; });
-  await step('custom field: add via project dialog and see it as a column', async () => {
+    await step('custom field: add via project dialog and see it as a column', async () => {
     await pg.locator('.ribbon button[title="Custom Fields"]').click(); await pg.waitForSelector('dialog[open]'); const t = await pg.locator('dialog[open]').innerText(); ok(/[Cc]ustom/.test(t), 'no custom field section'); await pg.keyboard.press('Escape'); });
-  // resources
+  //Issue #101: Test keyboard shortcuts for moving tasks up and down
+  await step('keyboard shortcuts: move task down and up', async () => {
+    await pg.locator('.statusbar button[title="Gantt Chart"], .statusbar button[aria-label="Gantt Chart"]').first().click();
+    await tab(pg, 'Task');
+    await row(pg, 3);
+    const before = (await proj(pg)).tasks.map(t => t.uid);
+    await pg.keyboard.press('Alt+Shift+ArrowDown');
+    ok((await proj(pg)).tasks.map(t => t.uid).join() !== before.join(), 'task order did not change after moving down');
+    await pg.keyboard.press('Alt+Shift+ArrowUp');
+    eq((await proj(pg)).tasks.map(t => t.uid), before, 'task order was not restored after moving up');
+  });
+    // resources
   pg = await L.fresh(b); await L.open(pg);
   await step('resources: add a person, name + rate, appears in sheet', async () => {
     await tab(pg, 'Resource'); await pg.locator('.ribbon button', { hasText: /Add\s*Resources/ }).click(); await pg.waitForTimeout(300); await pg.keyboard.type('QA Person'); await pg.keyboard.press('Enter');

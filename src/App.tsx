@@ -38,6 +38,14 @@ function onKeyDown(e: KeyboardEvent) {
     if (fk) focusKey(fk, false);
     return;
   }
+  //Move the selected task up or down.
+  if (e.altKey && e.shiftKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+    e.preventDefault();
+    const fk = (document.activeElement as HTMLElement | null)?.dataset?.fk;
+    ops.move(e.key === 'ArrowDown' ? 1 : -1);
+    if (fk) focusKey(fk, false);
+    return;
+  }
   // Insert does nothing in a text box, so it can add a task even while the cursor is in a task cell.
   if (editing && !(e.key === 'Insert' && (e.target as HTMLElement).classList.contains('cell'))) return;
   // A Mac keyboard's "delete" key sends Backspace and it has no Delete or Insert key (#85). Outside a text

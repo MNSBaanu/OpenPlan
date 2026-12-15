@@ -211,6 +211,7 @@ function ResourceDialog({ uid }: { uid: number }) {
 const SHORTCUTS: [ReactNode, string][] = [
   [<><kbd>Enter</kbd> <kbd>↑</kbd> <kbd>↓</kbd></>, 'Move between rows'],
   [<><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>→</kbd> / <kbd>←</kbd></>, 'Indent / outdent'],
+  [<><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>↑</kbd> / <kbd>↓</kbd></>, 'Move task up / Move task down'],
   [<kbd>Ins</kbd>, 'Insert a new task'],
   [<><kbd>Del</kbd> / <kbd>Backspace</kbd></>, 'Delete the selected tasks'],
   [<><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Y</kbd></>, 'Undo / redo'],
