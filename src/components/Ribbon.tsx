@@ -4,7 +4,7 @@ import { useStore, S, focusKey, DEFAULT_COLS, type Store } from '../store';
 import { COL_GROUPS, COLS, gridItems, menuData, toggleCol } from '../lib/grid';
 import { hasImage, runAction } from '../lib/actions';
 import * as ops from '../lib/taskOps';
-import { fitProject, scrollToSelected } from '../views/GanttView';
+import { fitProject, scrollToSelected, scrollToToday } from '../views/GanttView';
 import { openFind } from './FindBar';
 import Icon from './Icon';
 import Legend from './Legend';
@@ -192,6 +192,7 @@ function TaskTab({ st }: { st: Store }) {
       <Stack>
         <Small icon="users" label="Assign Resources" disabled={st.sel.length !== 1} onClick={assignResources} />
         <Small icon="target" label="Scroll to Task" onClick={inGantt(() => requestAnimationFrame(scrollToSelected))} />
+        <Small icon="calendar" label="Today" onClick={scrollToToday} />
       </Stack>
     </Group>
     <Group label="Editing">
