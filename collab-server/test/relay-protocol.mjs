@@ -36,8 +36,11 @@ await t('message over the size limit is refused, room unharmed', async () => {
 await t('room full at ~5 MB is refused with "full"', async () => {
   const id = room(), a = await client(id); await a.until(m => m.t === 'ready'); const chunk = 'y'.repeat(800_000);
   for (let i = 0; i < 8; i++) a.send({ t: 'u', d: chunk }); await a.until(m => m.t === 'err' && m.m === 'full', 10000); a.ws.close(); });
+// Presence messages count towards the limit but are not stored, so even a slow machine gets through 599 of them well inside the 10 s window.
 await t('flooding is rate limited', async () => {
-  const id = room(), a = await client(id); await a.until(m => m.t === 'ready'); for (let i = 0; i < 700; i++) a.send({ t: 'u', d: enc('f' + i) }); await a.until(m => m.t === 'err' && m.m === 'slow', 6000); a.ws.close(); });
+  const id = room(), a = await client(id); await a.until(m => m.t === 'ready'); for (let i = 0; i < 599; i++) a.send({ t: 'p', d: enc('f' + i) });
+  a.send({ t: 'u', d: enc('last allowed') }); a.send({ t: 'u', d: enc('too many') }); await a.until(m => m.t === 'err' && m.m === 'slow', 6000);
+  await a.until(m => m.t === 'a'); eq(a.msgs.filter(m => m.t === 'a').length, 1, 'updates accepted'); a.ws.close(); });
 await t('garbage input is ignored without crashing', async () => {
   const id = room(), a = await client(id); await a.until(m => m.t === 'ready'); a.send('not json'); a.send({ t: 'u' }); a.send({ t: 's', upTo: -5, d: 'x' }); a.send({ t: 'zzz', d: 'x' }); a.send({ t: 'u', d: enc('still works') }); await a.until(m => m.t === 'a'); a.ws.close(); });
 await t('presence is passed on to the others, not echoed back and never stored', async () => {
