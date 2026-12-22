@@ -25,7 +25,7 @@ const frames = [];
   await step('A edits a task name → B sees it live; B edits a duration → A sees it', async () => {
     const a = A.locator('[aria-label="Task 3 name"]'); await a.fill('Typed by A'); await a.press('Enter'); await until(async () => (await name(Bp, 3)) === 'Typed by A', 5000, 'B sees name');
     const d = Bp.locator('[aria-label="Task 4 Duration"]'); await d.fill('7d'); await d.press('Enter'); await until(async () => (await dur(A, 4)) === '7d', 5000, 'A sees duration'); });
-  await step('schedule recalculates for both after a remote change (same finish date)', async () => { const fin = p => p.locator('table.grid tbody tr:nth-child(22) td.ro').nth(1).innerText(); await until(async () => (await fin(A)) === (await fin(Bp)), 4000, 'same finish'); return await fin(A); });
+  await step('schedule recalculates for both after a remote change (same finish date)', async () => { const fin = p => p.locator('table.grid tbody tr:nth-child(22) td[data-col="finish"]').innerText(); await until(async () => (await fin(A)) === (await fin(Bp)), 4000, 'same finish'); return await fin(A); });
   await step('both add a task at the same moment → 24 tasks, same on both, no clashes', async () => {
     const add = async (p, nm) => { await p.locator('.ribbon-tabs .rtab', { hasText: 'Task' }).click(); await p.locator('.ribbon button', { hasText: /^Task$/ }).first().click();
       // The app moves the cursor into the new row on the next frame; wait for that so no letters are typed too early (slow CI).

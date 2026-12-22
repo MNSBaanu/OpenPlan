@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import OP from '../core';
 import type { Project, Task } from '../types';
-import { changeAssignments, createRecurring, duplicateBlocks, duplicateSelected, indent, linkSelected, markPercent, move, recurringDates, setDuration, setPercent, setUnits, setWork, taskWork, unlinkSelected, updateAsScheduled } from './taskOps';
+import { changeAssignments, createRecurring, duplicateBlocks, duplicateSelected, indent, linkSelected, markPercent, move, recurringDates, setDuration, setFinish, setPercent, setStart, setUnits, setWork, taskWork, unlinkSelected, updateAsScheduled } from './taskOps';
 import { S } from '../store';
 
 const M = OP.model;
@@ -497,5 +497,121 @@ describe('updateAsScheduled', () => {
     });
     updateAsScheduled();
     expect(S().toastMsg?.text).toMatch(/Nothing to update/);
+  });
+});
+
+describe('typing a start or finish date', () => {
+  // The project starts on Monday 5 January 2026 and works Monday to Friday.
+  const day = (iso: string) => OP.util.parseDate(iso);
+  function open(fields: Fields = {}, tweak?: (p: Project) => void) {
+    const { p, t } = plan(fields, {}, q => { q.start = '2026-01-05'; q.holidays = []; });
+    tweak?.(p);
+    S().replaceProject(M.normalize(p));
+    S().setUI({ dialog: null });
+    return t.uid;
+  }
+  const row = (uid: number) => S().s.rows.find((r: any) => r.task.uid === uid)!;
+  const dates = (uid: number) => [OP.util.iso(row(uid).startDn), OP.util.iso(row(uid).finishDn)];
+  const link = (type: string) => (p: Project) => {
+    const before = M.newTask(p, { name: 'Before', duration: 5 });
+    p.tasks[0].preds.push({ uid: before.uid, type: type as 'FS', lag: 0 });
+    p.tasks.push(before);
+  };
+
+  it('a start is kept as "start no earlier than" and the duration stays', () => {
+    const a = open();
+    expect(setStart(a, day('2026-01-14'))).toBe(true);
+    expect(row(a).task).toMatchObject({ constraint: 'SNET', constraintDate: '2026-01-14', duration: 4 });
+    expect(dates(a)).toEqual(['2026-01-14', '2026-01-19']);
+  });
+
+  it('a start on a day off becomes the next working day', () => {
+    const a = open();
+    setStart(a, day('2026-01-10'));
+    expect(dates(a)[0]).toBe('2026-01-12');
+  });
+
+  it('refuses a start before the project starts, or after the task has finished', () => {
+    const a = open();
+    expect(setStart(a, day('2026-01-02'))).toBe(false);
+    expect(row(a).task.constraint).toBe('ASAP');
+    const b = open({ actualStart: '2026-01-05', actualFinish: '2026-01-08', percent: 100 });
+    expect(setStart(b, day('2026-01-12'))).toBe(false);
+    expect(row(b).task.actualStart).toBe('2026-01-05');
+  });
+
+  it('moves the actual start of a task that has started', () => {
+    const a = open({ actualStart: '2026-01-05', percent: 10 });
+    setStart(a, day('2026-01-07'));
+    expect(row(a).task).toMatchObject({ actualStart: '2026-01-07', constraint: 'ASAP' });
+  });
+
+  it('asks before it replaces another constraint', () => {
+    const a = open({ constraint: 'ALAP' });
+    setStart(a, day('2026-01-14'));
+    expect(row(a).task.constraint).toBe('ALAP');
+    S().dialog!.props!.onOk();
+    expect(row(a).task).toMatchObject({ constraint: 'SNET', constraintDate: '2026-01-14' });
+  });
+
+  it('a finish changes the duration and leaves the start alone', () => {
+    const a = open();
+    expect(setFinish(a, day('2026-01-14'))).toBe(true);
+    expect(row(a).task).toMatchObject({ duration: 8, constraint: 'ASAP' });
+    expect(dates(a)).toEqual(['2026-01-05', '2026-01-14']);
+    setFinish(a, day('2026-01-05'));
+    expect(row(a).task.duration).toBe(1);
+  });
+
+  it('a finish on a day off becomes the working day before it', () => {
+    const a = open();
+    setFinish(a, day('2026-01-11'));
+    expect(dates(a)[1]).toBe('2026-01-09');
+  });
+
+  it('a finish allows for the break in a split task', () => {
+    const a = open({ splits: [{ at: 2, gap: 3 }] });
+    expect(dates(a)[1]).toBe('2026-01-13');
+    expect(setFinish(a, day('2026-01-15'))).toBe(true);
+    expect(row(a).task.duration).toBe(6);
+    expect(dates(a)[1]).toBe('2026-01-15');
+  });
+
+  it('refuses a finish before the start', () => {
+    const a = open({ constraint: 'SNET', constraintDate: '2026-01-14' });
+    expect(setFinish(a, day('2026-01-12'))).toBe(false);
+    expect(row(a).task.duration).toBe(4);
+  });
+
+  it('refuses a finish that a link or constraint decides, and changes nothing', () => {
+    for (const a of [open({ constraint: 'FNET', constraintDate: '2026-01-20' }), open({ duration: 2 }, link('FF'))]) {
+      const before = JSON.stringify(S().p);
+      expect(setFinish(a, day('2026-01-08'))).toBe(false);
+      expect(JSON.stringify(S().p)).toBe(before);
+    }
+  });
+
+  it('moves a fixed finish or an actual finish instead of changing the duration', () => {
+    const a = open({ constraint: 'MFO', constraintDate: '2026-01-16' });
+    expect(setFinish(a, day('2026-01-20'))).toBe(true);
+    expect(row(a).task).toMatchObject({ constraintDate: '2026-01-20', duration: 4 });
+    expect(dates(a)[1]).toBe('2026-01-20');
+    const b = open({ actualStart: '2026-01-05', actualFinish: '2026-01-08', percent: 100 });
+    expect(setFinish(b, day('2026-01-09'))).toBe(true);
+    expect(row(b).task).toMatchObject({ actualFinish: '2026-01-09', duration: 4 });
+  });
+
+  it('either date moves a milestone, which stays a milestone', () => {
+    const a = open({ duration: 0, milestone: true });
+    setFinish(a, day('2026-01-14'));
+    expect(row(a).task).toMatchObject({ milestone: true, duration: 0, constraintDate: '2026-01-14' });
+  });
+
+  it('does not change a summary task', () => {
+    const { p } = plan({ name: 'Phase' }, {}, q => { q.start = '2026-01-05'; });
+    p.tasks.push(M.newTask(p, { name: 'Step', level: 2, duration: 2 }));
+    S().replaceProject(M.normalize(p));
+    const sum = S().p.tasks[0].uid;
+    expect([setStart(sum, day('2026-01-14')), setFinish(sum, day('2026-01-14'))]).toEqual([false, false]);
   });
 });

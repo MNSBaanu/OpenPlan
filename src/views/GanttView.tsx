@@ -1,6 +1,6 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, type JSX, type MouseEvent as RMouseEvent } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type JSX, type MouseEvent as RMouseEvent } from 'react';
 import OP from '../core';
-import { useApp, S, ask, focusKey, rowByUid, ZOOMS, type Store } from '../store';
+import { useApp, S, focusKey, rowByUid, ZOOMS, type Store } from '../store';
 import { activeCols, colDef, gridItems, menuData, type GroupItem } from '../lib/grid';
 import * as ops from '../lib/taskOps';
 import Field, { DateField } from '../components/Field';
@@ -175,6 +175,36 @@ function Indicators({ st, r }: { st: Store; r: Row }) {
   return <td className="ind"><span className="ind-icons">{out}</span></td>;
 }
 
+// Start and Finish show the calculated date. Clicking one (or Enter) opens a date box, which saves on Enter or
+// when you leave it, never while you are still typing.
+function DateCell({ k, r, onFocus }: { k: 'start' | 'finish'; r: Row; onFocus: () => void }) {
+  const uid = r.task.uid, dn = k === 'start' ? r.startDn : r.finishDn, fk = uid + ':' + k;
+  const [v, setV] = useState<string | null>(null);   // null = not editing
+  const opened = useRef<string | null>(null);        // the date when the box opened; null once it is closed
+  const close = () => {
+    const was = opened.current, next = U.parseDate(v);
+    opened.current = null;                           // removing the box also blurs it, which must not save again
+    setV(null);
+    if (was == null || v == null || v === was || next == null || +v.slice(0, 4) < 1900) return;
+    if (k === 'start') ops.setStart(uid, next); else ops.setFinish(uid, next);
+  };
+  const label = 'Task ' + r.id + ' ' + k;
+  if (v == null) {
+    return <button type="button" className="cell" data-fk={fk} aria-label={label + ' ' + U.fmt(dn)} title="Click to change the date" onFocus={onFocus}
+      onClick={() => { const x = U.iso(dn); opened.current = x; setV(x); }}
+      onKeyDown={e => {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { if (!e.altKey) { e.preventDefault(); navFrom(uid, k, e.key === 'ArrowUp' ? -1 : 1); } }
+        // Clearing a date must not reach the shortcut that deletes the selected tasks.
+        else if (e.key === 'Delete' || e.key === 'Backspace') e.stopPropagation();
+      }}>{U.fmt(dn)}</button>;
+  }
+  return <input type="date" className="cell" autoFocus value={v} aria-label={label} onChange={e => setV(e.target.value)} onBlur={close}
+    onKeyDown={e => {
+      if (e.key === 'Enter') { e.preventDefault(); close(); navFrom(uid, k, 1); }
+      else if (e.key === 'Escape') { opened.current = null; setV(null); focusKey(fk, false); }
+    }} />;
+}
+
 function Cell({ st, k, r, idx }: { st: Store; k: string; r: Row; idx: any }) {
   const c = colDef(st, k)!, t = r.task, uid = t.uid;
   const focusSel = () => { if (!(st.sel.length === 1 && st.sel[0] === uid)) st.select([uid], uid); };
@@ -205,6 +235,11 @@ function Cell({ st, k, r, idx }: { st: Store; k: string; r: Row; idx: any }) {
   if (k === 'preds') {
     return <td><Field className="cell" fk={uid + ':preds'} value={M.formatPreds(st.p, t, idx)} spellCheck={false} aria-label={'Task ' + r.id + ' predecessors'}
       onFocus={focusSel} onCommit={v => commitCell('preds', uid, v)} onNav={d => navFrom(uid, 'preds', d)} /></td>;
+  }
+  if (k === 'start' || k === 'finish') {
+    return r.summary
+      ? <td className="ro" data-col={k} title="Calculated from its subtasks">{c.get!(r)}</td>
+      : <td data-col={k}><DateCell k={k} r={r} onFocus={focusSel} /></td>;
   }
   const ro = !c.edit || (r.summary && c.sumRo);
   const fieldVal = c.field ? String((t as unknown as Record<string, unknown>)[c.field] ?? '') : '';
@@ -400,36 +435,6 @@ function dragMove(e: PointerEvent) {
   }
 }
 
-// Move a task's start to `ns`. The date is kept as a "start no earlier than" constraint (or moves the actual start
-// or a fixed date), and the toast says so. `extra` also changes the task in the same step (used when dragging the left edge).
-function pinStart(uid: number, ns: number, extra?: (t: any, p: any) => void) {
-  const st = S(), r = rowByUid(uid)!, cal = st.s.cal, t0 = r.task;
-  const shift = cal.indexOf(ns) - cal.indexOf(r.startDn);
-  const report = (msg: string) => {
-    const after = rowByUid(uid);
-    st.toast(after && after.startDn > ns ? msg + '. Its predecessors keep it from starting before ' + U.fmt(after.startDn) + '.' : msg + ' (Ctrl+Z undoes it)');
-  };
-  if (t0.actualStart) {
-    st.commit(p => { const t = ops.findTask(p, uid); t.actualStart = U.iso(ns); extra?.(t, p); });
-    report('Actual start moved to ' + U.fmt(ns));
-  } else if (t0.constraint === 'MSO' || t0.constraint === 'MFO') {
-    // Hard constraints move with the bar instead of being replaced.
-    st.commit(p => {
-      const t = ops.findTask(p, uid), cd = U.parseDate(t.constraintDate);
-      t.constraintDate = t.constraint === 'MSO' || cd == null ? U.iso(ns) : U.iso(cal.date(Math.max(0, cal.indexOf(cd) + shift)));
-      extra?.(t, p);
-    });
-    report(M.CONSTRAINTS[t0.constraint] + ' date moved');
-  } else {
-    const apply = () => {
-      S().commit(p => { const t = ops.findTask(p, uid); t.constraint = 'SNET'; t.constraintDate = U.iso(ns); extra?.(t, p); });
-      report('Start pinned: no earlier than ' + U.fmt(ns));
-    };
-    if (t0.constraint === 'ASAP' || t0.constraint === 'SNET') apply();
-    else ask('Replace the “' + M.CONSTRAINTS[t0.constraint] + '” constraint with “Start no earlier than ' + U.fmt(ns) + '”?', apply, 'Replace');
-  }
-}
-
 function dragEnd(e: PointerEvent) {
   window.removeEventListener('pointermove', dragMove);
   document.body.style.cursor = '';
@@ -448,12 +453,12 @@ function dragEnd(e: PointerEvent) {
     const pct = progressAt(e.clientX - drag.rect.left, drag.pos.s, drag.pos.e);
     if (pct !== Math.round(+r.task.percent || 0)) ops.setPercent(uid, pct);
   } else if (drag.mode === 'move') {
-    if (days) pinStart(uid, cal.date(cal.indexOf(r.startDn + days)));
+    if (days) ops.pinStart(uid, cal.date(cal.indexOf(r.startDn + days)));
   } else if (drag.mode === 'start') {
     const w = Math.min(days, Math.round((drag.pos.e - drag.pos.s) / chartGeom.ppd) - 1);
     if (!w) return;
     const ns = cal.date(cal.indexOf(r.startDn + w)), nd = Math.max(1, cal.finishIndex(r.finishDn) - cal.indexOf(ns) - gaps);
-    pinStart(uid, ns, (t, p) => { ops.setDuration(p, t, nd); });
+    ops.pinStart(uid, ns, (t, p) => { ops.setDuration(p, t, nd); });
   } else {
     if (!days) return;
     const nf = Math.max(r.startDn, r.finishDn + days);
