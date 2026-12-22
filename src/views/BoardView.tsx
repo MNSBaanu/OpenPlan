@@ -2,6 +2,7 @@ import { useState, type DragEvent } from 'react';
 import OP from '../core';
 import { useApp } from '../store';
 import * as ops from '../lib/taskOps';
+import { activeBoardFilter, filterBoardTasks } from '../lib/boardFilter';
 import Icon from '../components/Icon';
 import type { Row } from '../types';
 
@@ -17,21 +18,35 @@ const COLUMNS: { key: string; label: string; has: (r: Row) => boolean; percent: 
 export default function BoardView() {
   const st = useApp();
   const [over, setOver] = useState<string | null>(null);
-  const tasks = st.s.rows.filter((r: Row) => !r.summary);
+  const [personFilter, setPersonFilter] = useState('all');
+  const allTasks = st.s.rows.filter((r: Row) => !r.summary);
+  const people = st.p.resources.filter(r => r.kind === 'Work');
+  const effectiveFilter = activeBoardFilter(personFilter, people);
+  const tasks = filterBoardTasks(allTasks, effectiveFilter, people);
   const moveTo = (r: Row, col: number) => {
     if (!COLUMNS[col].has(r)) ops.setPercent(r.task.uid, COLUMNS[col].percent);
   };
   const drop = (e: DragEvent, col: number) => {
     e.preventDefault();
     setOver(null);
-    const r = tasks.find((x: Row) => x.task.uid === +e.dataTransfer.getData('text/plain'));
+    const r = allTasks.find((x: Row) => x.task.uid === +e.dataTransfer.getData('text/plain'));
     if (r) moveTo(r, col);
   };
   const open = (r: Row) => { st.select([r.task.uid], r.task.uid); st.setUI({ drawer: true }); };
 
-  if (!tasks.length) return <div className="view"><div className="empty"><h3>No tasks yet</h3><div>Add tasks in the Gantt view, then track them here.</div></div></div>;
+  if (!allTasks.length) return <div className="view"><div className="empty"><h3>No tasks yet</h3><div>Add tasks in the Gantt view, then track them here.</div></div></div>;
   return (
     <div className="view">
+      {people.length > 0 && (
+        <div className="toolbar">
+          <label className="small muted" htmlFor="board-person-filter">Show</label>{' '}
+          <select id="board-person-filter" className="sel" value={effectiveFilter} onChange={e => setPersonFilter(e.target.value)}>
+            <option value="all">Everyone</option>
+            {people.map(p => <option key={p.uid} value={String(p.uid)}>{p.name || 'Unnamed'}</option>)}
+            <option value="unassigned">Not assigned</option>
+          </select>
+        </div>
+      )}
       <div className="board">
         {COLUMNS.map((c, ci) => {
           const cards = tasks.filter(c.has);
