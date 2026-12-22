@@ -126,9 +126,10 @@ export const TEMPLATES: Template[] = [
   }
 ];
 
-export function fromTemplate(t: Template): Project {
+export function fromTemplate(t: Template, startDate?: string): Project {
   let p = M.blank();
   p.name = t.name;
+  if (startDate) p.start = startDate;
   t.tasks.forEach(([level, name, duration]) => p.tasks.push(M.newTask(p, { name, level, duration, milestone: duration === 0 })));
   t.tasks.forEach(([, , , preds], i) => { if (preds) p.tasks[i].preds = M.parsePreds(p, preds, p.tasks[i].uid).preds; });
   p = M.normalize(p);

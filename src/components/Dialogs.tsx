@@ -10,6 +10,7 @@ import { shareUrl } from '../lib/share';
 import { loadProject, printPrefs, printView } from '../lib/actions';
 import { COLLAB_URL } from '../collab/config';
 import { CURRENCIES, currencyOf } from '../lib/currencies';
+import { fromTemplate, type Template } from '../lib/templates';
 import { modKeyLabel } from '../lib/shortcuts';
 
 const U = OP.util;
@@ -369,6 +370,18 @@ function PrintDialog() {
   );
 }
 
+function TemplateDialog({ template }: { template: Template }) {
+  return (
+    <Modal title={'Use template: ' + template.name} okLabel="Use template" onSubmit={fd => {
+      const start = String(fd.get('start') || '').trim();
+      loadProject(fromTemplate(template, start || undefined), template.name + ' template loaded');
+    }}>
+      <p>Start a new plan from the “{template.name}” template. The current one can be restored from File › Open › Restore Previous Project.</p>
+      <F label="Start date" name="start" value={U.iso(U.todayDn())} type="date" />
+    </Modal>
+  );
+}
+
 function ConfirmDialog({ title, message, okLabel, onOk }: { title: string; message: string; okLabel: string; onOk: () => void }) {
   return (
     <Modal title={title} okLabel={okLabel} onSubmit={() => { S().closeDialog(); onOk(); return false; }}>
@@ -388,6 +401,7 @@ export default function DialogHost() {
     case 'import': return <ImportDialog />;
     case 'share': return <ShareDialog />;
     case 'print': return <PrintDialog />;
+    case 'template': return <TemplateDialog template={dialog.props.template} />;
     case 'confirm': return <ConfirmDialog {...dialog.props} />;
     default: return null;
   }
