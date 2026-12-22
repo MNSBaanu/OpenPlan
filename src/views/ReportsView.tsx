@@ -111,7 +111,7 @@ const build: Record<string, (st: Store) => ReactNode> = {
     <Table head={[['Resource'], ['Kind'], ['Max'], ['Work / qty', true], ['Cost', true], ['Peak', true], ['Status']]}
       rows={st.p.resources.map(r => {
         const x = st.s.resStats[r.uid];
-        return [<>{r.name}<div className="muted small">{r.role}</div></>, r.kind === 'Work' ? r.type : r.kind, r.kind === 'Work' ? r.maxUnits + '%' : '',
+        return [<>{r.name}{' '}<div className="muted small">{r.role}</div></>, r.kind === 'Work' ? r.type : r.kind, r.kind === 'Work' ? r.maxUnits + '%' : '',
           r.kind === 'Work' ? U.num(x.work) + 'h' : r.kind === 'Material' ? U.num(x.qty) + ' ' + r.materialLabel : '', U.money(x.cost), r.kind === 'Work' ? Math.round(x.peak) + '%' : '',
           x.over ? <span className="chip bad">Overallocated ({x.overDays.length} days)</span> : x.work || x.cost ? <span className="chip good">OK</span> : <span className="chip">Unassigned</span>];
       })}
