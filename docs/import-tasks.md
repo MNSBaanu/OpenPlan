@@ -2,6 +2,23 @@
 
 **File › Open › Import from Excel or CSV** turns a table of tasks from a spreadsheet into a new OpenPlan project named **Imported plan**.
 
+## What happens to the plan that is open
+
+The import makes a new plan. It does not add tasks to the plan that is open. The new plan replaces it.
+
+You can bring the old plan back. Use **File › Open › Restore Previous Project**. This works for one plan only: the last one that was replaced. If you open or import another plan after that, the first one is no longer there to restore.
+
+To be safe, save first. Save a project file with **File › Save**, or save a version with **File › Versions**. [Save, export, print and share a plan](export.md) explains project files.
+
+## Add the tasks to the open plan instead
+
+1. Import the tasks.
+2. Save the imported plan as a project file with **File › Save**.
+3. Bring the old plan back with **File › Open › Restore Previous Project**.
+4. Use **File › Open › Insert as Subproject…** and choose the file you saved.
+
+The imported tasks are added under a new summary task.
+
 ## How to import
 
 1. Open **File › Open › Import from Excel or CSV**.
