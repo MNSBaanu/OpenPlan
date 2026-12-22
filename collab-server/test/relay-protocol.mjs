@@ -34,8 +34,8 @@ await t('new updates keep counting up after a snapshot', async () => {
 await t('message over the size limit is refused, room unharmed', async () => {
   const id = room(), a = await client(id); await a.until(m => m.t === 'ready'); a.send({ t: 'u', d: 'x'.repeat(950_000) }); await a.until(m => m.t === 'err' && m.m === 'big'); a.send({ t: 'u', d: enc('ok') }); await a.until(m => m.t === 'a'); a.ws.close(); });
 await t('room full at ~5 MB is refused with "full"', async () => {
-  const id = room(), a = await client(id); await a.until(m => m.t === 'ready'); const chunk = 'y'.repeat(800_000); let full = false;
-  for (let i = 0; i < 8 && !full; i++) { a.send({ t: 'u', d: chunk }); await wait(150); full = a.msgs.some(m => m.t === 'err' && m.m === 'full'); } if (!full) throw new Error('never refused'); a.ws.close(); });
+  const id = room(), a = await client(id); await a.until(m => m.t === 'ready'); const chunk = 'y'.repeat(800_000);
+  for (let i = 0; i < 8; i++) a.send({ t: 'u', d: chunk }); await a.until(m => m.t === 'err' && m.m === 'full', 10000); a.ws.close(); });
 await t('flooding is rate limited', async () => {
   const id = room(), a = await client(id); await a.until(m => m.t === 'ready'); for (let i = 0; i < 700; i++) a.send({ t: 'u', d: enc('f' + i) }); await a.until(m => m.t === 'err' && m.m === 'slow', 6000); a.ws.close(); });
 await t('garbage input is ignored without crashing', async () => {

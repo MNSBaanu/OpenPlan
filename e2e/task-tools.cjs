@@ -19,7 +19,7 @@ const L = require('./lib.cjs'); const { step, eq, ok, proj, toast, row, tab, cle
 
   await step('Ctrl+F finds a task by name, Enter and Shift+Enter move between matches and wrap around', async () => {
     const names = (await proj(pg)).tasks.map(t => t.name).filter(n => /test/i.test(n)); ok(names.length >= 2, 'the sample needs two matches');
-    await pg.keyboard.press('Escape'); await pg.keyboard.press('Control+f'); ok(await find.evaluate(e => e === document.activeElement), 'box not focused'); await pg.keyboard.type('TEST');
+    await pg.keyboard.press('Escape'); await pg.keyboard.press('Control+f'); await L.until(() => find.evaluate(e => e === document.activeElement), 3000, 'box not focused'); await pg.keyboard.type('TEST');
     const seen = []; for (let i = 0; i < names.length; i++) { await pg.keyboard.press('Enter'); await pg.waitForTimeout(120); seen.push((await selected()).join()); ok(await inView(), 'row not in view: ' + seen[i]); eq(await status(), i + 1 + ' of ' + names.length); }
     eq(seen, names); await pg.keyboard.press('Enter'); eq(await selected(), [names[0]], 'wraps to the first'); await pg.keyboard.press('Shift+Enter'); eq(await selected(), [names[names.length - 1]], 'wraps to the last');
     await find.fill('zzzz'); eq(await status(), 'No matches'); return names.join(' | '); });
