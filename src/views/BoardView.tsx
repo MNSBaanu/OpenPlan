@@ -40,7 +40,7 @@ export default function BoardView() {
       {people.length > 0 && (
         <div className="toolbar">
           <label className="small muted" htmlFor="board-person-filter">Show</label>{' '}
-          <select id="board-person-filter" className="inp" value={effectiveFilter} onChange={e => setPersonFilter(e.target.value)}>
+          <select id="board-person-filter" className="sel" value={effectiveFilter} onChange={e => setPersonFilter(e.target.value)}>
             <option value="all">Everyone</option>
             {people.map(p => <option key={p.uid} value={String(p.uid)}>{p.name || 'Unnamed'}</option>)}
             <option value="unassigned">Not assigned</option>
