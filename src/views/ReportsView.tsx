@@ -1,7 +1,8 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import OP from '../core';
 import { useApp, type Store } from '../store';
 import { runAction } from '../lib/actions';
+import { extractTables, tablesToTsv } from '../lib/copyTable';
 import Icon from '../components/Icon';
 import { Kpi } from './BudgetView';
 import type { Row } from '../types';
@@ -159,14 +160,31 @@ const build: Record<string, (st: Store) => ReactNode> = {
 export default function ReportsView() {
   const st = useApp();
   const [printAll, setPrintAll] = useState(false);
+  const [hasTable, setHasTable] = useState(false);
+  const reportRef = useRef<HTMLElement | null>(null);
   useEffect(() => {
     if (!printAll) return;
     window.print();
     setPrintAll(false);
   }, [printAll]);
   const id = build[st.report] ? st.report : 'overview';
+  useEffect(() => {
+    setHasTable(!printAll && !!reportRef.current?.querySelector('table'));
+  }, [id, printAll, st.p, st.s]);
+  const copyTable = async () => {
+    const el = reportRef.current;
+    if (!el) return;
+    const text = tablesToTsv(extractTables(el));
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      st.toast('Table copied');
+    } catch {
+      st.toast('Could not copy table. Select it and press Ctrl+C instead.', true);
+    }
+  };
   const page = ([k, title]: [string, string]) => (
-    <article className="paper" key={k} id={printAll ? undefined : 'report'}>
+    <article className="paper" key={k} id={printAll ? undefined : 'report'} ref={printAll ? undefined : reportRef}>
       <header className="rpt-head">
         <div><div className="muted small">{st.p.name}{st.p.organization ? ' · ' + st.p.organization : ''}</div><h2>{title}</h2></div>
         <div className="muted small">Generated {U.fmtLong(U.todayDn())}</div>
@@ -181,6 +199,7 @@ export default function ReportsView() {
       </nav>
       <div className="rpt-body">
         <div className="toolbar rpt-tools"><span className="spacer" />
+          {hasTable && <button className="btn" onClick={copyTable}><Icon name="table" />Copy table</button>}
           <button className="btn" onClick={() => setPrintAll(true)}><Icon name="report" />Print all reports</button>
           <button className="btn" onClick={() => runAction('print')}><Icon name="printer" />Print / Save as PDF</button>
         </div>
