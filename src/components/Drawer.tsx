@@ -158,14 +158,14 @@ function DrawerBody({ st, t, r }: { st: Store; t: Task; r: Row }) {
           {!t.preds.length && <div className="muted small">No predecessors.</div>}
           {t.preds.map((l, k) => (
             <div className="mini-row pred" key={k}>
-              <select className="sel" value={l.uid} onChange={e => setPredLink(k, { uid: +e.target.value })}>
+              <select className="sel" aria-label={`Predecessor ${k + 1} task`} value={l.uid} onChange={e => setPredLink(k, { uid: +e.target.value })}>
                 {rows.filter(validPred).map((x: Row) => <option key={x.task.uid} value={x.task.uid}>{x.id}. {x.task.name || '(unnamed)'}</option>)}
               </select>
-              <select className="sel" value={l.type} title="Link type" onChange={e => setPredLink(k, { type: e.target.value as any })}>
+              <select className="sel" aria-label={`Predecessor ${k + 1} link type`} value={l.type} title="Link type" onChange={e => setPredLink(k, { type: e.target.value as any })}>
                 {M.LINK_TYPES.map((ty: string) => <option key={ty}>{ty}</option>)}
               </select>
-              <Field className="inp" type="number" step={1} value={String(l.lag || 0)} title="Lag (days)" onCommit={v => { setPredLink(k, { lag: +v || 0 }); }} />
-              <button className="icon-btn" aria-label="Remove" onClick={() => edit(x => { x.preds.splice(k, 1); })}><Icon name="x" /></button>
+              <Field className="inp" type="number" step={1} aria-label={`Predecessor ${k + 1} lag in days`} value={String(l.lag || 0)} title="Lag (days)" onCommit={v => { setPredLink(k, { lag: +v || 0 }); }} />
+              <button className="icon-btn" aria-label={`Remove predecessor ${k + 1}`} onClick={() => edit(x => { x.preds.splice(k, 1); })}><Icon name="x" /></button>
             </div>
           ))}
         </div>
@@ -177,21 +177,21 @@ function DrawerBody({ st, t, r }: { st: Store; t: Task; r: Row }) {
               const res = p.resources.find(x => x.uid === a.res);
               return (
                 <div className="mini-row asg" key={k}>
-                  <select className="sel" value={a.res} aria-label="Resource" onChange={e => {
+                  <select className="sel" value={a.res} aria-label={`Resource ${k + 1}`} onChange={e => {
                     const v = +e.target.value, nr = p.resources.find(x => x.uid === v);
                     if (!nr) return;
                     edit((x, pp) => { ops.changeAssignments(pp, x, () => { x.assignments[k] = { res: v, units: defaultUnits(nr) }; }); });
                   }}>
                     {p.resources.filter(x => x.uid === a.res || !t.assignments.some(b => b.res === x.uid)).map(x => <option key={x.uid} value={x.uid}>{(x.name || '(unnamed)') + (x.kind !== 'Work' ? ' (' + x.kind.toLowerCase() + ')' : '')}</option>)}
                   </select>
-                  <label className="unit-inp"><Field className="inp" type="number" min={0} step={res && res.kind === 'Work' ? 5 : 1} value={String(a.units)}
+                  <label className="unit-inp"><Field className="inp" type="number" min={0} step={res && res.kind === 'Work' ? 5 : 1} aria-label={res?.name ? `Units for ${res.name}` : `Units for resource ${k + 1}`} value={String(a.units)}
                     onCommit={v => { edit((x, pp) => { ops.setUnits(pp, x, k, Math.max(0, +v || 0)); }); }} /><span>{unitLabel(a.res)}</span></label>
-                  <button className="icon-btn" aria-label="Remove" onClick={() => edit((x, pp) => { ops.changeAssignments(pp, x, () => { x.assignments.splice(k, 1); }); })}><Icon name="x" /></button>
+                  <button className="icon-btn" aria-label={res?.name ? `Remove ${res.name}` : `Remove resource ${k + 1}`} onClick={() => edit((x, pp) => { ops.changeAssignments(pp, x, () => { x.assignments.splice(k, 1); }); })}><Icon name="x" /></button>
                 </div>
               );
             })}
             {p.resources.length
-              ? <select className="sel" data-fk="d:addres" value="" disabled={!free.length} onChange={e => {
+              ? <select className="sel" data-fk="d:addres" aria-label="Assign a resource" value="" disabled={!free.length} onChange={e => {
                   const v = +e.target.value, res = p.resources.find(x => x.uid === v);
                   if (!res) return;
                   edit((x, pp) => { ops.changeAssignments(pp, x, () => { x.assignments.push({ res: v, units: defaultUnits(res) }); }); });
@@ -210,11 +210,11 @@ function DrawerBody({ st, t, r }: { st: Store; t: Task; r: Row }) {
               {t.splits.map((sp, k) => (
                 <div className="mini-row split" key={k}>
                   <span className="muted small">After</span>
-                  <Field className="inp" type="number" min={0.5} step={0.5} value={String(sp.at)} onCommit={v => { edit(x => { x.splits[k].at = Math.max(0.5, Math.min(x.duration - 0.5, +v || 0.5)); }); }} />
+                  <Field className="inp" type="number" min={0.5} step={0.5} aria-label={`Split ${k + 1} starts after (days)`} value={String(sp.at)} onCommit={v => { edit(x => { x.splits[k].at = Math.max(0.5, Math.min(x.duration - 0.5, +v || 0.5)); }); }} />
                   <span className="muted small">days, pause</span>
-                  <Field className="inp" type="number" min={0.5} step={0.5} value={String(sp.gap)} onCommit={v => { edit(x => { x.splits[k].gap = Math.max(0.5, +v || 0.5); }); }} />
+                  <Field className="inp" type="number" min={0.5} step={0.5} aria-label={`Split ${k + 1} pause (days)`} value={String(sp.gap)} onCommit={v => { edit(x => { x.splits[k].gap = Math.max(0.5, +v || 0.5); }); }} />
                   <span className="muted small">days{sp.at >= t.duration ? ' (after the task ends: ignored)' : ''}</span>
-                  <button className="icon-btn" aria-label="Remove split" onClick={() => edit(x => { x.splits.splice(k, 1); })}><Icon name="x" /></button>
+                  <button className="icon-btn" aria-label={`Remove split ${k + 1}`} onClick={() => edit(x => { x.splits.splice(k, 1); })}><Icon name="x" /></button>
                 </div>
               ))}
             </div>
