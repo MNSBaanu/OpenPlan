@@ -74,6 +74,7 @@ To host your own copy, see [docs/deploy.md](docs/deploy.md).
 | Delete or Backspace (the Mac delete key) | Delete the selected tasks |
 | Alt+Shift+→ / ← | Indent / outdent |
 | Alt+Shift+↑ / ↓ | Move task up / Move task down |
+| Ctrl+F2 / Ctrl+Shift+F2 | Link / unlink the selected tasks |
 | ↑ / ↓ | Move between rows |
 | Ctrl+F1 | Hide or show the toolbar |
 

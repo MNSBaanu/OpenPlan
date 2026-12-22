@@ -31,6 +31,8 @@ function onKeyDown(e: KeyboardEvent) {
   if (st.view !== 'gantt') return;
   const inp = e.target as HTMLInputElement, cellAllSelected = tag === 'input' && !!inp.dataset.fk && inp.selectionStart === 0 && inp.selectionEnd === inp.value.length;
   if (mod && (!editing || cellAllSelected) && key === 'a') { e.preventDefault(); const all = st.s.rows.map((r: any) => r.task.uid); st.select(all, all[0]); return; }
+  // Same keys as Microsoft Project. F2 does nothing in a text box, so this also works while the cursor is in a cell.
+  if (mod && e.key === 'F2') { e.preventDefault(); if (e.shiftKey) ops.unlinkSelected(); else ops.linkSelected(); return; }
   if (e.altKey && e.shiftKey && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
     e.preventDefault();
     const fk = (document.activeElement as HTMLElement | null)?.dataset?.fk;

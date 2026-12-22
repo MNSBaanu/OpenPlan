@@ -2,7 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import OP from '../core';
 import type { Project, Task } from '../types';
-import { changeAssignments, setDuration, setUnits, setWork, taskWork } from './taskOps';
+import { changeAssignments, linkSelected, setDuration, setUnits, setWork, taskWork, unlinkSelected } from './taskOps';
+import { S } from '../store';
 
 const M = OP.model;
 
@@ -164,5 +165,36 @@ describe('setUnits', () => {
     setUnits(p, t, 1, 40);
     expect(t.duration).toBe(4);
     expect(units(t)).toEqual([100, 40]);
+  });
+});
+
+// Opens a plan with these [name, level] tasks in the app's store and returns their uids.
+function openPlan(rows: [string, number][], tweak?: (p: Project) => void) {
+  const p: Project = M.blank();
+  rows.forEach(([name, level]) => p.tasks.push(M.newTask(p, { name, level, duration: 2 })));
+  tweak?.(p);
+  S().replaceProject(p);
+  return S().p.tasks.map(t => t.uid);
+}
+const task = (uid: number) => S().p.tasks.find(t => t.uid === uid)!;
+
+describe('linkSelected and unlinkSelected', () => {
+  it('links the selected tasks in order, and unlinks them again', () => {
+    const [a, b, c] = openPlan([['A', 1], ['B', 1], ['C', 1]]);
+    S().select([a, b, c]);
+    linkSelected();
+    expect(task(b).preds).toEqual([{ uid: a, type: 'FS', lag: 0 }]);
+    expect(task(c).preds).toEqual([{ uid: b, type: 'FS', lag: 0 }]);
+    unlinkSelected();
+    expect([a, b, c].flatMap(u => task(u).preds)).toEqual([]);
+    S().undoAct();
+    expect(task(b).preds).toHaveLength(1);
+  });
+
+  it('asks for two tasks when only one is selected', () => {
+    const [a] = openPlan([['A', 1], ['B', 1]]);
+    S().select([a]);
+    linkSelected();
+    expect(S().toastMsg?.text).toMatch(/two or more/);
   });
 });

@@ -161,8 +161,8 @@ function TaskTab({ st }: { st: Store }) {
         <RowBox>
           <Ico icon="outdent" title="Outdent Task (Alt+Shift+←)" disabled={noSel} onClick={inGantt(() => ops.indent(-1))} />
           <Ico icon="indent" title="Indent Task (Alt+Shift+→)" disabled={noSel} onClick={inGantt(() => ops.indent(1))} />
-          <Ico icon="link" title="Link the Selected Tasks" disabled={st.sel.length < 2} onClick={ops.linkSelected} />
-          <Ico icon="unlink" title="Unlink Tasks" disabled={noSel} onClick={ops.unlinkSelected} />
+          <Ico icon="link" title="Link the Selected Tasks (Ctrl+F2)" disabled={st.sel.length < 2} onClick={ops.linkSelected} />
+          <Ico icon="unlink" title="Unlink Tasks (Ctrl+Shift+F2)" disabled={noSel} onClick={ops.unlinkSelected} />
         </RowBox>
         <RowBox><Small icon="check" label="Mark on Track" onClick={ops.updateAsScheduled} /></RowBox>
       </Stack>

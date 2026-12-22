@@ -166,7 +166,7 @@ export function move(dir: 1 | -1) {
 
 export function linkSelected() {
   const st = S(), ids = selIndexes(st.p);
-  if (ids.length < 2) return;
+  if (ids.length < 2) { st.toast('Select two or more tasks to link.'); return; }
   const link = (p: Project) => {
     for (let k = 1; k < ids.length; k++) {
       const a = p.tasks[ids[k - 1]], b = p.tasks[ids[k]];
