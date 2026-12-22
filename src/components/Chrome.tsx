@@ -117,6 +117,10 @@ function VersionsPage() {
   const restore = (v: Version) => ask('Restore “' + v.name + '”? The current plan can be restored from File › Open › Restore Previous Project.', () => {
     try { loadProject(OP.io.fromJSON(v.json), 'Version “' + v.name + '” restored'); } catch (e: any) { st.toast('Could not restore: ' + e.message, true); }
   }, 'Restore');
+  const remove = (v: Version) => ask('Delete “' + v.name + '”? This cannot be undone.', () => {
+    deleteVersion(v.id);
+    setList(listVersions());
+  }, 'Delete');
   return <>
     <h1>Versions</h1>
     <p className="bs-note">Save named copies of your plan, for example before a big change, and go back to any of them later. Versions are kept in this browser only; save a project file to keep a copy elsewhere.</p>
@@ -132,7 +136,7 @@ function VersionsPage() {
             <td>{v.name}</td><td>{v.project}</td><td>{new Date(v.at).toLocaleString()}</td>
             <td className="ver-acts">
               <button className="btn" onClick={() => restore(v)}>Restore</button>
-              <button className="icon-btn" title="Delete" aria-label={'Delete ' + v.name} onClick={() => { deleteVersion(v.id); setList(listVersions()); }}><Icon name="trash" /></button>
+              <button className="icon-btn" title="Delete" aria-label={'Delete ' + v.name} onClick={() => remove(v)}><Icon name="trash" /></button>
             </td>
           </tr>
         ))}</tbody>
