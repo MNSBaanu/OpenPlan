@@ -54,8 +54,8 @@ function Root() {
   const theme = useStore(s => s.theme);
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLORS[theme]);
-  }, [theme]);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLORS[inApp ? theme : 'light']);
+  }, [theme, inApp]);
   useEffect(() => {
     const onHash = () => { openSharedPlan(); openCollabLink(); setInApp(location.hash === '#app'); W.goatcounter?.count?.(); };
     window.addEventListener('hashchange', onHash);
