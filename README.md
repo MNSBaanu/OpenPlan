@@ -82,6 +82,7 @@ To host your own copy, see [docs/deploy.md](docs/deploy.md).
 ## More
 
 - [File format](docs/file-format.md): what is inside a `.openplan` file
+- [Import tasks from Excel or CSV](docs/import-tasks.md): supported headings, outline levels, durations, links and people
 - [How dates are calculated](docs/scheduling.md): working days, links and lag, slack and the critical path
 - [How live sessions work](docs/live-sessions.md): start, join and leave, what is shared, and what to do when something goes wrong
 - [Contributing](.github/CONTRIBUTING.md): how to help, and a map of the code
