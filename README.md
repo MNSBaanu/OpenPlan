@@ -37,7 +37,7 @@ Everything stays on your computer. Changes are saved in the browser as you type.
 
 ## Edit together
 
-Click the link button in the title bar, choose **Start a live session**, and send the invite link. Everyone sees changes as they happen and has their own undo. Everything is encrypted in your browser, so the small relay server (free to run on Cloudflare, see [`collab-server/`](collab-server/README.md)) only sees scrambled data.
+Click the link button in the title bar, choose **Start a live session**, and send the invite link. Everyone sees changes as they happen and has their own undo. The [live sessions guide](docs/live-sessions.md) explains each step. Everything is encrypted in your browser, so the small relay server (free to run on Cloudflare, see [`collab-server/`](collab-server/README.md)) only sees scrambled data.
 
 Anyone with the link can edit. A view-only link is not possible, because the server cannot see the plan and so cannot tell who may change it. To show a plan to someone who should not edit it, send a copy (a share link or a file).
 
@@ -83,6 +83,7 @@ To host your own copy, see [docs/deploy.md](docs/deploy.md).
 
 - [File format](docs/file-format.md): what is inside a `.openplan` file
 - [How dates are calculated](docs/scheduling.md): working days, links and lag, slack and the critical path
+- [How live sessions work](docs/live-sessions.md): start, join and leave, what is shared, and what to do when something goes wrong
 - [Contributing](.github/CONTRIBUTING.md): how to help, and a map of the code
 - [Changelog](docs/CHANGELOG.md): what changed in each version
 - [Security](.github/SECURITY.md): how to report a problem
