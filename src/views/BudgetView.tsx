@@ -10,10 +10,10 @@ export function Kpi({ k, v, s }: { k: string; v: ReactNode; s?: ReactNode }) {
   return <div className="card kpi"><div className="k">{k}</div><div className="v">{v}</div><div className="s">{s}</div></div>;
 }
 
-function Health({ v }: { v: number | null }) {
+function Health({ v, warn = 'Slightly behind', bad = 'Behind' }: { v: number | null; warn?: string; bad?: string }) {
   if (v == null) return null;
   if (v >= 1) return <span className="chip good"><Icon name="check" />On or better</span>;
-  return <span className={'chip ' + (v >= 0.9 ? 'warn' : 'bad')}><Icon name="alert" />{v >= 0.9 ? 'Slightly behind' : 'Behind'}</span>;
+  return <span className={'chip ' + (v >= 0.9 ? 'warn' : 'bad')}><Icon name="alert" />{v >= 0.9 ? warn : bad}</span>;
 }
 const ratio = (v: number | null) => (v == null ? '—' : v.toFixed(2));
 
@@ -55,7 +55,7 @@ export default function BudgetView() {
             <Kpi k="Earned value (BCWP)" v={U.money(ev.bcwp, cur)} />
             <Kpi k="Actual cost (ACWP)" v={U.money(ev.acwp, cur)} />
             <Kpi k="Schedule index (SPI)" v={ratio(ev.spi)} s={<><Health v={ev.spi} /> <span className="muted small">SV {U.money(ev.sv)}</span></>} />
-            <Kpi k="Cost index (CPI)" v={ratio(ev.cpi)} s={<><Health v={ev.cpi} /> <span className="muted small">CV {U.money(ev.cv)}</span></>} />
+            <Kpi k="Cost index (CPI)" v={ratio(ev.cpi)} s={<><Health v={ev.cpi} warn="Slightly over cost" bad="Over cost" /> <span className="muted small">CV {U.money(ev.cv)}</span></>} />
             <Kpi k="Estimate at completion" v={U.money(ev.eac, cur)} s={<span className="muted">VAC {U.money(ev.vac)}</span>} />
           </div>
         </> : (
