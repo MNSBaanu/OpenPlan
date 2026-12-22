@@ -5,6 +5,12 @@ All notable changes to OpenPlan are listed here. The format follows [Keep a Chan
 ## [Unreleased]
 
 ### Added
+- **Find a task by name** (Ctrl+F in the Gantt Chart): Enter goes to the next match and Shift+Enter to the previous one, opening collapsed summaries on the way.
+- **Duplicate** (Task tab): copies the selected tasks with their subtasks and the links between them. Progress and actual dates are not copied.
+- **Fit the whole project** in the chart: a button next to the zoom slider, and **Entire Project** in the View tab.
+- **Chart Legend** (View tab): explains the colours and lines that are on the Gantt chart now.
+- **Ctrl+F2 and Ctrl+Shift+F2** link and unlink the selected tasks.
+- **A guide to live sessions** in `docs/live-sessions.md`.
 - **A Home renovation template** (File › New): plan and budget, permits, demolition, building work, finishes, final inspection and moving back in.
 - **Pull down to reload on phones.** Pull down from the title bar or the tab row to reload the page, which the browser could not do because the app fills the screen. Pulling inside the chart or a table does nothing, so scrolling stays safe.
 - **The browser bar follows dark mode** on phones (thanks to Veeramanikandan R).

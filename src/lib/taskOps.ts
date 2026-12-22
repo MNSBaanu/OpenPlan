@@ -1,6 +1,6 @@
 import OP from '../core';
 import { ask, S, focusKey, rowByUid } from '../store';
-import type { Project, Task } from '../types';
+import type { Calendar, Project, Task } from '../types';
 
 const U = OP.util, M = OP.model;
 
@@ -164,9 +164,39 @@ export function move(dir: 1 | -1) {
   });
 }
 
+// Copies each block (a task with its subtasks) to just after the last one, and returns the uids of the copies.
+// Links between copied tasks point to the copies; links to other tasks are kept.
+export function duplicateBlocks(p: Project, blocks: number[]): number[] {
+  if (!blocks.length) return [];
+  const last = blocks[blocks.length - 1], level = p.tasks[last].level;
+  const newUid = new Map<number, number>();
+  const copies = blocks.flatMap(i => p.tasks.slice(i, M.subtreeEnd(p, i)).map(t => {
+    // Progress and actual dates belong to the original's work, and comments to the talk about it.
+    const { uid, ...fields } = U.clone(t) as Task;
+    const copy: Task = M.newTask(p, { ...fields, percent: 0, actualStart: '', actualFinish: '', comments: [] });
+    // Every block becomes a sibling of the last one, so a copy never lands inside a task that was not its parent.
+    copy.level += level - p.tasks[i].level;
+    newUid.set(uid, copy.uid);
+    return copy;
+  }));
+  copies.forEach(t => t.preds.forEach(l => { l.uid = newUid.get(l.uid) ?? l.uid; }));
+  p.tasks.splice(M.subtreeEnd(p, last), 0, ...copies);
+  return copies.map(t => t.uid);
+}
+
+export function duplicateSelected() {
+  const st = S(), blocks = selectedBlocks(st.p);
+  if (!blocks.length) return;
+  if (wouldLoop(p => { duplicateBlocks(p, blocks); })) { st.toast('Copying these tasks here would create a dependency loop.', true); return; }
+  let uids: number[] = [];
+  st.commit(p => { uids = duplicateBlocks(p, blocks); });
+  st.select(uids);
+  st.toast('Duplicated ' + uids.length + ' task' + (uids.length === 1 ? '' : 's'));
+}
+
 export function linkSelected() {
   const st = S(), ids = selIndexes(st.p);
-  if (ids.length < 2) return;
+  if (ids.length < 2) { st.toast('Select two or more tasks to link.'); return; }
   const link = (p: Project) => {
     for (let k = 1; k < ids.length; k++) {
       const a = p.tasks[ids[k - 1]], b = p.tasks[ids[k]];
@@ -286,6 +316,18 @@ export function levelAll() {
 
 export function clearLeveling() { S().commit(p => { p.tasks.forEach(t => { t.levelDelay = 0; }); }); }
 
+// The day number of each occurrence: every N weeks or months from `first`, or every N working days.
+export function recurringDates(cal: Calendar, first: number, count: number, every: number, unit: string): number[] {
+  return Array.from({ length: count }, (_, k) => {
+    if (unit === 'week') return first + k * 7 * every;
+    if (unit === 'day') return cal.date(cal.indexOf(first) + k * every);
+    // Clamp to the month's last day so "every month from 31 Jan" gives 28/29 Feb, not 3 Mar.
+    const dt = U.toDate(first), y = dt.getUTCFullYear(), m = dt.getUTCMonth() + k * every;
+    const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+    return Math.round(Date.UTC(y, m, Math.min(dt.getUTCDate(), last)) / 864e5);
+  });
+}
+
 export function createRecurring(o: { name: string; duration: number; first: number; count: number; every: number; unit: string }) {
   const st = S(), cal = st.s.cal, ids = selIndexes(st.p);
   const pos = ids.length ? M.subtreeEnd(st.p, ids[ids.length - 1]) : st.p.tasks.length;
@@ -295,18 +337,9 @@ export function createRecurring(o: { name: string; duration: number; first: numb
     const summary = M.newTask(p, { name: o.name, level: lvl, notes: 'Recurring: every ' + o.every + ' ' + o.unit + (o.every > 1 ? 's' : '') + ', ' + o.count + ' times' });
     head = summary.uid;
     const list = [summary];
-    for (let k = 0; k < o.count; k++) {
-      let dn: number;
-      if (o.unit === 'week') dn = o.first + k * 7 * o.every;
-      else if (o.unit === 'day') dn = cal.date(cal.indexOf(o.first) + k * o.every);
-      else {
-        // Clamp to the month's last day so "every month from 31 Jan" gives 28/29 Feb, not 3 Mar.
-        const dt = U.toDate(o.first), y = dt.getUTCFullYear(), m = dt.getUTCMonth() + k * o.every;
-        const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
-        dn = Math.round(Date.UTC(y, m, Math.min(dt.getUTCDate(), last)) / 864e5);
-      }
+    recurringDates(cal, o.first, o.count, o.every, o.unit).forEach((dn, k) => {
       list.push(M.newTask(p, { name: o.name + ' ' + (k + 1), level: lvl + 1, duration: o.duration, milestone: o.duration === 0, constraint: 'SNET', constraintDate: U.iso(dn) }));
-    }
+    });
     p.tasks.splice(pos, 0, ...list);
   });
   st.select([head], head);

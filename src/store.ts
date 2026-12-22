@@ -71,6 +71,7 @@ export interface Store extends UIState {
   dialog: Dialog | null;
   toastMsg: { text: string; err: boolean; id: number } | null;
   pendingFocus: string | null;
+  find: boolean;
 
   setUI: (patch: Partial<Store>) => void;
   setView: (view: ViewName) => void;
@@ -182,6 +183,7 @@ export const useStore = create<Store>((set, get) => ({
   dialog: null,
   toastMsg: null,
   pendingFocus: null,
+  find: false,
 
   setUI: patch => {
     // Dates are formatted by the engine, so rebuild the schedule to redraw every chart and table.
@@ -192,7 +194,7 @@ export const useStore = create<Store>((set, get) => ({
 
   setView: view => {
     const tab = VIEW_TABS[view] || get().tab;
-    get().setUI({ view, tab, netZoom: 1, backstage: false, menu: null });
+    get().setUI({ view, tab, netZoom: 1, backstage: false, menu: null, find: false });
   },
 
   // Every change to the project goes through commit() so it can be undone.
