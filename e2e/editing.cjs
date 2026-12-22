@@ -7,7 +7,7 @@ const L = require('./lib.cjs'); const { step, eq, ok, proj, toast, row, tab, con
     const d = pg.locator('[aria-label="Task 23 Duration"]'); await d.fill('3d'); await d.press('Enter');
     const pr = pg.locator('[aria-label="Task 23 predecessors"]'); await pr.fill('22'); await pr.press('Enter'); const p = await proj(pg);
     eq(p.tasks[22].duration, 3); eq(p.tasks[22].preds.length, 1);
-    const f = await pg.locator('table.grid tbody tr:nth-child(23) td.ro').nth(1).innerText(); ok(/Feb/.test(f) && !/13 Feb 26/.test(f), 'finish=' + f); return 'finish ' + f; });
+    const f = await pg.locator('table.grid tbody tr:nth-child(23) td[data-col="finish"]').innerText(); ok(/Feb/.test(f) && !/13 Feb 26/.test(f), 'finish=' + f); return 'finish ' + f; });
   await step('bad predecessor text → message; loop → refused', async () => {
     const pr = pg.locator('[aria-label="Task 23 predecessors"]'); await pr.fill('zzz'); await pr.press('Enter');
     const t1 = await L.until(async () => { const t = await toast(pg); return /Could not read/.test(t) && t; }, 6000, 'no bad-text toast');
@@ -22,6 +22,18 @@ const L = require('./lib.cjs'); const { step, eq, ok, proj, toast, row, tab, con
     await pg.waitForSelector('aside.drawer'); eq(await pg.locator('aside.drawer input').first().inputValue(), 'Gather requirements & user stories', 'drawer shows wrong task');
     const nm = pg.locator('aside.drawer input').first(); await nm.fill('Gather requirements v2'); await nm.press('Enter'); await pg.waitForTimeout(200);
     eq((await proj(pg)).tasks[2].name, 'Gather requirements v2'); });
+  await step('dates typed in the table: start pins, finish changes the duration, Escape and Delete change nothing, summaries are read-only', async () => {
+    const n = await pg.evaluate(() => [...document.querySelectorAll('table.grid tbody tr')].findIndex(r => r.querySelector('td[data-col="start"] button')) + 1);
+    const td = c => pg.locator('table.grid tbody tr:nth-child(' + n + ') td[data-col="' + c + '"]'), uid = +(await td('start').locator('button').getAttribute('data-fk')).split(':')[0];
+    const task = async () => { await pg.waitForTimeout(450); return (await proj(pg)).tasks.find(t => t.uid === uid); }, count = (await proj(pg)).tasks.length;
+    const type = async (c, iso, key) => { await td(c).locator('button').click(); const [y, m, d] = iso.split('-'); await pg.keyboard.type(m + d + y); if (key) await pg.keyboard.press(key); };
+    const t0 = await task(); await type('start', '2027-03-10', 'Escape'); eq(await task(), t0);
+    await td('start').locator('button').focus(); await pg.keyboard.press('Delete'); await pg.keyboard.press('Backspace'); await task(); eq((await proj(pg)).tasks.length, count);
+    await type('start', '2027-03-10', 'Enter'); const t1 = await task(); eq(t1.actualStart || t1.constraintDate, '2027-03-10'); eq(await td('start').innerText(), '10 Mar 27');
+    await type('finish', '2027-03-19'); await pg.locator('.statusbar').click({ position: { x: 3, y: 3 } }); const t2 = await task(); eq([t2.duration || t2.actualFinish, await td('finish').innerText()], [t2.actualFinish ? t2.duration : 8, '19 Mar 27']);
+    await type('finish', '2027-03-01', 'Enter'); ok(/before the start/.test(await toast(pg)), await toast(pg)); eq(await task(), t2);
+    await pg.keyboard.press('Escape'); await pg.locator('body').press('Control+z'); await task(); await pg.locator('body').press('Control+z'); eq(await task(), t0);
+    ok(await pg.locator('table.grid tr.summary td[data-col="start"]').count() > 0 && await pg.locator('table.grid tr.summary td[data-col="start"] button').count() === 0, 'a summary can be edited'); });
   await step('drawer: notes, % complete, constraint, deadline persist', async () => {
     const inputs = await pg.locator('aside.drawer').evaluate(a => [...a.querySelectorAll('input,select,textarea')].map(e => (e.closest('label')?.innerText || e.getAttribute('aria-label') || e.name || '').trim().split('\n')[0] + ':' + e.tagName)); return inputs.slice(0, 14).join(' | '); });
   await step('project information dialog saves name, budget, hours/day', async () => {

@@ -101,6 +101,83 @@ export function addLink(fromUid: number, toUid: number): boolean {
   return true;
 }
 
+// Move a task's start to `ns`. The date is kept as a "start no earlier than" constraint (or moves the actual start
+// or a fixed date), and the toast says so. `extra` also changes the task in the same step (used when dragging the left edge).
+export function pinStart(uid: number, ns: number, extra?: (t: any, p: any) => void) {
+  const st = S(), r = rowByUid(uid)!, cal = st.s.cal, t0 = r.task;
+  const shift = cal.indexOf(ns) - cal.indexOf(r.startDn);
+  const report = (msg: string) => {
+    const after = rowByUid(uid);
+    st.toast(after && after.startDn > ns ? msg + '. Its predecessors keep it from starting before ' + U.fmt(after.startDn) + '.' : msg + ' (Ctrl+Z undoes it)');
+  };
+  if (t0.actualStart) {
+    st.commit(p => { const t = findTask(p, uid); t.actualStart = U.iso(ns); extra?.(t, p); });
+    report('Actual start moved to ' + U.fmt(ns));
+  } else if (t0.constraint === 'MSO' || t0.constraint === 'MFO') {
+    // Hard constraints move with the bar instead of being replaced.
+    st.commit(p => {
+      const t = findTask(p, uid), cd = U.parseDate(t.constraintDate);
+      t.constraintDate = t.constraint === 'MSO' || cd == null ? U.iso(ns) : U.iso(cal.date(Math.max(0, cal.indexOf(cd) + shift)));
+      extra?.(t, p);
+    });
+    report(M.CONSTRAINTS[t0.constraint] + ' date moved');
+  } else {
+    const apply = () => {
+      S().commit(p => { const t = findTask(p, uid); t.constraint = 'SNET'; t.constraintDate = U.iso(ns); extra?.(t, p); });
+      report('Start pinned: no earlier than ' + U.fmt(ns));
+    };
+    if (t0.constraint === 'ASAP' || t0.constraint === 'SNET') apply();
+    else ask('Replace the “' + M.CONSTRAINTS[t0.constraint] + '” constraint with “Start no earlier than ' + U.fmt(ns) + '”?', apply, 'Replace');
+  }
+}
+
+// A start date typed in the table. It works like dragging the bar.
+export function setStart(uid: number, dn: number): boolean {
+  const st = S(), r = rowByUid(uid), cal = st.s.cal;
+  if (!r || r.summary) return false;
+  const first = U.parseDate(st.p.start), done = U.parseDate(r.task.actualFinish);
+  if (first != null && dn < first) {
+    st.toast('The project starts on ' + U.fmt(first) + '. To start earlier, change the start date in Project Information.', true);
+    return false;
+  }
+  const ns = cal.date(cal.indexOf(dn));   // a day off becomes the next working day
+  if (done != null && ns > done) { st.toast('This task finished on ' + U.fmt(done) + ', so it can’t start later than that.', true); return false; }
+  if (ns !== r.startDn) pinStart(uid, ns);
+  return true;
+}
+
+// A finish date typed in the table. It changes the duration, or the date itself when the finish is a fixed one.
+// The change is tried on a copy first, because a link or constraint can decide the finish whatever the duration is.
+export function setFinish(uid: number, dn: number): boolean {
+  const st = S(), r = rowByUid(uid), cal = st.s.cal;
+  if (!r || r.summary) return false;
+  if (r.duration === 0 && !r.task.actualFinish) return setStart(uid, dn);   // a milestone is a single day
+  if (dn < r.startDn) { st.toast('The finish can’t be before the start (' + U.fmt(r.startDn) + ').', true); return false; }
+  const end = cal.finishIndex(dn), nf = cal.date(end - 1);   // a day off becomes the working day before it
+  if (nf === r.finishDn) return true;
+  const span = end - r.es, inside = (d: number) => (r.task.splits || []).reduce((a: number, sp: any) => a + (sp.at > 0 && sp.at < d ? +sp.gap || 0 : 0), 0);
+  let nd = span;
+  for (let i = 0; i < 3; i++) nd = span - inside(nd);
+  const apply = (p: Project) => {
+    const t = findTask(p, uid);
+    if (t.actualFinish) t.actualFinish = U.iso(nf);
+    else if (t.constraint === 'MFO' && !t.actualStart) t.constraintDate = U.iso(nf);
+    else setDuration(p, t, round(nd));
+  };
+  const fixed = r.task.actualFinish || (r.task.constraint === 'MFO' && !r.task.actualStart);
+  if (!fixed && nd > M.MAX_DAYS) { st.toast('A task can last up to ' + M.MAX_DAYS + ' days.', true); return false; }
+  const trial: Project = U.clone(st.p);
+  if (fixed || nd > 0) apply(trial);
+  if (OP.schedule(trial).rows.find((x: any) => x.task.uid === uid).finishDn !== nf) {
+    st.toast('A link, split or constraint on this task decides when it finishes, so it can’t be ' + U.fmt(nf) + '. Change that in the task details first.', true);
+    return false;
+  }
+  st.commit(apply);
+  st.toast((r.task.actualFinish ? 'Actual finish moved to ' + U.fmt(nf) : fixed ? M.CONSTRAINTS.MFO + ' date moved'
+    : 'Duration is now ' + M.fmtDuration(round(nd)) + ', finishing ' + U.fmt(nf)) + ' (Ctrl+Z undoes it)');
+  return true;
+}
+
 export function addTask(milestone: boolean) {
   const st = S(), p = st.p, ids = selIndexes(p);
   let pos: number, lvl: number;

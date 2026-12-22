@@ -23,7 +23,7 @@ fs.writeFileSync(T + 'site.xml', xml); fs.writeFileSync(T + 'bad.xml', '<Project
     const t = await toast(pg); ok(/Imported site\.xml: 7 tasks, 1 resources/.test(t) && /1 link/.test(t), t); return t.slice(0, 90); });
   await step('the imported plan is scheduled and drawn: no broken numbers, finish date is real', async () => {
     await pg.locator('.rtab.file').click().catch(() => {}); await pg.keyboard.press('Escape'); await L.open(pg); await clean(pg);
-    const fin = await pg.locator('table.grid tbody tr:nth-child(7) td.ro').nth(1).innerText(); ok(/\d{1,2} \w{3} \d{2}/.test(fin), 'finish=' + fin); return 'Launch finishes ' + fin; });
+    const fin = await pg.locator('table.grid tbody tr:nth-child(7) td[data-col="finish"]').innerText(); ok(/\d{1,2} \w{3} \d{2}/.test(fin), 'finish=' + fin); return 'Launch finishes ' + fin; });
   await step('Restore Previous brings the earlier plan back', async () => { await file('Open'); await tile('Restore Previous').click(); await pg.waitForTimeout(400); eq((await proj(pg)).tasks.length, 22); });
   await step('Browse also opens an .xml file', async () => { await file('Open'); await chooser(() => tile('Browse').click(), T + 'site.xml'); eq((await proj(pg)).tasks.length, 7); ok(/Imported/.test(await toast(pg)), await toast(pg)); });
   await step('a Microsoft Project XML file can be inserted as a subproject', async () => { await file('Open'); await tile('Restore Previous').click(); await pg.waitForTimeout(300); await file('Open'); await chooser(() => tile('Insert as Subproject').click(), T + 'site.xml'); eq((await proj(pg)).tasks.length, 22 + 7 + 1); });
