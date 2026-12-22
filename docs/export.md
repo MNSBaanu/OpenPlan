@@ -46,8 +46,8 @@ Use **File › Export › Excel workbook (`.xlsx`)** or **CSV (`.csv`)** to expo
 Use **File › Export › Microsoft Project XML (`.xml`)** to export the schedule in MSP XML format.
 
 - **Best for:** opening the plan in Microsoft Project, ProjectLibre, or another compatible scheduler.
-- **Included:** project metadata, tasks, hierarchy, durations, dates, dependencies, resources and assignments.
-- **Not included:** OpenPlan-specific view preferences, version snapshots, and some visual styling details.
+- **Included:** project metadata, tasks, hierarchy, durations, dates, dependencies, notes, deadlines, resources and assignments.
+- **Not included:** baselines, custom fields, comments, OpenPlan-specific view preferences, version snapshots, and some visual styling details.
 
 ---
 
