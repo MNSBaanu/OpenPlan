@@ -96,6 +96,33 @@ export const TEMPLATES: Template[] = [
       [1, 'Finishes and moving in', 1], [2, 'Paint and decorate', 6, '14'], [2, 'Fit the kitchen, bathroom and lights', 5, '14'], [2, 'Snag list and touch-ups', 3, '16, 17'],
       [2, 'Final inspection and sign-off', 0, '18'], [2, 'Move back in', 2, '19']
     ]
+  },
+  {
+    id: 'moving-house', name: 'Moving house', desc: 'Plan and budget, book movers and notify services, pack, moving day and settle in',
+    tasks: [
+      [1, 'Plan and budget', 1],
+      [2, 'Set moving budget and target date', 2],
+      [2, 'Sort belongings and declutter', 7, '2'],
+      [2, 'Measure rooms and furniture at the new home', 2, '2'],
+      [1, 'Book and notify', 1],
+      [2, 'Compare quotes and book movers', 5, '2'],
+      [2, 'Reserve parking or lift access', 2, '6'],
+      [2, 'Notify utilities, internet and banks', 3, '6'],
+      [2, 'Set up mail forwarding', 2, '8'],
+      [1, 'Pack', 1],
+      [2, 'Buy boxes and packing supplies', 2, '3'],
+      [2, 'Pack non-essential rooms', 7, '11'],
+      [2, 'Pack kitchen and essentials box', 2, '12'],
+      [1, 'Moving day', 1],
+      [2, 'Keys collected', 0, '4, 7'],
+      [2, 'Load, move and unload', 1, '9, 13, 15'],
+      [2, 'Moving day', 0, '16'],
+      [2, 'Final clean and meter readings at old home', 1, '16'],
+      [1, 'Settle in', 1],
+      [2, 'Unpack essentials and assemble beds', 2, '17'],
+      [2, 'Unpack remaining rooms', 5, '20'],
+      [2, 'Update address records and register locally', 3, '18, 20']
+    ]
   }
 ];
 
