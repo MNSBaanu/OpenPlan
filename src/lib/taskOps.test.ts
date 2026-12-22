@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import OP from '../core';
 import type { Project, Task } from '../types';
-import { changeAssignments, createRecurring, duplicateBlocks, duplicateSelected, indent, linkSelected, markPercent, move, recurringDates, setDuration, setPercent, setUnits, setWork, taskWork, unlinkSelected } from './taskOps';
+import { changeAssignments, createRecurring, duplicateBlocks, duplicateSelected, indent, linkSelected, markPercent, move, recurringDates, setDuration, setPercent, setUnits, setWork, taskWork, unlinkSelected, updateAsScheduled } from './taskOps';
 import { S } from '../store';
 
 const M = OP.model;
@@ -423,5 +423,79 @@ describe('indent and move', () => {
     move(1);
     expect(outline()).toEqual([['A', 1], ['B', 1], ['C', 1]]);
     expect(S().toastMsg?.text).toMatch(/Select one task/);
+  });
+});
+
+describe('updateAsScheduled', () => {
+  // Fixed Mon-Fri schedule starting Mon 2026-03-02 with status date Mon 2026-03-09 (finishIndex = 6):
+  // A: 0..4 (2026-03-02..2026-03-05) -> 100%
+  // B: 4..8 (2026-03-06..2026-03-11) -> 50%
+  // C: 8..12 (2026-03-12..2026-03-17) -> 0%
+  function openDatedPlan(extra?: (p: Project) => void) {
+    return openPlan([['A', 1], ['B', 1], ['C', 1]], p => {
+      p.start = '2026-03-02';
+      p.statusDate = '2026-03-09';
+      p.workDays = [1, 2, 3, 4, 5];
+      p.holidays = [];
+      p.tasks.forEach(t => { t.duration = 4; });
+      p.tasks[1].preds = [{ uid: p.tasks[0].uid, type: 'FS', lag: 0 }];
+      p.tasks[2].preds = [{ uid: p.tasks[1].uid, type: 'FS', lag: 0 }];
+      extra?.(p);
+    });
+  }
+
+  it('sets 100% with both dates for past tasks, 50% with actualStart for in-progress, and 0% for future tasks', () => {
+    const [a, b, c] = openDatedPlan();
+    updateAsScheduled();
+    expect(task(a)).toMatchObject({ percent: 100, actualStart: '2026-03-02', actualFinish: '2026-03-05' });
+    expect(task(b)).toMatchObject({ percent: 50, actualStart: '2026-03-06', actualFinish: '' });
+    expect(task(c)).toMatchObject({ percent: 0, actualStart: '', actualFinish: '' });
+  });
+
+  it('keeps progress for a task that is already further than planned', () => {
+    const [a, b, c] = openDatedPlan(p => {
+      p.tasks[1].percent = 80;
+      p.tasks[1].actualStart = '2026-03-06';
+    });
+    updateAsScheduled();
+    expect(task(a).percent).toBe(100);
+    expect(task(b)).toMatchObject({ percent: 80, actualStart: '2026-03-06', actualFinish: '' });
+    expect(task(c).percent).toBe(0);
+  });
+
+  it('restores previous progress when pressed a second time', () => {
+    const [a, b, c] = openDatedPlan(p => {
+      p.tasks[1].percent = 20;
+      p.tasks[1].actualStart = '2026-03-06';
+    });
+    updateAsScheduled();
+    expect(task(a).percent).toBe(100);
+    expect(task(b).percent).toBe(50);
+
+    updateAsScheduled();
+    expect(task(a)).toMatchObject({ percent: 0, actualStart: '', actualFinish: '' });
+    expect(task(b)).toMatchObject({ percent: 20, actualStart: '2026-03-06', actualFinish: '' });
+    expect(task(c)).toMatchObject({ percent: 0, actualStart: '', actualFinish: '' });
+    expect((S().p as any).onTrackMarks).toBeUndefined();
+  });
+
+  it('does not revert progress when a marked task was changed manually in between', () => {
+    const [a, b] = openDatedPlan();
+    updateAsScheduled();
+    expect(task(b).percent).toBe(50);
+
+    setPercent(b, 75);
+    updateAsScheduled();
+    expect(task(a).percent).toBe(100);
+    expect(task(b).percent).toBe(75);
+  });
+
+  it('shows a toast when nothing needs to be updated', () => {
+    openDatedPlan(p => {
+      p.tasks[0].percent = 100;
+      p.tasks[1].percent = 60;
+    });
+    updateAsScheduled();
+    expect(S().toastMsg?.text).toMatch(/Nothing to update/);
   });
 });
