@@ -229,11 +229,11 @@ function ReportTab({ st }: { st: Store }) {
   const rpt = (icon: string, label: ReactNode, id: string) => (
     <Big icon={icon} label={label} on={st.view === 'reports' && st.report === id} onClick={() => { st.setUI({ report: id }); st.setView('reports'); }} />
   );
-  const more: [string, string][] = [['critical', 'Critical Tasks'], ['milestones', 'Milestones'], ['who', 'Who Does What'], ['variance', 'Baseline Variance'], ['tasks', 'Task List']];
+  const more: [string, string][] = [['critical', 'Critical Tasks'], ['upcoming', 'Upcoming Tasks'], ['milestones', 'Milestones'], ['who', 'Who Does What'], ['variance', 'Baseline Variance'], ['tasks', 'Task List']];
   return <>
     <Group label="View Reports">
       {rpt('report', 'Dashboard', 'overview')}{rpt('users', 'Resources', 'resources')}{rpt('wallet', 'Costs', 'cost')}
-      {rpt('clock', <>In<br />Progress</>, 'late')}{rpt('balance', <>Earned<br />Value</>, 'ev')}
+      {rpt('clock', <>Late<br />Tasks</>, 'late')}{rpt('balance', <>Earned<br />Value</>, 'ev')}
       <DropBig id="rbMoreReports" icon="table" label={<>More<br />Reports</>} st={st}>
         {more.map(([id, label]) => <MenuItem key={id} icon="report" label={label} onClick={() => { st.setUI({ report: id }); st.setView('reports'); }} />)}
       </DropBig>
