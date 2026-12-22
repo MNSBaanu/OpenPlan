@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import OP from '../core';
 import type { Project, Task } from '../types';
-import { changeAssignments, linkSelected, setDuration, setUnits, setWork, taskWork, unlinkSelected } from './taskOps';
+import { changeAssignments, createRecurring, linkSelected, recurringDates, setDuration, setUnits, setWork, taskWork, unlinkSelected } from './taskOps';
 import { S } from '../store';
 
 const M = OP.model;
@@ -196,5 +196,42 @@ describe('linkSelected and unlinkSelected', () => {
     S().select([a]);
     linkSelected();
     expect(S().toastMsg?.text).toMatch(/two or more/);
+  });
+});
+
+describe('recurringDates', () => {
+  // A Monday to Friday calendar.
+  const dates = (first: string, count: number, every: number, unit: string, holidays: string[] = []) => {
+    const day = OP.util.parseDate(first), cal = new OP.Calendar(day, holidays, [1, 2, 3, 4, 5]);
+    return recurringDates(cal, day, count, every, unit).map(dn => OP.util.iso(dn));
+  };
+
+  it('every 2 weeks, 4 times', () => {
+    expect(dates('2026-03-02', 4, 2, 'week')).toEqual(['2026-03-02', '2026-03-16', '2026-03-30', '2026-04-13']);
+  });
+
+  it('every working day skips weekends and holidays', () => {
+    expect(dates('2026-03-05', 4, 1, 'day', ['2026-03-09'])).toEqual(['2026-03-05', '2026-03-06', '2026-03-10', '2026-03-11']);
+  });
+
+  it('every month from the 31st uses the last day of shorter months', () => {
+    expect(dates('2026-01-31', 4, 1, 'month')).toEqual(['2026-01-31', '2026-02-28', '2026-03-31', '2026-04-30']);
+    expect(dates('2028-01-31', 2, 1, 'month')).toEqual(['2028-01-31', '2028-02-29']);
+  });
+
+  it('every 3 months across a year end', () => {
+    expect(dates('2026-08-31', 4, 3, 'month')).toEqual(['2026-08-31', '2026-11-30', '2027-02-28', '2027-05-31']);
+  });
+});
+
+describe('createRecurring', () => {
+  it('adds a summary with one numbered subtask per occurrence, each pinned to its date', () => {
+    openPlan([['A', 1]]);
+    createRecurring({ name: 'Review', duration: 0, first: OP.util.parseDate('2026-03-02'), count: 2, every: 1, unit: 'week' });
+    expect(S().p.tasks.slice(1).map(t => [t.name, t.level, t.milestone, t.constraint, t.constraintDate])).toEqual([
+      ['Review', 1, false, 'ASAP', ''],
+      ['Review 1', 2, true, 'SNET', '2026-03-02'],
+      ['Review 2', 2, true, 'SNET', '2026-03-09']
+    ]);
   });
 });
