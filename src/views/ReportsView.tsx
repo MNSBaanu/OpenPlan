@@ -1,7 +1,8 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import OP from '../core';
 import { useApp, type Store } from '../store';
 import { runAction } from '../lib/actions';
+import { extractTables, tablesToTsv } from '../lib/copyTable';
 import Icon from '../components/Icon';
 import { Kpi } from './BudgetView';
 import type { Row } from '../types';
@@ -110,7 +111,7 @@ const build: Record<string, (st: Store) => ReactNode> = {
     <Table head={[['Resource'], ['Kind'], ['Max'], ['Work / qty', true], ['Cost', true], ['Peak', true], ['Status']]}
       rows={st.p.resources.map(r => {
         const x = st.s.resStats[r.uid];
-        return [<>{r.name}<div className="muted small">{r.role}</div></>, r.kind === 'Work' ? r.type : r.kind, r.kind === 'Work' ? r.maxUnits + '%' : '',
+        return [<>{r.name}{' '}<div className="muted small">{r.role}</div></>, r.kind === 'Work' ? r.type : r.kind, r.kind === 'Work' ? r.maxUnits + '%' : '',
           r.kind === 'Work' ? U.num(x.work) + 'h' : r.kind === 'Material' ? U.num(x.qty) + ' ' + r.materialLabel : '', U.money(x.cost), r.kind === 'Work' ? Math.round(x.peak) + '%' : '',
           x.over ? <span className="chip bad">Overallocated ({x.overDays.length} days)</span> : x.work || x.cost ? <span className="chip good">OK</span> : <span className="chip">Unassigned</span>];
       })}
@@ -159,14 +160,31 @@ const build: Record<string, (st: Store) => ReactNode> = {
 export default function ReportsView() {
   const st = useApp();
   const [printAll, setPrintAll] = useState(false);
+  const [hasTable, setHasTable] = useState(false);
+  const reportRef = useRef<HTMLElement | null>(null);
   useEffect(() => {
     if (!printAll) return;
     window.print();
     setPrintAll(false);
   }, [printAll]);
   const id = build[st.report] ? st.report : 'overview';
+  useEffect(() => {
+    setHasTable(!printAll && !!reportRef.current?.querySelector('table'));
+  }, [id, printAll, st.p, st.s]);
+  const copyTable = async () => {
+    const el = reportRef.current;
+    if (!el) return;
+    const text = tablesToTsv(extractTables(el));
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      st.toast('Table copied');
+    } catch {
+      st.toast('Could not copy table. Select it and press Ctrl+C instead.', true);
+    }
+  };
   const page = ([k, title]: [string, string]) => (
-    <article className="paper" key={k} id={printAll ? undefined : 'report'}>
+    <article className="paper" key={k} id={printAll ? undefined : 'report'} ref={printAll ? undefined : reportRef}>
       <header className="rpt-head">
         <div><div className="muted small">{st.p.name}{st.p.organization ? ' · ' + st.p.organization : ''}</div><h2>{title}</h2></div>
         <div className="muted small">Generated {U.fmtLong(U.todayDn())}</div>
@@ -181,6 +199,7 @@ export default function ReportsView() {
       </nav>
       <div className="rpt-body">
         <div className="toolbar rpt-tools"><span className="spacer" />
+          {hasTable && <button className="btn" onClick={copyTable}><Icon name="table" />Copy table</button>}
           <button className="btn" onClick={() => setPrintAll(true)}><Icon name="report" />Print all reports</button>
           <button className="btn" onClick={() => runAction('print')}><Icon name="printer" />Print / Save as PDF</button>
         </div>
