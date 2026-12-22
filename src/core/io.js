@@ -55,13 +55,23 @@ OP.io = (function () {
   // The task table shared by the CSV and Excel exports: a header row, then one row per task.
   function taskTable(p) {
     var s = OP.schedule(p), idx = M.indexByUid(p);
+    var fields = p.customFields || [];
     var head = ['ID', 'WBS', 'Task Name', 'Level', 'Duration (days)', 'Start', 'Finish', 'Predecessors', 'Resources',
-      'Work (h)', 'Cost', 'ES', 'EF', 'LS', 'LF', 'Total Slack', 'Critical', '% Complete'];
+      'Work (h)', 'Cost', 'ES', 'EF', 'LS', 'LF', 'Total Slack', 'Critical', '% Complete', 'Notes']
+      .concat(fields.map(function (f) { return f.name; }));
     var lines = [head];
     s.rows.forEach(function (r) {
-      lines.push([r.id, r.wbs, r.task.name, r.task.level, r.duration, U.iso(r.startDn), U.iso(r.finishDn),
+      var custom = r.task.custom || {};
+      var row = [r.id, r.wbs, r.task.name, r.task.level, r.duration, U.iso(r.startDn), U.iso(r.finishDn),
         M.formatPreds(p, r.task, idx), r.names, Math.round(r.work * 10) / 10, Math.round(r.cost),
-        r.es, r.ef, r.ls, r.lf, r.slack, r.critical ? 'Yes' : 'No', r.task.percent || 0]);
+        r.es, r.ef, r.ls, r.lf, r.slack, r.critical ? 'Yes' : 'No', r.task.percent || 0, r.task.notes || ''];
+      fields.forEach(function (f) {
+        var v = custom[f.id];
+        if (v == null || v === '') row.push('');
+        else if (f.type === 'number' && !isNaN(+v)) row.push(+v);
+        else row.push(v);
+      });
+      lines.push(row);
     });
     return lines;
   }
