@@ -5,6 +5,7 @@ import * as ops from './lib/taskOps';
 import { TitleBar, StatusBar, Backstage } from './components/Chrome';
 import Ribbon from './components/Ribbon';
 import Drawer from './components/Drawer';
+import { openFind } from './components/FindBar';
 import Guide from './components/Guide';
 import GanttView from './views/GanttView';
 import BoardView from './views/BoardView';
@@ -29,6 +30,7 @@ function onKeyDown(e: KeyboardEvent) {
   if (mod && !editing && key === 'y') { e.preventDefault(); st.redoAct(); return; }
   if (e.key === 'Escape' && st.menu) { st.setUI({ menu: null }); return; }
   if (st.view !== 'gantt') return;
+  if (mod && !e.shiftKey && !e.altKey && key === 'f' && !st.backstage) { e.preventDefault(); openFind(); return; }
   const inp = e.target as HTMLInputElement, cellAllSelected = tag === 'input' && !!inp.dataset.fk && inp.selectionStart === 0 && inp.selectionEnd === inp.value.length;
   if (mod && (!editing || cellAllSelected) && key === 'a') { e.preventDefault(); const all = st.s.rows.map((r: any) => r.task.uid); st.select(all, all[0]); return; }
   // Same keys as Microsoft Project. F2 does nothing in a text box, so this also works while the cursor is in a cell.

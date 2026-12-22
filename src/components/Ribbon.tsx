@@ -5,6 +5,7 @@ import { COL_GROUPS, COLS, gridItems, menuData, toggleCol } from '../lib/grid';
 import { hasImage, runAction } from '../lib/actions';
 import * as ops from '../lib/taskOps';
 import { scrollToSelected } from '../views/GanttView';
+import { openFind } from './FindBar';
 import Icon from './Icon';
 import { useScrollHint } from '../lib/useScrollHint';
 import type { ViewName } from '../types';
@@ -196,6 +197,7 @@ function TaskTab({ st }: { st: Store }) {
       <Stack>
         <Small icon="undo" label="Undo" disabled={!st.undo.length} onClick={st.undoAct} />
         <Small icon="redo" label="Redo" disabled={!st.redo.length} onClick={st.redoAct} />
+        <Small icon="search" label="Find Task" title="Find a task by name (Ctrl+F)" onClick={openFind} />
       </Stack>
     </Group>
   </>;

@@ -21,6 +21,7 @@ const ICONS: Record<string, string> = {
   grid: 'M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z', wallet: 'M3 7h18v13H3zM3 7l3-4h12l3 4M16 13h2',
   x: 'M18 6L6 18M6 6l12 12', chevR: 'M9 6l6 6-6 6', chevD: 'M6 9l6 6 6-6', pin: 'M12 17v5M9 3h6l-1 7 4 3H6l4-3z',
   flag: 'M4 22V4h13l-2 4 2 4H4', alert: 'M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z',
+  search: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3',
   zin: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3M11 8v6M8 11h6', zout: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3M8 11h6',
   fit: 'M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6', target: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
   note: 'M4 4h16v12l-4 4H4zM16 20v-4h4', panel: 'M3 4h18v16H3zM15 4v16', check: 'M20 6L9 17l-5-5',

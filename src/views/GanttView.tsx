@@ -5,6 +5,7 @@ import { activeCols, colDef, gridItems, menuData, type GroupItem } from '../lib/
 import * as ops from '../lib/taskOps';
 import Field, { DateField } from '../components/Field';
 import Icon from '../components/Icon';
+import FindBar from '../components/FindBar';
 import { CURSORS, barZone, progressAt } from '../lib/ganttDrag';
 import { pinchZoomIndex } from '../lib/pinch';
 import type { Row } from '../types';
@@ -20,6 +21,21 @@ export function scrollToSelected() {
   if (!chartEl || !chartGeom) return;
   const r = st.sel.length ? rowByUid(st.sel[0]) : null;
   chartEl.scrollLeft = Math.max(0, chartGeom.X(r ? r.startDn : st.s.startDn) - 60);
+}
+
+// Scroll the table and the chart so a task's row and the start of its bar can be seen.
+export function showTask(uid: number) {
+  const tr = document.querySelector<HTMLElement>('[data-fk="' + uid + ':name"]')?.closest('tr'), grid = tr?.closest('.grid-pane');
+  const ps = chartGeom?.pos[uid];
+  // Rows are taller on touch screens while only the table is shown, so measure the row there.
+  if (tr && grid?.clientHeight) rowIntoView(grid, tr.offsetTop, tr.offsetHeight);
+  else if (chartEl && ps) rowIntoView(chartEl, C.HDR + ps.row * C.ROW, C.ROW);
+  scrollToSelected();
+}
+function rowIntoView(pane: Element, top: number, height: number) {
+  // The header stays at the top of the pane and covers the first rows.
+  if (top < pane.scrollTop + C.HDR) pane.scrollTop = top - C.HDR;
+  else if (top + height > pane.scrollTop + pane.clientHeight) pane.scrollTop = top + height - pane.clientHeight;
 }
 
 let tabFromNew = false;
@@ -538,6 +554,7 @@ export default function GanttView() {
         <div className="alert info"><Icon name="filter" />Showing: {md.filters[st.filter] || st.filter}{st.group !== 'none' ? ', grouped by ' + (md.groups[st.group] || st.group) : ''}{' '}
           <button className="linkbtn" onClick={() => st.setUI({ filter: 'all', group: 'none' })}>Show all tasks</button></div>
       )}
+      {st.find && <FindBar />}
       <div className="gswitch" role="group" aria-label="Show the task table or the chart">
         <button className={hide !== 'table' ? 'on' : ''} aria-pressed={hide !== 'table'} onClick={() => st.setUI({ ganttHide: 'chart' })}>Table</button>
         <button className={hide === 'table' ? 'on' : ''} aria-pressed={hide === 'table'} onClick={() => st.setUI({ ganttHide: 'table' })}>Chart</button>

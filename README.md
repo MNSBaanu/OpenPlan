@@ -70,6 +70,7 @@ To host your own copy, see [docs/deploy.md](docs/deploy.md).
 | Ctrl+S | Save |
 | Ctrl+P | Print |
 | Ctrl+Z / Ctrl+Y | Undo / redo |
+| Ctrl+F | Find a task by name (in the Gantt Chart) |
 | Insert | Add a task |
 | Delete or Backspace (the Mac delete key) | Delete the selected tasks |
 | Alt+Shift+→ / ← | Indent / outdent |

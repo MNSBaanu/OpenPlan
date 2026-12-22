@@ -216,6 +216,7 @@ const SHORTCUTS: [ReactNode, string][] = [
   [<><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F2</kbd></>, 'Unlink the selected tasks'],
   [<kbd>Ins</kbd>, 'Insert a new task'],
   [<><kbd>Del</kbd> / <kbd>Backspace</kbd></>, 'Delete the selected tasks'],
+  [<><kbd>Ctrl</kbd>+<kbd>F</kbd></>, 'Find a task by name in the Gantt Chart'],
   [<><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Y</kbd></>, 'Undo / redo'],
   [<><kbd>Ctrl</kbd>+<kbd>S</kbd></>, 'Save to a file'],
   [<><kbd>Ctrl</kbd>+<kbd>P</kbd></>, 'Print'],
