@@ -97,6 +97,32 @@ describe('table import', () => {
     expect(res.project.tasks.map((t: any) => t.preds.length)).toEqual(p.tasks.map((t: any) => t.preds.length));
   });
 
+  it('includes notes and custom fields in taskTable and preserves multiline notes in CSV round-trip', () => {
+    const p = OP.model.blank();
+    p.customFields = [
+      { id: 'cf_team', name: 'Team', type: 'text' },
+      { id: 'cf_points', name: 'Points', type: 'number' }
+    ];
+    const t1 = OP.model.newTask(p, {
+      name: 'Alpha',
+      level: 1,
+      duration: 2,
+      notes: 'Line 1, with comma\nLine 2',
+      custom: { cf_team: 'Core', cf_points: 5 }
+    });
+    const t2 = OP.model.newTask(p, { name: 'Beta', level: 1, duration: 1 });
+    p.tasks.push(t1, t2);
+
+    const table = OP.io.taskTable(p);
+    expect(table[0].slice(-3)).toEqual(['Notes', 'Team', 'Points']);
+    expect(table[1].slice(-3)).toEqual(['Line 1, with comma\nLine 2', 'Core', 5]);
+    expect(table[2].slice(-3)).toEqual(['', '', '']);
+
+    const reimported = projectFromTable(OP.io.toCSV(p));
+    expect(reimported.project.tasks[0].notes).toBe('Line 1, with comma\nLine 2');
+    expect(reimported.project.tasks[1].notes).toBe('');
+  });
+
   it('reads name, duration and predecessors when there are no headings, and reports problems', () => {
     const res = projectFromTable('Design,5\nBuild,soon,1\nTest,2,1, 9');
     expect(res.project.tasks.map((t: any) => t.name)).toEqual(['Design', 'Build', 'Test']);
