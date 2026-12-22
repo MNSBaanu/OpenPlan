@@ -4,6 +4,7 @@ import { useApp, ask, VIEW_NAMES, ZOOMS, PREV_STORE } from '../store';
 import { hasImage, loadProject, openTemplate, runAction } from '../lib/actions';
 import { TEMPLATES } from '../lib/templates';
 import { deleteVersion, listVersions, saveVersion, type Version } from '../lib/versions';
+import { fitProject } from '../views/GanttView';
 import Icon from './Icon';
 import { useScrollHint } from '../lib/useScrollHint';
 import type { ViewName } from '../types';
@@ -84,6 +85,7 @@ export function StatusBar() {
         <button className="z-btn" aria-label="Zoom out" onClick={() => setZoom(zi - 1)}>−</button>
         <input type="range" min={0} max={3} step={1} value={zi} aria-label="Timescale zoom" onChange={e => setZoom(+e.target.value)} />
         <button className="z-btn" aria-label="Zoom in" onClick={() => setZoom(zi + 1)}>+</button>
+        <button className="z-btn z-fit" title="Fit the whole project in the chart" aria-label="Fit the whole project in the chart" onClick={fitProject}><Icon name="fit" /></button>
       </div>
     </footer>
   );

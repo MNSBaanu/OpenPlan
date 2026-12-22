@@ -4,8 +4,10 @@ import { useStore, S, focusKey, DEFAULT_COLS, type Store } from '../store';
 import { COL_GROUPS, COLS, gridItems, menuData, toggleCol } from '../lib/grid';
 import { hasImage, runAction } from '../lib/actions';
 import * as ops from '../lib/taskOps';
-import { scrollToSelected } from '../views/GanttView';
+import { fitProject, scrollToSelected } from '../views/GanttView';
+import { openFind } from './FindBar';
 import Icon from './Icon';
+import Legend from './Legend';
 import { useScrollHint } from '../lib/useScrollHint';
 import type { ViewName } from '../types';
 
@@ -161,8 +163,8 @@ function TaskTab({ st }: { st: Store }) {
         <RowBox>
           <Ico icon="outdent" title="Outdent Task (Alt+Shift+←)" disabled={noSel} onClick={inGantt(() => ops.indent(-1))} />
           <Ico icon="indent" title="Indent Task (Alt+Shift+→)" disabled={noSel} onClick={inGantt(() => ops.indent(1))} />
-          <Ico icon="link" title="Link the Selected Tasks" disabled={st.sel.length < 2} onClick={ops.linkSelected} />
-          <Ico icon="unlink" title="Unlink Tasks" disabled={noSel} onClick={ops.unlinkSelected} />
+          <Ico icon="link" title="Link the Selected Tasks (Ctrl+F2)" disabled={st.sel.length < 2} onClick={ops.linkSelected} />
+          <Ico icon="unlink" title="Unlink Tasks (Ctrl+Shift+F2)" disabled={noSel} onClick={ops.unlinkSelected} />
         </RowBox>
         <RowBox><Small icon="check" label="Mark on Track" onClick={ops.updateAsScheduled} /></RowBox>
       </Stack>
@@ -172,6 +174,9 @@ function TaskTab({ st }: { st: Store }) {
         <Small icon="up" label="Move Up" disabled={noSel} onClick={inGantt(() => ops.move(-1))} />
         <Small icon="down" label="Move Down" disabled={noSel} onClick={inGantt(() => ops.move(1))} />
         <Small icon="trash" label="Delete" disabled={noSel} onClick={ops.deleteSelected} />
+      </Stack>
+      <Stack>
+        <Small icon="copy" label="Duplicate" title="Copy the selected tasks with their subtasks" disabled={noSel} onClick={inGantt(ops.duplicateSelected)} />
       </Stack>
     </Group>
     <Group label="Insert">
@@ -193,6 +198,7 @@ function TaskTab({ st }: { st: Store }) {
       <Stack>
         <Small icon="undo" label="Undo" disabled={!st.undo.length} onClick={st.undoAct} />
         <Small icon="redo" label="Redo" disabled={!st.redo.length} onClick={st.redoAct} />
+        <Small icon="search" label="Find Task" title="Find a task by name (Ctrl+F)" onClick={openFind} />
       </Stack>
     </Group>
   </>;
@@ -301,9 +307,11 @@ function ViewTab({ st }: { st: Store }) {
     <Group label="Zoom">
       <Stack>
         <SelectRow label="Timescale" value={st.zoom} map={{ day: 'Days', week: 'Weeks', month: 'Months', quarter: 'Quarters' }} onChange={v => st.setUI({ zoom: v })} />
+        <Small icon="fit" label="Entire Project" title="Fit the whole project in the chart" onClick={fitProject} />
         <Small icon="target" label="Selected Tasks" onClick={inGantt(() => requestAnimationFrame(scrollToSelected))} />
       </Stack>
     </Group>
+    {st.view === 'gantt' && <Group label="Help"><DropBig id="rbLegend" icon="info" label={<>Chart<br />Legend</>} st={st}>{st.menu === 'rbLegend' && <Legend st={st} />}</DropBig></Group>}
     <Group label="Split View">
       <Stack>
         <Check label="Timeline" checked={st.timeline} onChange={v => st.setUI({ timeline: v })} />
