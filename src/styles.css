@@ -346,6 +346,7 @@ table.heat td.over, .legend i.over { background: var(--heat-over); color: var(--
 .board-open b { font-weight: 600; }
 .board-open .muted { font-size: var(--fs-sm); }
 .board-parent { color: var(--text-muted); }
+.board-open .chip { align-self: flex-start; }
 .board-prog { display: block; height: 4px; margin-top: 4px; background: var(--surface-3); }
 .board-prog i { display: block; height: 100%; background: var(--bar-progress); }
 .board-move { display: flex; flex-direction: column; padding: 4px; }
