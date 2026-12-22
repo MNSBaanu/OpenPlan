@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import OP from '../core';
 import type { Project, Task } from '../types';
-import { changeAssignments, createRecurring, duplicateBlocks, duplicateSelected, linkSelected, markPercent, recurringDates, setDuration, setPercent, setUnits, setWork, taskWork, unlinkSelected } from './taskOps';
+import { changeAssignments, createRecurring, duplicateBlocks, duplicateSelected, indent, linkSelected, markPercent, move, recurringDates, setDuration, setPercent, setUnits, setWork, taskWork, unlinkSelected } from './taskOps';
 import { S } from '../store';
 
 const M = OP.model;
@@ -350,5 +350,78 @@ describe('setPercent and markPercent', () => {
     markPercent(50);
     expect(S().toastMsg?.text).toMatch(/Select tasks first/);
     expect(task(sum).percent).toBe(0);
+  });
+});
+
+describe('indent and move', () => {
+  const outline = () => S().p.tasks.map(t => [t.name, t.level]);
+
+  it('indents a task under the one above, refuses the first task, and caps depth to one level deeper', () => {
+    const [a, b] = openPlan([['A', 1], ['B', 1]]);
+
+    S().select([a]);
+    indent(1);
+    expect(outline()).toEqual([['A', 1], ['B', 1]]);
+
+    S().select([b]);
+    indent(1);
+    expect(outline()).toEqual([['A', 1], ['B', 2]]);
+
+    indent(1);
+    expect(outline()).toEqual([['A', 1], ['B', 2]]);
+  });
+
+  it('indents and outdents a summary together with its subtasks, and leaves level-1 outdent unchanged', () => {
+    const [, b] = openPlan([['A', 1], ['B', 1], ['B1', 2]]);
+
+    S().select([b]);
+    indent(1);
+    expect(outline()).toEqual([['A', 1], ['B', 2], ['B1', 3]]);
+
+    indent(-1);
+    expect(outline()).toEqual([['A', 1], ['B', 1], ['B1', 2]]);
+
+    indent(-1);
+    expect(outline()).toEqual([['A', 1], ['B', 1], ['B1', 2]]);
+  });
+
+  it('moves a summary with its subtasks past the next sibling summary and back', () => {
+    const [s1] = openPlan([['S1', 1], ['A', 2], ['S2', 1], ['B', 2]]);
+
+    S().select([s1]);
+    move(1);
+    expect(outline()).toEqual([['S2', 1], ['B', 2], ['S1', 1], ['A', 2]]);
+
+    move(-1);
+    expect(outline()).toEqual([['S1', 1], ['A', 2], ['S2', 1], ['B', 2]]);
+  });
+
+  it('stops at plan boundaries and keeps subtasks inside their summary', () => {
+    const [s1, a, s2, b] = openPlan([['S1', 1], ['A', 2], ['S2', 1], ['B', 2]]);
+
+    S().select([s1]);
+    move(-1);
+    expect(outline()).toEqual([['S1', 1], ['A', 2], ['S2', 1], ['B', 2]]);
+
+    S().select([s2]);
+    move(1);
+    expect(outline()).toEqual([['S1', 1], ['A', 2], ['S2', 1], ['B', 2]]);
+
+    S().select([a]);
+    move(1);
+    expect(outline()).toEqual([['S1', 1], ['A', 2], ['S2', 1], ['B', 2]]);
+
+    S().select([b]);
+    move(-1);
+    expect(outline()).toEqual([['S1', 1], ['A', 2], ['S2', 1], ['B', 2]]);
+  });
+
+  it('shows a toast and moves nothing when two separate tasks are selected', () => {
+    const [a, , c] = openPlan([['A', 1], ['B', 1], ['C', 1]]);
+
+    S().select([a, c]);
+    move(1);
+    expect(outline()).toEqual([['A', 1], ['B', 1], ['C', 1]]);
+    expect(S().toastMsg?.text).toMatch(/Select one task/);
   });
 });
