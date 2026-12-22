@@ -6,7 +6,7 @@ import { toXlsx } from './io/xlsx';
 import { projectFromMspXml } from './io/importMsp';
 import { projectToMspXml } from './io/exportMsp';
 import { icsEventCount, projectToIcs } from './io/exportIcs';
-import { fromTemplate, type Template } from './templates';
+import { type Template } from './templates';
 import type { Project } from '../types';
 
 const U = OP.util, C = OP.charts, IO = OP.io;
@@ -114,8 +114,7 @@ export function loadProject(p: Project, msg: string) {
 }
 
 export function openTemplate(t: Template) {
-  ask('Start a new plan from the “' + t.name + '” template? The current one can be restored from File › Open › Restore Previous Project.',
-    () => loadProject(fromTemplate(t), t.name + ' template loaded'), 'Use template');
+  S().openDialog('template', { template: t });
 }
 
 export function runAction(a: string) {
