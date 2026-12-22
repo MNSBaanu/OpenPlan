@@ -164,6 +164,36 @@ export function move(dir: 1 | -1) {
   });
 }
 
+// Copies each block (a task with its subtasks) to just after the last one, and returns the uids of the copies.
+// Links between copied tasks point to the copies; links to other tasks are kept.
+export function duplicateBlocks(p: Project, blocks: number[]): number[] {
+  if (!blocks.length) return [];
+  const last = blocks[blocks.length - 1], level = p.tasks[last].level;
+  const newUid = new Map<number, number>();
+  const copies = blocks.flatMap(i => p.tasks.slice(i, M.subtreeEnd(p, i)).map(t => {
+    // Progress and actual dates belong to the original's work, and comments to the talk about it.
+    const { uid, ...fields } = U.clone(t) as Task;
+    const copy: Task = M.newTask(p, { ...fields, percent: 0, actualStart: '', actualFinish: '', comments: [] });
+    // Every block becomes a sibling of the last one, so a copy never lands inside a task that was not its parent.
+    copy.level += level - p.tasks[i].level;
+    newUid.set(uid, copy.uid);
+    return copy;
+  }));
+  copies.forEach(t => t.preds.forEach(l => { l.uid = newUid.get(l.uid) ?? l.uid; }));
+  p.tasks.splice(M.subtreeEnd(p, last), 0, ...copies);
+  return copies.map(t => t.uid);
+}
+
+export function duplicateSelected() {
+  const st = S(), blocks = selectedBlocks(st.p);
+  if (!blocks.length) return;
+  if (wouldLoop(p => { duplicateBlocks(p, blocks); })) { st.toast('Copying these tasks here would create a dependency loop.', true); return; }
+  let uids: number[] = [];
+  st.commit(p => { uids = duplicateBlocks(p, blocks); });
+  st.select(uids);
+  st.toast('Duplicated ' + uids.length + ' task' + (uids.length === 1 ? '' : 's'));
+}
+
 export function linkSelected() {
   const st = S(), ids = selIndexes(st.p);
   if (ids.length < 2) { st.toast('Select two or more tasks to link.'); return; }

@@ -173,6 +173,9 @@ function TaskTab({ st }: { st: Store }) {
         <Small icon="down" label="Move Down" disabled={noSel} onClick={inGantt(() => ops.move(1))} />
         <Small icon="trash" label="Delete" disabled={noSel} onClick={ops.deleteSelected} />
       </Stack>
+      <Stack>
+        <Small icon="copy" label="Duplicate" title="Copy the selected tasks with their subtasks" disabled={noSel} onClick={inGantt(ops.duplicateSelected)} />
+      </Stack>
     </Group>
     <Group label="Insert">
       <Big icon="plus" label="Task" accent onClick={() => ops.addTask(false)} />

@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import OP from '../core';
 import type { Project, Task } from '../types';
-import { changeAssignments, createRecurring, linkSelected, recurringDates, setDuration, setUnits, setWork, taskWork, unlinkSelected } from './taskOps';
+import { changeAssignments, createRecurring, duplicateBlocks, duplicateSelected, linkSelected, recurringDates, setDuration, setUnits, setWork, taskWork, unlinkSelected } from './taskOps';
 import { S } from '../store';
 
 const M = OP.model;
@@ -233,5 +233,60 @@ describe('createRecurring', () => {
       ['Review 1', 2, true, 'SNET', '2026-03-02'],
       ['Review 2', 2, true, 'SNET', '2026-03-09']
     ]);
+  });
+});
+
+describe('duplicating tasks', () => {
+  const outline = () => S().p.tasks.map(t => t.name + t.level);
+
+  it('copies a summary with its subtasks; inside links point to the copies, outside links stay', () => {
+    const [before, , a, b] = openPlan([['Before', 1], ['Floor', 1], ['A', 2], ['B', 2], ['After', 1]], p => {
+      p.tasks[2].preds = [{ uid: p.tasks[0].uid, type: 'FS', lag: 0 }];
+      p.tasks[3].preds = [{ uid: p.tasks[2].uid, type: 'SS', lag: 1 }];
+      p.tasks[4].preds = [{ uid: p.tasks[3].uid, type: 'FS', lag: 0 }];
+    });
+    S().select([S().p.tasks[1].uid, a]);
+    duplicateSelected();
+    expect(outline()).toEqual(['Before1', 'Floor1', 'A2', 'B2', 'Floor1', 'A2', 'B2', 'After1']);
+    const [floor2, a2, b2, after] = S().p.tasks.slice(4);
+    expect(new Set(S().p.tasks.map(t => t.uid)).size).toBe(8);
+    expect(a2.preds).toEqual([{ uid: before, type: 'FS', lag: 0 }]);
+    expect(b2.preds).toEqual([{ uid: a2.uid, type: 'SS', lag: 1 }]);
+    expect(task(b).preds[0].uid).toBe(a);
+    expect(after.preds.map(l => l.uid)).toEqual([b]);
+    expect(S().sel).toEqual([floor2.uid, a2.uid, b2.uid]);
+    S().undoAct();
+    expect(outline()).toEqual(['Before1', 'Floor1', 'A2', 'B2', 'After1']);
+  });
+
+  it('does not copy progress, actual dates, comments or the baseline', () => {
+    const [a] = openPlan([['A', 1]], p => {
+      Object.assign(p.tasks[0], { percent: 100, actualStart: '2026-03-02', actualFinish: '2026-03-03', deadline: '2026-04-01', comments: [{ id: 'c1', by: 'Ann', at: '', text: 'Hi' }] });
+      OP.setBaseline(p);
+    });
+    S().select([a]);
+    duplicateSelected();
+    expect(S().p.tasks[1]).toMatchObject({ name: 'A', duration: 2, deadline: '2026-04-01', percent: 0, actualStart: '', actualFinish: '', comments: [] });
+    expect(S().s.rows[1].base).toBeNull();
+    expect(task(a).percent).toBe(100);
+  });
+
+  it('puts copies from different levels beside the last one, without changing the parents', () => {
+    openPlan([['P', 1], ['Child', 2], ['Q', 1]]);
+    const p: Project = OP.util.clone(S().p);
+    duplicateBlocks(p, [1, 2]);
+    expect(p.tasks.map(t => t.name + t.level)).toEqual(['P1', 'Child2', 'Q1', 'Child1', 'Q1']);
+  });
+
+  it('refuses a copy that would create a dependency loop', () => {
+    // X waits for summary Q, so a copy of A (which waits for X) cannot go inside Q.
+    const [, a, , q1] = openPlan([['P', 1], ['A', 2], ['Q', 1], ['Q1', 2], ['X', 1]], p => {
+      p.tasks[1].preds = [{ uid: p.tasks[4].uid, type: 'FS', lag: 0 }];
+      p.tasks[4].preds = [{ uid: p.tasks[2].uid, type: 'FS', lag: 0 }];
+    });
+    S().select([a, q1]);
+    duplicateSelected();
+    expect(S().p.tasks).toHaveLength(5);
+    expect(S().toastMsg?.text).toMatch(/loop/);
   });
 });
