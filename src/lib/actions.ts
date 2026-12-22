@@ -6,7 +6,7 @@ import { toXlsx } from './io/xlsx';
 import { projectFromMspXml } from './io/importMsp';
 import { projectToMspXml } from './io/exportMsp';
 import { icsEventCount, projectToIcs } from './io/exportIcs';
-import { fromTemplate, type Template } from './templates';
+import { type Template } from './templates';
 import type { Project } from '../types';
 
 const U = OP.util, C = OP.charts, IO = OP.io;
