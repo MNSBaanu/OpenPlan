@@ -95,12 +95,17 @@ const build: Record<string, (st: Store) => ReactNode> = {
           .map((r: Row) => [r.id, r.task.name, d(r.startDn), d(r.finishDn), r.names])} />
     </>;
   },
-  cost: st => (
-    <Table head={[['WBS'], ['Task'], ['Fixed cost', true], ['Total cost', true], ['Baseline', true], ['Variance', true], ['Actual', true], ['Remaining', true]]}
-      rows={st.s.rows.filter((r: Row) => r.task.level <= 2).map((r: Row) => [r.wbs, r.task.level > 1 ? <span style={{ paddingLeft: 18 }}>{r.task.name}</span> : <b>{r.task.name}</b>,
-        U.money(r.task.fixedCost || 0), U.money(r.cost), r.base ? U.money(r.base.cost) : '', r.base ? U.money(r.costVar) : '', U.money(r.actualCost), U.money(r.cost - r.actualCost)])}
-      foot={['', 'Total', '', U.money(st.s.totalCost, st.p.currency), st.p.baseline ? U.money(st.s.ev.bac, st.p.currency) : '', '', '', '']} />
-  ),
+  cost: st => {
+    const fixedTotal = st.p.tasks.reduce((sum, t) => sum + (t.fixedCost || 0), 0);
+    const actualTotal = st.s.ev.acwp;
+    const money = (v: number) => U.money(v, st.p.currency);
+    return (
+      <Table head={[['WBS'], ['Task'], ['Fixed cost', true], ['Total cost', true], ['Baseline', true], ['Variance', true], ['Actual', true], ['Remaining', true]]}
+        rows={st.s.rows.filter((r: Row) => r.task.level <= 2).map((r: Row) => [r.wbs, r.task.level > 1 ? <span style={{ paddingLeft: 18 }}>{r.task.name}</span> : <b>{r.task.name}</b>,
+          U.money(r.task.fixedCost || 0), U.money(r.cost), r.base ? U.money(r.base.cost) : '', r.base ? U.money(r.costVar) : '', U.money(r.actualCost), U.money(r.cost - r.actualCost)])}
+        foot={['', 'Total', money(fixedTotal), money(st.s.totalCost), st.p.baseline ? money(st.s.ev.bac) : '', st.p.baseline ? money(st.s.totalCost - st.s.ev.bac) : '', money(actualTotal), money(st.s.totalCost - actualTotal)]} />
+    );
+  },
   resources: st => (
     <Table head={[['Resource'], ['Kind'], ['Max'], ['Work / qty', true], ['Cost', true], ['Peak', true], ['Status']]}
       rows={st.p.resources.map(r => {
