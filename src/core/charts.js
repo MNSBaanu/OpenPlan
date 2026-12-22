@@ -44,12 +44,11 @@ OP.charts = (function () {
   /* ---------- Gantt ---------- */
 
   var ZOOM = { day: 30, week: 12, month: 4, quarter: 1.4 };
+  var SHADE_FROM = 10;   // non-working days are shaded when a day is at least this many pixels wide
   var ROW = 24, HDR = 40, TABLE_W = 34 + 280 + 66 + 78 + 78;   // the task table at the left of the Gantt chart, in pixels
 
-  // opts: {p, s, rows, zoom, critical, selected:{uid:true}, table:bool, baseline:bool, flat:bool}
-  // rows may contain group headers: {group:true, key, label, count, cost, startDn, finishDn}
-  function gantt(o) {
-    var s = o.s, ppd = ZOOM[o.zoom] || 12, rows = o.rows, cal = s.cal;
+  // The first and last day the chart draws.
+  function ganttRange(s, rows, zoom) {
     var lo = s.startDn, hi = s.finishDn;
     rows.forEach(function (r) {
       if (r.group) return;
@@ -58,8 +57,16 @@ OP.charts = (function () {
       if (dl != null) hi = Math.max(hi, dl);
     });
     var start = lo - 2, end = hi + 21;
-    if (o.zoom === 'week') start -= U.weekday(start) === 0 ? 6 : U.weekday(start) - 1;
-    if (o.zoom === 'month' || o.zoom === 'quarter') { var d0 = U.toDate(start); start -= d0.getUTCDate() - 1; end += o.zoom === 'quarter' ? 100 : 20; }
+    if (zoom === 'week') start -= U.weekday(start) === 0 ? 6 : U.weekday(start) - 1;
+    if (zoom === 'month' || zoom === 'quarter') { var d0 = U.toDate(start); start -= d0.getUTCDate() - 1; end += zoom === 'quarter' ? 100 : 20; }
+    return { start: start, end: end };
+  }
+
+  // opts: {p, s, rows, zoom, critical, selected:{uid:true}, table:bool, baseline:bool, flat:bool}
+  // rows may contain group headers: {group:true, key, label, count, cost, startDn, finishDn}
+  function gantt(o) {
+    var s = o.s, ppd = ZOOM[o.zoom] || 12, rows = o.rows, cal = s.cal;
+    var range = ganttRange(s, rows, o.zoom), start = range.start, end = range.end;
     var cols = o.table ? [['ID', 34], ['Task Name', 280], ['Duration', 66], ['Start', 78], ['Finish', 78]] : [];
     var tw = cols.reduce(function (a, c) { return a + c[1]; }, 0);
     var W = tw + (end - start) * ppd, H = HDR + Math.max(rows.length, 1) * ROW + 1;
@@ -74,7 +81,7 @@ OP.charts = (function () {
     var hd = [], both = function (str) { h.push(str); hd.push(str); };
     both('<rect class="hdr" x="0" y="0" width="' + W + '" height="' + HDR + '"/>');
     for (var dn = start; dn < end; dn++) {
-      if (ppd >= 10 && !cal.isWorking(dn)) h.push('<rect class="wk" x="' + X(dn) + '" y="' + HDR + '" width="' + ppd + '" height="' + (H - HDR) + '"/>');
+      if (ppd >= SHADE_FROM && !cal.isWorking(dn)) h.push('<rect class="wk" x="' + X(dn) + '" y="' + HDR + '" width="' + ppd + '" height="' + (H - HDR) + '"/>');
     }
     var top = [], bot = [];
     for (dn = start; dn <= end; dn++) {
@@ -563,5 +570,5 @@ OP.charts = (function () {
     return h.join('');
   }
 
-  return { gantt: gantt, network: network, wbs: wbs, org: org, monthlyCost: monthlyCost, costChart: costChart, ROW: ROW, HDR: HDR, TABLE_W: TABLE_W, ZOOM: ZOOM };
+  return { gantt: gantt, ganttRange: ganttRange, network: network, wbs: wbs, org: org, monthlyCost: monthlyCost, costChart: costChart, ROW: ROW, HDR: HDR, TABLE_W: TABLE_W, ZOOM: ZOOM, SHADE_FROM: SHADE_FROM };
 })();

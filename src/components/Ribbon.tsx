@@ -7,6 +7,7 @@ import * as ops from '../lib/taskOps';
 import { fitProject, scrollToSelected } from '../views/GanttView';
 import { openFind } from './FindBar';
 import Icon from './Icon';
+import Legend from './Legend';
 import { useScrollHint } from '../lib/useScrollHint';
 import type { ViewName } from '../types';
 
@@ -310,6 +311,7 @@ function ViewTab({ st }: { st: Store }) {
         <Small icon="target" label="Selected Tasks" onClick={inGantt(() => requestAnimationFrame(scrollToSelected))} />
       </Stack>
     </Group>
+    {st.view === 'gantt' && <Group label="Help"><DropBig id="rbLegend" icon="info" label={<>Chart<br />Legend</>} st={st}>{st.menu === 'rbLegend' && <Legend st={st} />}</DropBig></Group>}
     <Group label="Split View">
       <Stack>
         <Check label="Timeline" checked={st.timeline} onChange={v => st.setUI({ timeline: v })} />
