@@ -373,6 +373,8 @@ table.data.rpt th { position: static; }
 .sb-zoom input { width: 100px; }
 .z-btn { cursor: pointer; border: 0; background: none; padding: 0; font-family: inherit; width: 14px; text-align: center; font-size: var(--fs-lg); line-height: 1; color: var(--text-muted); user-select: none; }
 .z-btn:hover { color: var(--text); }
+.z-fit { display: inline-grid; place-items: center; }
+.z-fit svg.i { width: 13px; height: 13px; }
 
 /* ---------- File backstage ---------- */
 .backstage { position: fixed; z-index: 80; display: flex; background: var(--surface); }
@@ -1007,7 +1009,7 @@ kbd { border-radius: 3px; padding: 1px 5px; }
 /* the smallest screens: the zoom slider gives way to its buttons, or the status bar is wider than the screen */
 @media (max-width: 480px) {
   .statusbar { gap: 6px; }
-  .sb-zoom input { display: none; }
+  .sb-zoom input, .z-fit { display: none; }   /* Fit is also in the View tab */
 }
 
 /* pull down to reload (touch screens); the logic is in components/PullToRefresh.tsx */

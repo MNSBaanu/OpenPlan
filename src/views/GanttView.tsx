@@ -8,6 +8,7 @@ import Icon from '../components/Icon';
 import FindBar from '../components/FindBar';
 import { CURSORS, barZone, progressAt } from '../lib/ganttDrag';
 import { pinchZoomIndex } from '../lib/pinch';
+import { FIT_MARGIN, fitZoom } from '../lib/zoom';
 import type { Row } from '../types';
 
 const U = OP.util, M = OP.model, C = OP.charts;
@@ -36,6 +37,20 @@ function rowIntoView(pane: Element, top: number, height: number) {
   // The header stays at the top of the pane and covers the first rows.
   if (top < pane.scrollTop + C.HDR) pane.scrollTop = top - C.HDR;
   else if (top + height > pane.scrollTop + pane.clientHeight) pane.scrollTop = top + height - pane.clientHeight;
+}
+
+// Show the whole project: the most detailed zoom level at which it fits the visible chart, scrolled to its start.
+export function fitProject() {
+  if (S().view !== 'gantt') S().setView('gantt');
+  // A hidden chart has no width to fit, so show it first. A phone shows either the table or the chart, never both.
+  const phone = matchMedia('(max-width: 640px)').matches;
+  if (phone || S().ganttHide === 'chart') S().setUI({ ganttHide: phone ? 'table' : 'none' });
+  requestAnimationFrame(() => {
+    const { s } = S();
+    if (!chartEl) return;
+    S().setUI({ zoom: fitZoom(s.finishDn - s.startDn + 1, chartEl.clientWidth) });
+    requestAnimationFrame(() => { if (chartEl && chartGeom) chartEl.scrollLeft = Math.max(0, chartGeom.X(s.startDn) - FIT_MARGIN); });
+  });
 }
 
 let tabFromNew = false;

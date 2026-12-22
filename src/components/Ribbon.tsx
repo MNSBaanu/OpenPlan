@@ -4,7 +4,7 @@ import { useStore, S, focusKey, DEFAULT_COLS, type Store } from '../store';
 import { COL_GROUPS, COLS, gridItems, menuData, toggleCol } from '../lib/grid';
 import { hasImage, runAction } from '../lib/actions';
 import * as ops from '../lib/taskOps';
-import { scrollToSelected } from '../views/GanttView';
+import { fitProject, scrollToSelected } from '../views/GanttView';
 import { openFind } from './FindBar';
 import Icon from './Icon';
 import { useScrollHint } from '../lib/useScrollHint';
@@ -306,6 +306,7 @@ function ViewTab({ st }: { st: Store }) {
     <Group label="Zoom">
       <Stack>
         <SelectRow label="Timescale" value={st.zoom} map={{ day: 'Days', week: 'Weeks', month: 'Months', quarter: 'Quarters' }} onChange={v => st.setUI({ zoom: v })} />
+        <Small icon="fit" label="Entire Project" title="Fit the whole project in the chart" onClick={fitProject} />
         <Small icon="target" label="Selected Tasks" onClick={inGantt(() => requestAnimationFrame(scrollToSelected))} />
       </Stack>
     </Group>
