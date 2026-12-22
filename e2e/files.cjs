@@ -61,7 +61,7 @@ const fs = require('fs'); const T = L.OUT;
     await pg.reload(); await pg.waitForSelector('.ribbon-tabs'); await file('Versions'); await pg.locator('#version-name').fill('V1'); await pg.locator('.ver-form .btn.primary').click(); await pg.waitForTimeout(300);
     const raw = await proj(pg); const orig = raw.tasks.length; raw.tasks.pop(); await pg.evaluate(j => localStorage.setItem('openplan.project', JSON.stringify(j)), raw); await pg.reload(); await pg.waitForSelector('.ribbon-tabs');
     await file('Versions'); eq(await pg.locator('.ver-list tbody tr').count(), 1); await pg.locator('.ver-list .btn', { hasText: 'Restore' }).click(); await confirm(pg); eq((await proj(pg)).tasks.length, orig);
-    await file('Versions'); await pg.locator('.ver-list .icon-btn').click(); ok(/No versions/.test(await pg.locator('.bs-body').innerText()), 'not deleted'); });
+    await file('Versions'); await pg.locator('.ver-list .icon-btn').click(); await confirm(pg); ok(/No versions/.test(await pg.locator('.bs-body').innerText()), 'not deleted'); });
   // robustness
   await step('two tabs: change in one appears in the other', async () => {
     await pg.reload(); await pg.waitForSelector('.ribbon-tabs'); ctx = pg.context(); const p2 = await ctx.newPage(); p2.errors = []; p2.setDefaultTimeout(6000); await p2.goto('http://localhost:4173/#app'); await p2.waitForSelector('.ribbon-tabs');
