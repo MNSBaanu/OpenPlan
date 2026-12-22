@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import OP from '../core';
 import type { Project, Task } from '../types';
-import { changeAssignments, createRecurring, duplicateBlocks, duplicateSelected, linkSelected, recurringDates, setDuration, setUnits, setWork, taskWork, unlinkSelected } from './taskOps';
+import { changeAssignments, createRecurring, duplicateBlocks, duplicateSelected, linkSelected, markPercent, recurringDates, setDuration, setPercent, setUnits, setWork, taskWork, unlinkSelected } from './taskOps';
 import { S } from '../store';
 
 const M = OP.model;
@@ -288,5 +288,67 @@ describe('duplicating tasks', () => {
     duplicateSelected();
     expect(S().p.tasks).toHaveLength(5);
     expect(S().toastMsg?.text).toMatch(/loop/);
+  });
+});
+
+describe('setPercent and markPercent', () => {
+  const row = (uid: number) => S().s.rows.find((r: any) => r.task.uid === uid)!;
+
+  it('setPercent sets actualStart and actualFinish as progress moves through 50%, 100%, 50%, and 0%', () => {
+    const [a] = openPlan([['A', 1]]);
+    const start = OP.util.iso(row(a).startDn);
+    const finish = OP.util.iso(row(a).finishDn);
+
+    setPercent(a, 50);
+    expect(task(a)).toMatchObject({ percent: 50, actualStart: start, actualFinish: '' });
+
+    setPercent(a, 100);
+    expect(task(a)).toMatchObject({ percent: 100, actualStart: start, actualFinish: finish });
+
+    setPercent(a, 50);
+    expect(task(a)).toMatchObject({ percent: 50, actualStart: start, actualFinish: '' });
+
+    setPercent(a, 0);
+    expect(task(a)).toMatchObject({ percent: 0, actualStart: '', actualFinish: '' });
+  });
+
+  it('setPercent preserves an existing actualStart and ignores unknown uids', () => {
+    const [a] = openPlan([['A', 1]], p => {
+      p.tasks[0].actualStart = '2026-01-05';
+    });
+    const finish = OP.util.iso(row(a).finishDn);
+
+    setPercent(a, 100);
+    expect(task(a)).toMatchObject({ percent: 100, actualStart: '2026-01-05', actualFinish: finish });
+
+    setPercent(999999, 50);
+    expect(task(a).percent).toBe(100);
+  });
+
+  it('markPercent updates multiple non-summary tasks in one undo step and skips summaries', () => {
+    const [sum, a, b] = openPlan([['Summary', 1], ['A', 2], ['B', 2]]);
+    const aStart = OP.util.iso(row(a).startDn);
+    const aFinish = OP.util.iso(row(a).finishDn);
+    const bStart = OP.util.iso(row(b).startDn);
+    const bFinish = OP.util.iso(row(b).finishDn);
+
+    S().select([sum, a, b]);
+    markPercent(100);
+    expect(task(a)).toMatchObject({ percent: 100, actualStart: aStart, actualFinish: aFinish });
+    expect(task(b)).toMatchObject({ percent: 100, actualStart: bStart, actualFinish: bFinish });
+    expect(task(sum).actualStart).toBe('');
+    expect(task(sum).actualFinish).toBe('');
+
+    S().undoAct();
+    expect(task(a)).toMatchObject({ percent: 0, actualStart: '', actualFinish: '' });
+    expect(task(b)).toMatchObject({ percent: 0, actualStart: '', actualFinish: '' });
+  });
+
+  it('markPercent shows a toast when only a summary task is selected', () => {
+    const [sum] = openPlan([['Summary', 1], ['A', 2]]);
+    S().select([sum]);
+    markPercent(50);
+    expect(S().toastMsg?.text).toMatch(/Select tasks first/);
+    expect(task(sum).percent).toBe(0);
   });
 });
