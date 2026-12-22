@@ -47,6 +47,7 @@ export default function BoardView() {
                       {r.parent >= 0 && <span className="board-parent">{st.s.rows[r.parent].task.name}</span>}
                       <b>{r.id}. {r.task.name}</b>
                       <span className="muted">{r.milestone ? U.fmt(r.startDn) : U.fmt(r.startDn) + ' – ' + U.fmt(r.finishDn)}{r.names ? ' · ' + r.names : ''}</span>
+                      {r.missedDeadline ? <span className="chip bad">Deadline missed</span> : r.late ? <span className="chip warn">Late</span> : null}
                       {r.percent > 0 && r.percent < 100 && <span className="board-prog"><i style={{ width: r.percent + '%' }} /></span>}
                     </button>
                     <div className="board-move">
