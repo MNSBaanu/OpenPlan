@@ -10,6 +10,7 @@ import { shareUrl } from '../lib/share';
 import { loadProject, printPrefs, printView } from '../lib/actions';
 import { COLLAB_URL } from '../collab/config';
 import { CURRENCIES, currencyOf } from '../lib/currencies';
+import { modKeyLabel } from '../lib/shortcuts';
 
 const U = OP.util;
 const STATUSES = ['Draft', 'In review', 'Approved', 'Baselined', 'Final'];
@@ -208,20 +209,23 @@ function ResourceDialog({ uid }: { uid: number }) {
   );
 }
 
-const SHORTCUTS: [ReactNode, string][] = [
-  [<><kbd>Enter</kbd> <kbd>↑</kbd> <kbd>↓</kbd></>, 'Move between rows'],
-  [<><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>→</kbd> / <kbd>←</kbd></>, 'Indent / outdent'],
-  [<><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>↑</kbd> / <kbd>↓</kbd></>, 'Move task up / Move task down'],
-  [<><kbd>Ctrl</kbd>+<kbd>F2</kbd></>, 'Link the selected tasks'],
-  [<><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F2</kbd></>, 'Unlink the selected tasks'],
-  [<kbd>Ins</kbd>, 'Insert a new task'],
-  [<><kbd>Del</kbd> / <kbd>Backspace</kbd></>, 'Delete the selected tasks'],
-  [<><kbd>Ctrl</kbd>+<kbd>F</kbd></>, 'Find a task by name in the Gantt Chart'],
-  [<><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Y</kbd></>, 'Undo / redo'],
-  [<><kbd>Ctrl</kbd>+<kbd>S</kbd></>, 'Save to a file'],
-  [<><kbd>Ctrl</kbd>+<kbd>P</kbd></>, 'Print'],
-  [<><kbd>Ctrl</kbd>+<kbd>F1</kbd></>, 'Hide or show the toolbar']
-];
+function shortcutRows(): [ReactNode, string][] {
+  const mod = modKeyLabel();
+  return [
+    [<><kbd>Enter</kbd> <kbd>↑</kbd> <kbd>↓</kbd></>, 'Move between rows'],
+    [<><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>→</kbd> / <kbd>←</kbd></>, 'Indent / outdent'],
+    [<><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>↑</kbd> / <kbd>↓</kbd></>, 'Move task up / Move task down'],
+    [<><kbd>{mod}</kbd>+<kbd>F2</kbd></>, 'Link the selected tasks'],
+    [<><kbd>{mod}</kbd>+<kbd>Shift</kbd>+<kbd>F2</kbd></>, 'Unlink the selected tasks'],
+    [<kbd>Ins</kbd>, 'Insert a new task'],
+    [<><kbd>Del</kbd> / <kbd>Backspace</kbd></>, 'Delete the selected tasks'],
+    [<><kbd>{mod}</kbd>+<kbd>F</kbd></>, 'Find a task by name in the Gantt Chart'],
+    [<><kbd>{mod}</kbd>+<kbd>Z</kbd> / <kbd>Y</kbd></>, 'Undo / redo'],
+    [<><kbd>{mod}</kbd>+<kbd>S</kbd></>, 'Save to a file'],
+    [<><kbd>{mod}</kbd>+<kbd>P</kbd></>, 'Print'],
+    [<><kbd>Ctrl</kbd>+<kbd>F1</kbd></>, 'Hide or show the toolbar']
+  ];
+}
 
 function AboutDialog() {
   return (
@@ -233,7 +237,7 @@ function AboutDialog() {
       <p>Plan with a WBS, Gantt chart, critical path, network diagram, resources, leveling, baselines, tracking, earned value, budget and reports. Your project is saved automatically in this browser only; use <b>File › Save</b> to keep a copy as an .openplan file.</p>
       <section className="about-sec">
         <h4>Keyboard shortcuts</h4>
-        <table className="about-keys"><tbody>{SHORTCUTS.map(([keys, action]) => <tr key={action}><td>{keys}</td><td>{action}</td></tr>)}</tbody></table>
+        <table className="about-keys"><tbody>{shortcutRows().map(([keys, action]) => <tr key={action}><td>{keys}</td><td>{action}</td></tr>)}</tbody></table>
       </section>
       <section className="about-sec">
         <h4>Tips</h4>
