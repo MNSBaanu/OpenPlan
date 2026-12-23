@@ -154,11 +154,13 @@ OP.charts = (function () {
       var x1 = X(r.startDn), x2 = X(r.finishDn) + ppd;
       var showBase = o.baseline && r.base;
       var by = showBase ? y + 3 : y + 5, bh = showBase ? 12 : 14;
-      var tip = '<title>' + esc(r.id + '. ' + r.task.name + ' — ' + U.fmt(r.startDn) + ' to ' + U.fmt(r.finishDn) + ', ' + OP.model.fmtDuration(r.duration) +
+      var barText = r.id + '. ' + r.task.name + ', ' + U.fmt(r.startDn) + ' to ' + U.fmt(r.finishDn) + ', ' + OP.model.fmtDuration(r.duration) +
         (r.slack > 0 ? ', slack ' + U.num(r.slack) + 'd' : '') + (r.percent ? ', ' + r.percent + '% complete' : '') +
+        (r.names ? ', ' + r.names : '') + (o.critical && r.critical ? ', critical' : '');
+      var tip = '<title>' + esc(barText +
         (r.base ? '\nBaseline: ' + U.fmt(r.base.startDn) + ' to ' + U.fmt(r.base.finishDn) : '') +
         (r.task.deadline ? '\nDeadline: ' + U.fmt(U.parseDate(r.task.deadline)) : '')) + '</title>';
-      h.push('<g class="gbar" data-uid="' + esc(r.task.uid) + '" tabindex="0" role="button" aria-label="' + esc(r.id + '. ' + r.task.name) + '">' + tip);
+      h.push('<g class="gbar" data-uid="' + esc(r.task.uid) + '" tabindex="0" role="button" aria-label="' + esc(barText) + '">' + tip);
       if (showBase) {
         var bx1 = X(r.base.startDn), bx2 = X(r.base.finishDn) + ppd;
         if (r.milestone || !r.base.duration) h.push('<path class="bl" d="M' + bx2 + ',' + (y + 15) + 'l4,4l-4,4l-4,-4z"/>');
@@ -324,10 +326,21 @@ OP.charts = (function () {
     function v(n) { return o.dates ? n : U.num(n); }
     rows.forEach(function (r) {
       var p = at[r.i];
-      h.push('<g class="nnode" data-uid="' + esc(r.task.uid) + '" tabindex="0" role="button" aria-label="' + esc(r.id + '. ' + r.task.name) + '">' + nodeBox(p.x, p.y, {
-        es: o.dates ? U.fmt(r.startDn) : v(r.es), dur: OP.model.fmtDuration(r.duration), ef: o.dates ? U.fmt(r.finishDn) : v(r.ef),
-        id: r.id, name: r.task.name, res: r.names, ls: o.dates ? U.fmt(s.cal.date(r.ls)) : v(r.ls),
-        slack: U.num(r.slack) + 'd', lf: o.dates ? U.fmt(s.cal.date(Math.max(Math.ceil(r.lf) - 1, 0))) : v(r.lf), crit: o.critical && r.critical
+      var nodeEs = o.dates ? U.fmt(r.startDn) : v(r.es);
+      var nodeEf = o.dates ? U.fmt(r.finishDn) : v(r.ef);
+      var nodeLs = o.dates ? U.fmt(s.cal.date(r.ls)) : v(r.ls);
+      var nodeLf = o.dates ? U.fmt(s.cal.date(Math.max(Math.ceil(r.lf) - 1, 0))) : v(r.lf);
+      var nodeDur = OP.model.fmtDuration(r.duration);
+      var nodeCrit = o.critical && r.critical;
+      var nodeLabel = r.id + '. ' + r.task.name + ', ' + nodeDur +
+        ', early start ' + nodeEs + ', early finish ' + nodeEf +
+        ', late start ' + nodeLs + ', late finish ' + nodeLf +
+        ', slack ' + U.num(r.slack) + ' days' +
+        (r.names ? ', ' + r.names : '') + (nodeCrit ? ', critical' : '');
+      h.push('<g class="nnode" data-uid="' + esc(r.task.uid) + '" tabindex="0" role="button" aria-label="' + esc(nodeLabel) + '">' + nodeBox(p.x, p.y, {
+        es: nodeEs, dur: nodeDur, ef: nodeEf,
+        id: r.id, name: r.task.name, res: r.names, ls: nodeLs,
+        slack: U.num(r.slack) + 'd', lf: nodeLf, crit: nodeCrit
       }) + '</g>');
     });
     h.push('</svg>');
