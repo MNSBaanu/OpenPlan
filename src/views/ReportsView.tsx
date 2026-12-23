@@ -184,7 +184,7 @@ export default function ReportsView() {
     }
   };
   const page = ([k, title]: [string, string]) => (
-    <article className="paper" key={k} id={printAll ? undefined : 'report'} ref={printAll ? undefined : reportRef}>
+    <article className="paper" tabIndex={printAll ? undefined : 0} aria-label={printAll ? undefined : title} key={k} id={printAll ? undefined : 'report'} ref={printAll ? undefined : reportRef}>
       <header className="rpt-head">
         <div><div className="muted small">{st.p.name}{st.p.organization ? ' · ' + st.p.organization : ''}</div><h2>{title}</h2></div>
         <div className="muted small">Generated {U.fmtLong(U.todayDn())}</div>
