@@ -333,6 +333,7 @@ table.heat td.over, .legend i.over { background: var(--heat-over); color: var(--
 .rpt-body { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 10px 14px; }
 .rpt-tools { padding: 0 0 8px; border: 0; background: transparent; }
 .paper { flex: 1; overflow: auto; background: var(--surface); border: 1px solid var(--border); }
+@media screen { #report:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; } }
 .rpt-head { display: flex; justify-content: space-between; align-items: flex-end; padding-bottom: 8px; margin-bottom: 14px; gap: 12px; }
 .rpt-head h2 { margin: 2px 0 0; }
 .board { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(220px, 1fr)); overflow: auto; background: var(--app); }
@@ -688,7 +689,7 @@ header > .lp-badge img { position: absolute; left: -8px; top: -18px; width: 272p
   body { overflow: visible; height: auto; }
   .layout, main, .view, .reports, .rpt-body, .rpt-all, .paper { display: block !important; overflow: visible !important; height: auto !important; }
   .rpt-all .paper + .paper { break-before: page; }
-  .paper { border: 0; box-shadow: none; padding: 0; }
+  .paper { border: 0; box-shadow: none; padding: 0; outline: none; }
 }
 .titlebar .icon-btn { color: var(--chrome-text); border: 0; width: 28px; height: 26px; }
 .titlebar .icon-btn:hover { background: var(--chrome-hover); color: var(--chrome-text); }
