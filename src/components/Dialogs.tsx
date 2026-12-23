@@ -103,7 +103,7 @@ function SettingsDialog() {
       </div>
       <div className="row2"><F label="Project start date" name="start" value={p.start} type="date" required /><F label="Status date (for tracking)" name="statusDate" value={p.statusDate} type="date" /></div>
       <div className="row3">
-        <F label="Budget" name="budget" value={p.budget} type="number" min={0} step={1000} />
+        <F label="Budget" name="budget" value={p.budget} type="number" min={0} step="any" />
         <label className="field"><span>Currency</span>
           <select className="sel" name="currencyCode" value={code} onChange={e => { setCode(e.target.value); const c = CURRENCIES.find(x => x.code === e.target.value); if (c) setSymbol(c.symbol); }}>
             <option value="">Other (type a symbol)</option>
@@ -113,7 +113,7 @@ function SettingsDialog() {
           <input className="inp" name="currency" value={symbol} onChange={e => setSymbol(e.target.value)} /></label>
       </div>
       <div className="row2">
-        <F label="Hours per working day" name="hoursPerDay" value={p.hoursPerDay} type="number" min={1} max={24} step={0.5} />
+        <F label="Hours per working day" name="hoursPerDay" value={p.hoursPerDay} type="number" min={1} max={24} step="any" />
         <div className="field"><span>Working days</span>
         <div className="chk-row">{[1, 2, 3, 4, 5, 6, 0].map(d => <label key={d} className="chk"><input type="checkbox" name="pwd" value={d} defaultChecked={(p.workDays || [1, 2, 3, 4, 5]).includes(d)} />{U.DAYS[d]}</label>)}</div></div>
       </div>
@@ -207,7 +207,7 @@ function ResourceDialog({ uid }: { uid: number }) {
       </>}
       {r.kind === 'Material' && <F label="Material label (unit)" name="materialLabel" value={r.materialLabel} placeholder="e.g. licences, servers" />}
       {r.kind !== 'Cost'
-        ? <F label={'Cost per use (' + st.p.currency + ')'} name="costPerUse" value={r.costPerUse} type="number" min={0} step={100} />
+        ? <F label={'Cost per use (' + st.p.currency + ')'} name="costPerUse" value={r.costPerUse} type="number" min={0} step="any" />
         : <p className="muted">Cost resources (travel, licences, fees) have no rate: enter the amount on each task assignment.</p>}
     </Modal>
   );
