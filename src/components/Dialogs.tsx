@@ -172,6 +172,8 @@ function ResourceDialog({ uid }: { uid: number }) {
   const rates = (r.rates || []).map(e => e.from + ' ' + e.rate).join('\n');
   return (
     <Modal title={r.name || 'Resource'} onSubmit={fd => {
+      // A work resource with no working days is never available, so it would be overallocated everywhere.
+      if (r.kind === 'Work' && !fd.getAll('wd').length) { st.toast('Choose at least one working day.', true); return false; }
       const badVac: string[] = [], badRate: string[] = [];
       const vac = parseDates(fd.get('vacations'), badVac);
       const rateList: { from: string; rate: number }[] = [];
@@ -196,9 +198,9 @@ function ResourceDialog({ uid }: { uid: number }) {
       });
     }}>
       {r.kind === 'Work' && <>
-        <label className="field"><span>Working days</span><div className="chk-row">
+        <div className="field" role="group" aria-label="Working days"><span>Working days</span><div className="chk-row">
           {[1, 2, 3, 4, 5, 6, 0].map(d => <label key={d} className="chk"><input type="checkbox" name="wd" value={d} defaultChecked={r.workDays.includes(d)} />{U.DAYS[d]}</label>)}
-        </div></label>
+        </div></div>
         <label className="field"><span>Vacations / days off (one date per line, YYYY-MM-DD)</span><textarea className="inp" name="vacations" rows={3} defaultValue={r.vacations.join('\n')} /></label>
         <label className="field"><span>Rate changes (one per line: effective date and new hourly rate)</span><textarea className="inp" name="rates" rows={3} placeholder={'YYYY-MM-DD rate, one per line, e.g.\n2026-04-01 45'} defaultValue={rates} /></label>
         <p className="muted small">Working days and vacations set when this person is available: they drive overallocation warnings and resource leveling.</p>
