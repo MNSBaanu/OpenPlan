@@ -148,6 +148,14 @@ function Cell({ v }: { v: boolean | string }) {
     : <span className="lp-no"><Icon name="minus" /><span className="sr">No</span></span>;
 }
 
+function BuiltListBadge() {
+  return (
+    <a className="lp-badge" href="https://builtlist.space/products/openplan?utm_source=badge&utm_medium=embed&utm_campaign=listed" target="_blank" rel="noopener">
+      <img src="https://builtlist.space/badges/listed-dark.png" width={250} height={68} alt="Listed on BuiltList" />
+    </a>
+  );
+}
+
 export default function Landing() {
   useEffect(() => { document.title = PAGE_TITLE; }, []);
   return (
@@ -183,6 +191,7 @@ export default function Landing() {
           <ul className="lp-trust" aria-label="Highlights">
             {TRUST.map(([icon, label]) => <li key={label}><Icon name={icon} />{label}</li>)}
           </ul>
+          <BuiltListBadge />
           <div className="lp-stage">
             <Preview />
           </div>
@@ -294,9 +303,7 @@ export default function Landing() {
           <a href={REPO + '/blob/main/LICENSE'} target="_blank" rel="noreferrer">MIT License</a>
         </nav>
         <p className="lp-foot-credit">Made by <a href="https://github.com/MNSBaanu" target="_blank" rel="noreferrer">MNS Baanu</a></p>
-        <a className="lp-foot-badge" href="https://builtlist.space/products/openplan?utm_source=badge&utm_medium=embed&utm_campaign=listed" target="_blank" rel="noopener">
-          <img src="https://builtlist.space/badges/listed-dark.png" width={250} height={68} alt="Listed on BuiltList" />
-        </a>
+        <BuiltListBadge />
       </footer>
     </div>
   );
