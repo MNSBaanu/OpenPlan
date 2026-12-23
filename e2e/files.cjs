@@ -62,6 +62,17 @@ const fs = require('fs'); const T = L.OUT;
     const raw = await proj(pg); const orig = raw.tasks.length; raw.tasks.pop(); await pg.evaluate(j => localStorage.setItem('openplan.project', JSON.stringify(j)), raw); await pg.reload(); await pg.waitForSelector('.ribbon-tabs');
     await file('Versions'); eq(await pg.locator('.ver-list tbody tr').count(), 1); await pg.locator('.ver-list .btn', { hasText: 'Restore' }).click(); await confirm(pg); eq((await proj(pg)).tasks.length, orig);
     await file('Versions'); await pg.locator('.ver-list .icon-btn').click(); await confirm(pg); ok(/No versions/.test(await pg.locator('.bs-body').innerText()), 'not deleted'); });
+  await step('dialogs: Enter opens a template, Project information starts on the name, deleting a version starts on Cancel', async () => {
+    const focused = () => pg.evaluate(() => { const e = document.activeElement; return (e.getAttribute('name') || e.textContent || '').trim(); });
+    await file('New'); const card = pg.locator('.bs-card').nth(2), name = await card.locator('b').innerText(); await card.click(); await pg.waitForSelector('dialog[open]');
+    eq(await focused(), 'start'); await pg.keyboard.press('Enter'); await pg.waitForTimeout(300);
+    eq(await pg.locator('dialog[open]').count(), 0, 'Enter closed or kept the template dialog'); ok(/loaded/.test(await toast(pg)) && (await proj(pg)).tasks.length > 3, name + ' not opened');
+    await pg.keyboard.press('Escape'); await tab(pg, 'Project'); await pg.locator('.ribbon button', { hasText: 'Information' }).first().click(); await pg.waitForSelector('dialog[open]');
+    eq(await focused(), 'name'); await pg.keyboard.press('Escape'); eq(await pg.locator('dialog[open]').count(), 0, 'Esc did not close');
+    await file('Versions'); await pg.locator('#version-name').fill('Keep me'); await pg.locator('.ver-form .btn.primary').click(); await pg.waitForTimeout(300);
+    await pg.locator('.ver-list .icon-btn').click(); await pg.waitForSelector('dialog[open]'); eq(await focused(), 'Cancel'); await pg.keyboard.press('Enter'); await pg.waitForTimeout(250);
+    eq(await pg.locator('dialog[open]').count(), 0); eq(await pg.locator('.ver-list tbody tr').count(), 1, 'Enter deleted the version');
+    await pg.locator('.ver-list .icon-btn').click(); await confirm(pg); ok(/No versions/.test(await pg.locator('.bs-body').innerText()), 'not deleted'); await clean(pg); });
   // robustness
   await step('two tabs: change in one appears in the other', async () => {
     await pg.reload(); await pg.waitForSelector('.ribbon-tabs'); ctx = pg.context(); const p2 = await ctx.newPage(); p2.errors = []; p2.setDefaultTimeout(6000); await p2.goto('http://localhost:4173/#app'); await p2.waitForSelector('.ribbon-tabs');

@@ -314,8 +314,9 @@ export function focusKey(fk: string, select = true) {
   });
 }
 
-export function ask(message: string, onOk: () => void, okLabel = 'OK', title = 'Please confirm') {
-  S().openDialog('confirm', { message, onOk, okLabel, title });
+/** Asks before running onOk. With focusCancel, Enter cancels: for a question whose answer can't be undone. */
+export function ask(message: string, onOk: () => void, okLabel = 'OK', title = 'Please confirm', focusCancel = false) {
+  S().openDialog('confirm', { message, onOk, okLabel, title, focusCancel });
 }
 
 OP.notify = (text: string) => S().toast(text, true);
