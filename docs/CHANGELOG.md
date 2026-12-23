@@ -23,6 +23,8 @@ All notable changes to OpenPlan are listed here. The format follows [Keep a Chan
 - **App screenshots** in the web app manifest, shown when you install OpenPlan.
 
 ### Fixed
+- **A date far in the future no longer freezes the app.** Years from 1900 to 2149 can be used, as in Microsoft Project. Another year is refused with a message, and ignored in a file, so the plan still opens.
+- **Live sessions**: a damaged message can no longer erase changes its sender has not seen, and a session holds up to 50 people.
 - **Reports can be scrolled on phones.** The long reports (Project overview, Critical tasks, Cost overview, Task list) were cut off at the bottom and could not be scrolled with a finger.
 - **Phones and tablets**: the status bar no longer runs off the screen; bigger tap targets on the toolbar, status bar, task board and resource sheet; dialogs stay inside the visible screen; the tab row shows that it scrolls.
 - **Undo with two tabs open could delete work.** After one tab took in a change saved by another tab, pressing Undo there brought back an older copy of the plan and saved it, wiping out the other tab's change. Undo now starts again from the moment another tab's change arrives.

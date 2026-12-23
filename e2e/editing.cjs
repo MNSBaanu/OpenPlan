@@ -34,6 +34,11 @@ const L = require('./lib.cjs'); const { step, eq, ok, proj, toast, row, tab, con
     await type('finish', '2027-03-01', 'Enter'); ok(/before the start/.test(await toast(pg)), await toast(pg)); eq(await task(), t2);
     await pg.keyboard.press('Escape'); await pg.locator('body').press('Control+z'); await task(); await pg.locator('body').press('Control+z'); eq(await task(), t0);
     ok(await pg.locator('table.grid tr.summary td[data-col="start"]').count() > 0 && await pg.locator('table.grid tr.summary td[data-col="start"] button').count() === 0, 'a summary can be edited'); });
+  await step('a year that is too far away is refused with a message, in the table and in the task details', async () => {
+    const before = JSON.stringify(await proj(pg)), cell = pg.locator('table.grid td[data-col="start"] button').last();
+    for (const y of ['9999', '2206']) { await cell.click(); await pg.keyboard.type('0114' + y); await pg.keyboard.press('Enter'); await L.until(async () => /Enter a year from 1900 to 2149/.test(await toast(pg)), 3000, 'no message for ' + y); }
+    await cell.focus(); if (!await pg.locator('[data-fk="d:deadline"]').count()) await pg.locator('.ribbon button', { hasText: 'Information' }).first().click();
+    const dl = pg.locator('[data-fk="d:deadline"]'); await dl.fill('2206-01-14'); await dl.blur(); eq(await dl.inputValue(), ''); await pg.waitForTimeout(400); eq(JSON.stringify(await proj(pg)), before); });
   await step('drawer: notes, % complete, constraint, deadline persist', async () => {
     const inputs = await pg.locator('aside.drawer').evaluate(a => [...a.querySelectorAll('input,select,textarea')].map(e => (e.closest('label')?.innerText || e.getAttribute('aria-label') || e.name || '').trim().split('\n')[0] + ':' + e.tagName)); return inputs.slice(0, 14).join(' | '); });
   await step('project information dialog saves name, budget, hours/day', async () => {

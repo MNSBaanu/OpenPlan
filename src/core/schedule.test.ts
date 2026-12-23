@@ -537,3 +537,21 @@ describe('working week', () => {
     expect((svg.match(/class="wk"/g) || []).length).toBeGreaterThan(2);
   });
 });
+
+describe('dates outside the years OpenPlan can use', () => {
+  it('are not dates', () => {
+    expect(['1899-12-31', '2150-01-01', '9999-12-31', '0002-01-05'].map(OP.util.parseDate)).toEqual([null, null, null, null]);
+    expect(['1900-01-01', '2149-12-31'].map(d => OP.util.iso(OP.util.parseDate(d)))).toEqual(['1900-01-01', '2149-12-31']);
+  });
+
+  it('are ignored in a file, so the plan still opens with a chart of normal size', () => {
+    const far = '9999-12-31';
+    const p = OP.model.normalize({
+      name: 'Far', start: '2026-01-05', resources: [], holidays: [far], baseline: { savedAt: '', tasks: { 1: { start: far, finish: far, duration: 1, cost: 0, work: 0 } } },
+      tasks: [{ uid: 1, name: 'A', duration: 3, deadline: far, actualStart: '' }, { uid: 2, name: 'B', duration: 3, constraint: 'SNET', constraintDate: far }]
+    });
+    const s = OP.schedule(p);
+    expect(s.rows.map((r: any) => OP.util.iso(r.finishDn))).toEqual(['2026-01-07', '2026-01-07']);
+    expect(OP.charts.gantt({ p, s, rows: s.rows, zoom: 'day', baseline: true }).svg.length).toBeLessThan(100_000);
+  });
+});

@@ -10,7 +10,7 @@ A very small server that lets people edit the same OpenPlan plan at the same tim
 - It can see: the random room name, how big and how often messages are, and the connecting IP addresses
   (as any web host can).
 - It keeps no accounts. A room is deleted 30 days after its last change.
-- Limits per room: 5 MB stored, 900 KB per message, 600 messages per 10 seconds per person.
+- Limits per room: 50 people at the same time, 5 MB stored, 900 KB per message, 600 messages per 10 seconds per person.
 
 ## Deploy (about 10 minutes)
 

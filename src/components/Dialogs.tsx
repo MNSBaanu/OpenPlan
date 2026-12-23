@@ -45,7 +45,8 @@ function Modal({ title, children, onSubmit, okLabel = 'Save', cancelLabel = 'Can
 }
 
 function F({ label, name, value, type = 'text', ...rest }: { label: string; name: string; value?: any; type?: string; [k: string]: any }) {
-  return <label className="field"><span>{label}</span><input className="inp" name={name} type={type} defaultValue={value ?? ''} {...rest} /></label>;
+  const years = type === 'date' ? { min: U.MIN_YEAR + '-01-01', max: U.MAX_YEAR + '-12-31' } : {};
+  return <label className="field"><span>{label}</span><input className="inp" name={name} type={type} defaultValue={value ?? ''} {...years} {...rest} /></label>;
 }
 
 function parseDates(text: FormDataEntryValue | null, bad: string[]) {

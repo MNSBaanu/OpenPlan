@@ -26,4 +26,9 @@ describe('Vercel deployment workflow', () => {
     expect(workflow).toContain("if: env.CAN_DEPLOY == 'true'");
     expect(workflow).toContain("if: env.CAN_DEPLOY != 'true'");
   });
+
+  it('is the only thing that deploys: Vercel does not deploy by itself, which would skip the tests', () => {
+    const config = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'));
+    expect(config.git).toEqual({ deploymentEnabled: false });
+  });
 });

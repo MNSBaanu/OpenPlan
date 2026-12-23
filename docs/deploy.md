@@ -16,7 +16,7 @@ One-time setup:
    - `VERCEL_ORG_ID`: the `orgId`
    - `VERCEL_PROJECT_ID`: the `projectId`
 
-If you imported the repository into Vercel, turn off Vercel's own Git deployments (**Project › Settings › Git**), so each push deploys only once.
+`vercel.json` turns off Vercel's own Git deployments, so each push deploys only once, and only after the type check, lint and unit tests have passed.
 
 ## Live sessions (optional)
 

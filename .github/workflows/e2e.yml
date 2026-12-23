@@ -1,6 +1,8 @@
 name: End-to-end tests
 
-# Changes that cannot break the app (text files, docs, issue and pull request templates) do not start the browser tests.
+# Changes that cannot break the app (text files, docs, issue templates) do not need the browser tests. On main they do
+# not start this workflow. On a pull request the `changes` job finds them, and `e2e` is then skipped: GitHub counts a
+# skipped job as passed. (With paths-ignore the required check would never report, and the pull request would wait forever.)
 on:
   push:
     branches: [main]
@@ -10,11 +12,6 @@ on:
       - '.github/ISSUE_TEMPLATE/**'
       - 'LICENSE'
   pull_request:
-    paths-ignore:
-      - '**.md'
-      - 'docs/**'
-      - '.github/ISSUE_TEMPLATE/**'
-      - 'LICENSE'
 
 permissions:
   contents: read
@@ -26,7 +23,32 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  changes:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read
+    outputs:
+      app: ${{ steps.files.outputs.app }}
+    steps:
+      # Keep this list the same as paths-ignore above. A renamed file counts under its old name too.
+      - id: files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FILES: repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/files
+        run: |
+          gh api --paginate "$FILES" --jq '.[] | .filename, (.previous_filename // empty)' > files.txt
+          if [ -s files.txt ] && ! grep -qvE '\.md$|^docs/|^\.github/ISSUE_TEMPLATE/|^LICENSE$' files.txt; then
+            echo "app=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "app=true" >> "$GITHUB_OUTPUT"
+          fi
+
   e2e:
+    needs: changes
+    # Skipped only when the check above worked and found nothing but text files. If it failed, the tests run.
+    if: ${{ !cancelled() && needs.changes.outputs.app != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
