@@ -304,7 +304,6 @@ export default function Landing() {
           <a href={REPO + '/blob/main/LICENSE'} target="_blank" rel="noreferrer">MIT License</a>
         </nav>
         <p className="lp-foot-credit">Made by <a href="https://github.com/MNSBaanu" target="_blank" rel="noreferrer">MNS Baanu</a></p>
-        <BuiltListBadge />
       </footer>
     </div>
   );
