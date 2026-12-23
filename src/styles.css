@@ -634,12 +634,10 @@ kbd { font: var(--fs-xs) Consolas, monospace; border: 1px solid var(--border-str
 .lp-footer a { color: var(--text-muted); text-decoration: none; }
 .lp-footer a:hover { color: var(--text); text-decoration: underline; }
 .lp-footer .lp-brand { color: var(--text); text-decoration: none; }
-.lp-badge { display: inline-flex; line-height: 0; }
 .lp-badge:hover { opacity: .85; }
-.lp-badge img { width: 220px; max-width: 100%; height: auto; border: 1px solid var(--border-strong); border-radius: 4px; }
 /* In the top bar only the logo and the words are shown: the right half of the picture is empty. */
 header > .lp-badge { flex: none; margin-right: 4px; position: relative; width: 124px; height: 40px; overflow: hidden; border: 1px solid var(--border-strong); border-radius: 4px; background: #fff; }
-header > .lp-badge img { position: absolute; left: -8px; top: -18px; width: 272px; max-width: none; height: 74px; border: 0; border-radius: 0; }
+header > .lp-badge img { position: absolute; left: -8px; top: -18px; width: 272px; max-width: none; height: 74px; }
 @media (max-width: 480px) { header > .lp-badge { width: 42px; } }   /* only the logo: the words do not fit */
 @media (max-width: 359px) { header > .lp-badge { display: none; } }
 
