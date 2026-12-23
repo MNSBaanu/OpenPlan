@@ -12,7 +12,8 @@ const COMPACT_AT = 200;   // ask the relay to merge its history once it holds th
 const ERRORS: Record<string, string> = {
   full: 'This live session has used up its storage. Save a file, then start a new session.',
   big: 'The plan is too large to share live.',
-  slow: 'Too many changes at once. Slow down a little.'
+  slow: 'Too many changes at once. Slow down a little.',
+  many: 'This live session is full: 50 people are already in it. Try again when someone has left.'
 };
 
 const setInfo = (patch: Partial<CollabInfo>) => useStore.setState({ collab: { ...useStore.getState().collab, ...patch } });
@@ -52,6 +53,7 @@ class Session {
     if (this.closed) return;
     const ws = new WebSocket(COLLAB_URL.replace(/^http/, 'ws') + '/room/' + this.room);
     this.ws = ws;
+    this.seq = 0;   // the relay sends its history again, and its numbers start over if the room had expired
     ws.onmessage = e => { this.chain = this.chain.then(() => this.handle(String(e.data))).catch(() => { /* a bad message must not stop the rest */ }); };
     ws.onclose = () => {
       if (this.closed || this.ws !== ws) return;
@@ -93,6 +95,8 @@ class Session {
     } else if (m.t === 'n') {
       setInfo({ peers: m.n });
       this.sendPresence();   // someone joined or left: tell the newcomer who we are
+    } else if (m.t === 'err' && m.m === 'many' && !this.synced) {
+      this.fail(ERRORS.many);
     } else if (m.t === 'err') {
       S().toast(ERRORS[m.m] || 'The live session reported a problem.', true);
     }

@@ -14,12 +14,13 @@
  *   server -> client  {t:"a", seq}           your update was stored with this sequence number
  *   server -> client  {t:"ready", count}     the stored history has been sent (count = entries)
  *   server -> client  {t:"n", n}             people connected right now
- *   server -> client  {t:"err", m}           "full", "big" or "slow"
+ *   server -> client  {t:"err", m}           "full", "big", "slow" or "many"
  */
 
 const ID = /^[A-Za-z0-9_-]{16,64}$/;
 const MAX_MESSAGE = 900_000;          // bytes; Cloudflare allows 1 MiB per WebSocket message
 const MAX_ROOM_BYTES = 5_000_000;     // stored per room
+const MAX_PEOPLE = 50;                // connected to one room at the same time
 const EXPIRE_MS = 30 * 24 * 3600 * 1000; // a room with no activity for 30 days is deleted
 const RATE_WINDOW_MS = 10_000, RATE_MAX = 600;
 
@@ -62,6 +63,12 @@ export class Room {
   async fetch() {
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
+    if (this.open().length >= MAX_PEOPLE) {
+      server.accept();
+      server.send(JSON.stringify({ t: 'err', m: 'many' }));
+      server.close(1013, 'Too many people');
+      return new Response(null, { status: 101, webSocket: client });
+    }
     this.ctx.acceptWebSocket(server);
     let count = 0;
     for (const row of this.sql.exec('SELECT seq, d FROM log ORDER BY seq')) { server.send(JSON.stringify({ t: 'u', seq: row.seq, d: row.d })); count++; }
@@ -77,6 +84,8 @@ export class Room {
     r.n++; this.rate.set(ws, r);
     return r.n <= RATE_MAX;
   }
+
+  last() { return this.sql.exec('SELECT COALESCE(MAX(seq), 0) AS n FROM log').one().n; }
 
   bytes() { return this.sql.exec('SELECT COALESCE(SUM(LENGTH(d)), 0) AS n FROM log').one().n; }
 
@@ -98,6 +107,9 @@ export class Room {
       const out = JSON.stringify({ t: 'p', d: msg.d });
       for (const s of this.open()) if (s !== ws) s.send(out);
     } else if (msg.t === 's' && Number.isInteger(msg.upTo) && msg.upTo > 0) {
+      // A snapshot can only replace entries that exist: a made-up number would also delete updates its sender never
+      // saw, and use up the sequence numbers.
+      if (msg.upTo > this.last()) return;
       this.sql.exec('DELETE FROM log WHERE seq <= ?', msg.upTo);
       this.sql.exec('INSERT INTO log (seq, d) VALUES (?, ?)', msg.upTo, msg.d);
       await this.touch();
