@@ -685,7 +685,7 @@ kbd { font: var(--fs-xs) Consolas, monospace; border: 1px solid var(--border-str
   body { overflow: visible; height: auto; }
   .layout, main, .view, .reports, .rpt-body, .rpt-all, .paper { display: block !important; overflow: visible !important; height: auto !important; }
   .rpt-all .paper + .paper { break-before: page; }
-  .paper { border: 0; box-shadow: none; padding: 0; }
+  .paper { border: 0; box-shadow: none; padding: 0; outline: none; }
 }
 .titlebar .icon-btn { color: var(--chrome-text); border: 0; width: 28px; height: 26px; }
 .titlebar .icon-btn:hover { background: var(--chrome-hover); color: var(--chrome-text); }
