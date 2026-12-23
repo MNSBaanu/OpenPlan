@@ -322,6 +322,7 @@ function LiveSection() {
   const start = async () => { setBusy(true); try { await (await import('../collab/session')).startSession(); } finally { setBusy(false); } };
   const leave = async () => (await import('../collab/session')).leaveSession();
   const rename = async (name: string) => (await import('../collab/session')).setMyName(name);
+  const ready = info.status === 'live' || info.status === 'offline';
   const state = info.status === 'live' ? (info.peers > 1 ? info.peers + ' people are in this session' : 'You are the only one here so far')
     : info.status === 'offline' ? 'Connection lost. Reconnecting; your changes are kept and will be sent.' : 'Connecting…';
   return (
@@ -340,9 +341,10 @@ function LiveSection() {
           {[info.me, ...info.people].filter(Boolean).map(x => <li key={x!.id}><i style={{ background: x!.color }} aria-hidden="true" />{x!.name}{x!.id === info.me!.id && <span className="muted small"> (you)</span>}</li>)}
         </ul>}
         <p className="muted small">Send this invite link to the people you want to edit with. Anyone with the link can edit. A view-only link is not possible, because the server never sees your plan and so cannot tell who may change it. Share the link only with people you trust, or send them a file or a share link (a copy) instead.</p>
+        {/* Until the plan is in the session, someone opening the link would find it empty. */}
         <div className="share-row">
-          <input ref={linkRef} className="inp" readOnly value={info.link} aria-label="Invite link" onFocus={e => e.target.select()} />
-          <button type="button" className="btn primary" onClick={copy}><Icon name="link" />Copy invite</button>
+          <input ref={linkRef} className="inp" readOnly value={ready ? info.link : 'Creating link…'} aria-label="Invite link" onFocus={e => e.target.select()} />
+          <button type="button" className="btn primary" disabled={!ready} onClick={copy}><Icon name="link" />Copy invite</button>
         </div>
         <p><button type="button" className="btn" onClick={leave}>Leave the session</button></p>
       </>}

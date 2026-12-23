@@ -16,6 +16,12 @@ const frames = [];
   const A = await L.fresh(b), Bp = await L.fresh(b), Cp = await L.fresh(b);
   for (const p of [A, Bp, Cp]) p.on('websocket', ws => ws.on('framesent', f => frames.push(String(f.payload))));
   await L.open(A); let invite;
+  await step('while the session is still connecting, the invite link is not shown and cannot be copied', async () => {
+    const S = await L.fresh(b); await S.routeWebSocket(/localhost:8787/, () => {}); await L.open(S);
+    await S.locator('button[aria-label="Share a copy as a link"]').click(); await S.waitForSelector('.live-box'); await S.locator('.live-box .btn.primary', { hasText: 'Start a live session' }).click();
+    await until(async () => /Connecting/.test(await badge(S)), 8000, 'badge connecting'); await S.waitForTimeout(500);
+    eq(await S.locator('input[aria-label="Invite link"]').inputValue(), 'Creating link…'); ok(await S.locator('.live-box .btn.primary', { hasText: 'Copy invite' }).isDisabled(), 'copy enabled');
+    await S.context().close(); });
   await step('A: Share dialog offers a live session; Start makes an invite link', async () => {
     await A.locator('button[aria-label="Share a copy as a link"]').click(); await A.waitForSelector('.live-box'); await A.locator('.live-box .btn.primary', { hasText: 'Start a live session' }).click();
     await until(async () => /Live/.test(await badge(A)), 8000, 'badge live'); invite = await A.locator('input[aria-label="Invite link"]').inputValue(); ok(/#collab=[\w-]{22}\.[\w-]{43}$/.test(invite), invite); await A.keyboard.press('Escape'); return (await badge(A)); });
