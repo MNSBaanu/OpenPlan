@@ -3,7 +3,7 @@ import OP from '../core';
 import { useApp, S, focusKey, rowByUid, ZOOMS, type Store } from '../store';
 import { activeCols, colDef, gridItems, menuData, type GroupItem } from '../lib/grid';
 import * as ops from '../lib/taskOps';
-import Field, { DateField } from '../components/Field';
+import Field, { DateField, dateOk } from '../components/Field';
 import Icon from '../components/Icon';
 import FindBar from '../components/FindBar';
 import { CURSORS, barZone, progressAt } from '../lib/ganttDrag';
@@ -182,10 +182,11 @@ function DateCell({ k, r, onFocus }: { k: 'start' | 'finish'; r: Row; onFocus: (
   const [v, setV] = useState<string | null>(null);   // null = not editing
   const opened = useRef<string | null>(null);        // the date when the box opened; null once it is closed
   const close = () => {
-    const was = opened.current, next = U.parseDate(v);
+    const was = opened.current;
     opened.current = null;                           // removing the box also blurs it, which must not save again
     setV(null);
-    if (was == null || v == null || v === was || next == null || +v.slice(0, 4) < 1900) return;
+    if (was == null || v == null || v === was || !dateOk(v)) return;
+    const next = U.parseDate(v)!;
     if (k === 'start') ops.setStart(uid, next); else ops.setFinish(uid, next);
   };
   const label = 'Task ' + r.id + ' ' + k;

@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, type InputHTMLAttributes } from 'react';
+import OP from '../core';
+import { S } from '../store';
 
 type Props = Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange'> & {
   value: string;
@@ -62,13 +64,20 @@ type DateProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange
   fk?: string;
 };
 
-// Date input that commits only complete dates (year 1900 or later), so typing a year digit by digit
-// does not save dates like 0002-01-05. Incomplete input reverts on blur.
+// True for a date OpenPlan can use. Otherwise says why (an empty or half-typed date gets no message).
+export function dateOk(v: string): boolean {
+  if (OP.util.parseDate(v) != null) return true;
+  if (v) S().toast('Enter a year from ' + OP.util.MIN_YEAR + ' to ' + OP.util.MAX_YEAR + '.', true);
+  return false;
+}
+
+// Date input that commits only complete dates in the years OpenPlan can use, so typing a year digit by digit
+// does not save dates like 0002-01-05. Other input reverts on blur.
 export function DateField({ value, onCommit, fk, ...rest }: DateProps) {
   const [v, setV] = useState(value);
   const focused = useRef(false);
   useEffect(() => { if (!focused.current) setV(value); }, [value]);
-  const ok = (x: string) => x === '' || (/^\d{4}-\d{2}-\d{2}$/.test(x) && +x.slice(0, 4) >= 1900);
+  const ok = (x: string) => x === '' || (/^\d{4}-\d{2}-\d{2}$/.test(x) && OP.util.parseDate(x) != null);
   return (
     <input
       {...rest}
@@ -81,7 +90,7 @@ export function DateField({ value, onCommit, fk, ...rest }: DateProps) {
         setV(x);
         if (ok(x) && x !== value) onCommit(x);
       }}
-      onBlur={() => { focused.current = false; if (!ok(v)) setV(value); }}
+      onBlur={() => { focused.current = false; if (!ok(v)) { if (v !== value) dateOk(v); setV(value); } }}
     />
   );
 }

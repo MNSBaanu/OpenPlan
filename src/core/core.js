@@ -14,9 +14,12 @@ OP.util = (function () {
   function setFullYear(on) { fullYear = !!on; }
 
   // Dates are handled as whole day numbers (days since 1970-01-01, UTC) to avoid timezone drift.
+  // A date outside these years is not a date: the chart draws every day up to the last one, so a single task in the
+  // year 9999 would freeze the browser. 2149 is also the last year in Microsoft Project.
+  var MIN_YEAR = 1900, MAX_YEAR = 2149;
   function parseDate(s) {
     var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || '');
-    if (!m) return null;
+    if (!m || +m[1] < MIN_YEAR || +m[1] > MAX_YEAR) return null;
     var dn = Math.round(Date.UTC(+m[1], +m[2] - 1, +m[3]) / 864e5);
     return iso(dn) === m[1] + '-' + m[2] + '-' + m[3] ? dn : null;
   }
@@ -62,7 +65,7 @@ OP.util = (function () {
   function slug(s) { return (s || 'project').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase() || 'project'; }
 
   return {
-    MONTHS: MONTHS, DAYS: DAYS, parseDate: parseDate, toDate: toDate, iso: iso, weekday: weekday,
+    MONTHS: MONTHS, DAYS: DAYS, MIN_YEAR: MIN_YEAR, MAX_YEAR: MAX_YEAR, parseDate: parseDate, toDate: toDate, iso: iso, weekday: weekday,
     fmt: fmt, fmtLong: fmtLong, setFullYear: setFullYear, todayDn: todayDn, money: money, num: num, esc: esc, clone: clone,
     download: download, slug: slug
   };
@@ -704,7 +707,7 @@ OP.schedule = function (p, opts) {
     var dl = U.parseDate(t.deadline);
     r.missedDeadline = dl != null && r.finishDn > dl;
     var b = base && base[t.uid];
-    r.base = b ? { startDn: U.parseDate(b.start), finishDn: U.parseDate(b.finish), duration: b.duration, cost: b.cost, work: b.work } : null;
+    r.base = b && U.parseDate(b.start) != null && U.parseDate(b.finish) != null ? { startDn: U.parseDate(b.start), finishDn: U.parseDate(b.finish), duration: b.duration, cost: b.cost, work: b.work } : null;
     if (r.base) {
       r.startVar = cal.indexOf(r.startDn) - cal.indexOf(r.base.startDn);
       r.finishVar = cal.indexOf(r.finishDn) - cal.indexOf(r.base.finishDn);
