@@ -2,6 +2,8 @@
 
 Thank you for helping. OpenPlan is a free, browser-based project planner, and small fixes are as welcome as new features.
 
+Please be kind to each other. Everyone who takes part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
+
 ## Set up
 
 You need [Node.js](https://nodejs.org) 22.12 or later.
