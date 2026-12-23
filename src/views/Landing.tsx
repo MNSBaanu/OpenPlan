@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import OP from '../core';
 import { S, ask } from '../store';
 import Icon from '../components/Icon';
+import { TEMPLATES } from '../lib/templates';
 
 const REPO = 'https://github.com/MNSBaanu/OpenPlan';
 // The page title from index.html; the app replaces it with the project name.
@@ -24,7 +25,7 @@ const TRUST: [string, string][] = [
   ['save', 'Data stays on your computer']
 ];
 
-const STATS: [string, string][] = [['8', 'views of one plan'], ['11', 'ready-made reports'], ['4', 'dependency link types'], ['6', 'project templates']];
+const STATS: [string, string][] = [['8', 'views of one plan'], ['11', 'ready-made reports'], ['4', 'dependency link types'], [String(TEMPLATES.length), 'project templates']];
 
 const STEPS: [string, string, string][] = [
   ['table', 'List the work', 'Type your tasks and durations, then indent them into phases. That outline becomes your WBS.'],
