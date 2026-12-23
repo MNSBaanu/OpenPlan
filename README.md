@@ -89,6 +89,8 @@ To host your own copy, see [docs/deploy.md](docs/deploy.md).
 - [Contributing](.github/CONTRIBUTING.md): how to help, and a map of the code
 - [Changelog](docs/CHANGELOG.md): what changed in each version
 - [Security](.github/SECURITY.md): how to report a problem
+- [Accessibility](.github/ACCESSIBILITY.md): what works, what doesn't yet, and how to report a barrier
+- [Code of Conduct](.github/CODE_OF_CONDUCT.md): how we treat each other
 - [Live-session relay](collab-server/README.md): how to run the relay
 
 Built with React, TypeScript, Vite, Zustand and Yjs. Scheduling and charts are plain JavaScript that draws SVG.
