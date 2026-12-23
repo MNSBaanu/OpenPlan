@@ -151,7 +151,7 @@ function Cell({ v }: { v: boolean | string }) {
 function BuiltListBadge() {
   return (
     <a className="lp-badge" href="https://builtlist.space/products/openplan?utm_source=badge&utm_medium=embed&utm_campaign=listed" target="_blank" rel="noopener">
-      <img src="https://builtlist.space/badges/listed-dark.png" width={250} height={68} alt="Listed on BuiltList" />
+      <img src="https://builtlist.space/badges/listed-light.png" width={250} height={68} alt="Listed on BuiltList" />
     </a>
   );
 }
@@ -175,6 +175,7 @@ export default function Landing() {
 
       <main>
         <section className="lp-hero">
+          <BuiltListBadge />
           <a className="lp-pill" href={REPO} target="_blank" rel="noreferrer">
             <span>Open source</span>Free project planning, built for students and small teams <Icon name="chevR" />
           </a>
@@ -191,7 +192,6 @@ export default function Landing() {
           <ul className="lp-trust" aria-label="Highlights">
             {TRUST.map(([icon, label]) => <li key={label}><Icon name={icon} />{label}</li>)}
           </ul>
-          <BuiltListBadge />
           <div className="lp-stage">
             <Preview />
           </div>

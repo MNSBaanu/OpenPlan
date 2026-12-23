@@ -636,8 +636,8 @@ kbd { font: var(--fs-xs) Consolas, monospace; border: 1px solid var(--border-str
 .lp-footer .lp-brand { color: var(--text); text-decoration: none; }
 .lp-badge { display: inline-flex; line-height: 0; }
 .lp-badge:hover { opacity: .85; }
-.lp-badge img { max-width: 100%; height: auto; }
-.lp-hero > .lp-badge { margin-top: 24px; }
+.lp-badge img { width: 220px; max-width: 100%; height: auto; border: 1px solid var(--border-strong); border-radius: 4px; }
+.lp-hero > .lp-badge { display: flex; width: fit-content; margin: 0 auto 22px; }
 
 @media (max-width: 900px) {
   .lp-bento, .lp-cols { grid-template-columns: minmax(0, 1fr); }
