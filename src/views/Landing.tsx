@@ -171,12 +171,12 @@ export default function Landing() {
           <button onClick={() => scrollTo('compare')}>Compare</button>
           <button onClick={() => scrollTo('faq')}>FAQ</button>
         </nav>
+        <BuiltListBadge />
         <button className="lp-btn" onClick={enterApp}>Open the app</button>
       </header>
 
       <main>
         <section className="lp-hero">
-          <BuiltListBadge />
           <a className="lp-pill" href={REPO} target="_blank" rel="noreferrer">
             <span>Open source</span>Free project planning, built for students and small teams <Icon name="chevR" />
           </a>
