@@ -12,7 +12,8 @@ const L = require('./lib.cjs'); const { step, eq, ok, proj, toast, row, tab, cle
     const id = n => pg.locator('table.grid tbody tr:nth-child(' + n + ') td.id'), preds = async () => (await proj(pg)).tasks[3].preds;
     const start = await proj(pg), third = start.tasks[2].uid, linked = l => l.some(x => x.uid === third);
     await id(2).click(); await pg.keyboard.press('Control+F2'); await L.until(async () => /two or more/.test(await toast(pg)), 3000, 'no hint');
-    await id(3).click(); await id(4).click({ modifiers: ['Control'] });
+    await id(3).click(); await id(4).click({ modifiers: ['ControlOrMeta'] });
+    eq((await selected()).length, 2, 'both tasks selected');
     await pg.keyboard.press('Control+Shift+F2'); const cut = await preds(); ok(!linked(cut), 'still linked');
     await pg.keyboard.press('Control+F2'); ok(linked(await preds()), 'not linked');
     await pg.keyboard.press('Control+z'); eq(await preds(), cut); });

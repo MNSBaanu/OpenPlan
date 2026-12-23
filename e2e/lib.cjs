@@ -1,6 +1,8 @@
 // Shared helpers for the end-to-end tests.
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs');
+// On a Mac, End scrolls the page. Command+Right moves the caret to the end of a text field.
+exports.END_OF_LINE = process.platform === 'darwin' ? 'Meta+ArrowRight' : 'End';
 // Files the tests write (downloads, fixtures, screenshots) go here; it is ignored by git.
 exports.OUT = path.join(__dirname, '.out') + path.sep;
 fs.mkdirSync(exports.OUT, { recursive: true });
