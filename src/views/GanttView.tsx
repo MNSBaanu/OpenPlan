@@ -39,12 +39,32 @@ function rowIntoView(pane: Element, top: number, height: number) {
   else if (top + height > pane.scrollTop + pane.clientHeight) pane.scrollTop = top + height - pane.clientHeight;
 }
 
-// Show the whole project: the most detailed zoom level at which it fits the visible chart, scrolled to its start.
-export function fitProject() {
+function showChart() {
   if (S().view !== 'gantt') S().setView('gantt');
-  // A hidden chart has no width to fit, so show it first. A phone shows either the table or the chart, never both.
+  // A phone shows either the table or the chart, never both.
   const phone = matchMedia('(max-width: 640px)').matches;
   if (phone || S().ganttHide === 'chart') S().setUI({ ganttHide: phone ? 'table' : 'none' });
+}
+
+export function scrollToToday() {
+  showChart();
+  requestAnimationFrame(() => {
+    if (!chartEl || !chartGeom) return;
+    const { s, toast } = S(), today = U.todayDn();
+    if (chartGeom.today !== today) chartGeom.setToday(today);
+    // The chart can extend well past the last task. Keep the nearer project boundary in view.
+    const day = Math.max(s.startDn, Math.min(today, s.finishDn));
+    const width = chartEl.clientWidth, margin = Math.min(60, width / 2);
+    const offset = today > s.finishDn ? width - margin : margin;
+    chartEl.scrollLeft = Math.max(0, chartGeom.X(day) - offset);
+    if (today < s.startDn) toast('Today is before the project starts.');
+    if (today > s.finishDn) toast('Today is after the project finishes.');
+  });
+}
+
+// Show the whole project: the most detailed zoom level at which it fits the visible chart, scrolled to its start.
+export function fitProject() {
+  showChart();
   requestAnimationFrame(() => {
     const { s } = S();
     if (!chartEl) return;
@@ -497,9 +517,14 @@ export default function GanttView() {
     return () => { pane?.removeEventListener('gesturestart', noZoom); pane?.removeEventListener('gesturechange', noZoom); };
   }, []);
 
-  const g = useMemo(() => C.gantt({
-    p: st.p, s: st.s, rows: list, zoom: st.zoom, critical: st.critical, baseline: st.showBaseline && !!st.p.baseline, edit: true
-  }), [st.p, st.s, list, st.zoom, st.critical, st.showBaseline]);
+  // The date line is part of the cached SVG. Redraw it when Today is used after midnight.
+  const [today, setToday] = useState<number>(U.todayDn);
+  const g = useMemo(() => ({
+    ...C.gantt({
+      p: st.p, s: st.s, rows: list, zoom: st.zoom, critical: st.critical, baseline: st.showBaseline && !!st.p.baseline, edit: true
+    }),
+    today, setToday
+  }), [st.p, st.s, list, st.zoom, st.critical, st.showBaseline, today]);
   chartGeom = g;
 
   // Selection highlight is drawn into the existing SVG so selecting does not rebuild the chart.
