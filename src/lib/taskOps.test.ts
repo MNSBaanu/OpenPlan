@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import OP from '../core';
 import type { Project, Task } from '../types';
-import { changeAssignments, createRecurring, duplicateBlocks, duplicateSelected, indent, linkSelected, markPercent, move, recurringDates, setDuration, setFinish, setPercent, setStart, setUnits, setWork, taskWork, unlinkSelected, updateAsScheduled } from './taskOps';
+import { addLink, changeAssignments, createRecurring, deleteSelected, duplicateBlocks, duplicateSelected, indent, linkSelected, markPercent, move, recurringDates, setDuration, setFinish, setPercent, setPreds, setStart, setUnits, setWork, taskWork, unlinkSelected, updateAsScheduled } from './taskOps';
 import { S } from '../store';
 
 const M = OP.model;
@@ -613,5 +613,93 @@ describe('typing a start or finish date', () => {
     S().replaceProject(M.normalize(p));
     const sum = S().p.tasks[0].uid;
     expect([setStart(sum, day('2026-01-14')), setFinish(sum, day('2026-01-14'))]).toEqual([false, false]);
+  });
+});
+
+describe('deleteSelected', () => {
+  beforeEach(() => S().setUI({ dialog: null }));
+
+  it('deletes a single task without subtasks at once', () => {
+    const [a, b] = openPlan([['A', 1], ['B', 1]]);
+    S().select([a]);
+    deleteSelected();
+    expect(S().p.tasks.map(t => t.uid)).toEqual([b]);
+    expect(S().dialog).toBeNull();
+  });
+
+  it('asks first for a summary task, then deletes it with its subtasks', () => {
+    const [sum, a, b] = openPlan([['Summary', 1], ['A', 2], ['B', 2]]);
+    S().select([sum]);
+    deleteSelected();
+    expect(S().p.tasks.map(t => t.uid)).toEqual([sum, a, b]);
+    expect(S().dialog!.props!.message).toMatch(/3 tasks/);
+    S().dialog!.props!.onOk();
+    expect(S().p.tasks).toEqual([]);
+  });
+
+  it('removes the deleted task from other tasks as a predecessor', () => {
+    const [a, b] = openPlan([['A', 1], ['B', 1]]);
+    expect(addLink(a, b)).toBe(true);
+    S().select([a]);
+    deleteSelected();
+    expect(task(b).preds).toEqual([]);
+  });
+
+  it('does nothing when nothing is selected', () => {
+    openPlan([['A', 1], ['B', 1]]);
+    const before = JSON.stringify(S().p);
+    S().select([]);
+    deleteSelected();
+    expect(JSON.stringify(S().p)).toBe(before);
+    expect(S().dialog).toBeNull();
+  });
+});
+
+describe('addLink', () => {
+  it('adds a finish-to-start link without lag', () => {
+    const [a, b] = openPlan([['A', 1], ['B', 1]]);
+    expect(addLink(a, b)).toBe(true);
+    expect(task(b).preds).toEqual([{ uid: a, type: 'FS', lag: 0 }]);
+  });
+
+  it('refuses a link that makes a loop and leaves the plan unchanged', () => {
+    const [a, b] = openPlan([['A', 1], ['B', 1]]);
+    addLink(a, b);
+    const before = JSON.stringify(S().p);
+    expect(addLink(b, a)).toBe(false);
+    expect(JSON.stringify(S().p)).toBe(before);
+    expect(S().toastMsg?.text).toMatch(/loop/);
+  });
+
+  it('does not add the same link twice', () => {
+    const [a, b] = openPlan([['A', 1], ['B', 1]]);
+    addLink(a, b);
+    expect(addLink(a, b)).toBe(false);
+    expect(task(b).preds).toHaveLength(1);
+  });
+});
+
+describe('setPreds', () => {
+  it('reads the link type and lag from the text', () => {
+    const [a, b] = openPlan([['A', 1], ['B', 1]]);
+    expect(setPreds(b, '1SS+2d')).toBe(true);
+    expect(task(b).preds).toEqual([{ uid: a, type: 'SS', lag: 2 }]);
+  });
+
+  it('reports a task that does not exist and leaves the plan valid', () => {
+    const [a, b] = openPlan([['A', 1], ['B', 1]]);
+    const before = JSON.stringify(S().p);
+    expect(setPreds(b, '99')).toBe(false);
+    expect(JSON.stringify(S().p)).toBe(before);
+    expect(S().toastMsg?.text).toMatch(/99/);
+    expect(task(a).preds).toEqual([]);
+  });
+
+  it('removes all links for empty text', () => {
+    const [a, b] = openPlan([['A', 1], ['B', 1]]);
+    addLink(a, b);
+    expect(task(b).preds).toHaveLength(1);
+    expect(setPreds(b, '')).toBe(true);
+    expect(task(b).preds).toEqual([]);
   });
 });
