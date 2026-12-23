@@ -13,9 +13,7 @@ Plan with a Gantt chart, the critical path, resources and a budget. No account, 
 [![License: MIT](https://img.shields.io/badge/license-MIT-5a3a22)](LICENSE)
 [![Contributions welcome](https://img.shields.io/badge/contributions-welcome-297247)](.github/CONTRIBUTING.md)
 
-<a href="https://builtlist.space/products/openplan?utm_source=badge&utm_medium=embed&utm_campaign=listed"><img src="https://builtlist.space/badges/listed-dark.png" width="200" alt="Listed on BuiltList"></a>
-
-<img src="docs/screenshots/gantt.png" alt="The Gantt chart: a task table on the left, bars with links on the right, and the critical path in red" width="900">
+<a href="https://builtlist.space/products/openplan?utm_source=badge&utm_medium=embed&utm_campaign=listed"><img src="https://builtlist.space/badges/listed-light.png" width="200" alt="Listed on BuiltList"></a>
 
 </div>
 
