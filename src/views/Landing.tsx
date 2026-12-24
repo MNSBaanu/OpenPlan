@@ -3,6 +3,7 @@ import OP from '../core';
 import { S, ask } from '../store';
 import Icon from '../components/Icon';
 import { TEMPLATES } from '../lib/templates';
+import Story from './Story';
 
 const REPO = 'https://github.com/MNSBaanu/OpenPlan';
 // The page title from index.html; the app replaces it with the project name.
@@ -26,13 +27,6 @@ const TRUST: [string, string][] = [
 ];
 
 const STATS: [string, string][] = [['8', 'views of one plan'], ['11', 'ready-made reports'], ['4', 'dependency link types'], [String(TEMPLATES.length), 'project templates']];
-
-const STEPS: [string, string, string][] = [
-  ['table', 'List the work', 'Type your tasks and durations, then indent them into phases. That outline becomes your WBS.'],
-  ['link', 'Link the tasks', 'Say which task depends on which. OpenPlan schedules everything and finds the critical path.'],
-  ['users', 'Add people and costs', 'Assign team members, rates and materials. Overloaded people are flagged and costs are totalled.'],
-  ['download', 'Export the results', 'Download the Gantt chart, network diagram, WBS, budget and reports for your document.']
-];
 
 // [icon, title, text, wide]
 const FEATURES: [string, string, string, boolean?][] = [
@@ -215,17 +209,8 @@ export default function Landing() {
         </section>
 
         <section className="lp-block" id="how">
-          <Head label="How it works" title="From a list of tasks to a finished plan" text="Four steps. You don’t need any project management software experience." />
-          <ol className="lp-steps">
-            {STEPS.map(([icon, title, text], i) => (
-              <li key={title}>
-                <span className="lp-num">{i + 1}</span>
-                <Icon name={icon} />
-                <h3>{title}</h3>
-                <p>{text}</p>
-              </li>
-            ))}
-          </ol>
+          <Head label="How it works" title="Watch a plan build itself" text="One small project, from a list of tasks to finished charts. Scroll to follow it." />
+          <Story><button className="lp-btn" onClick={openSample}>Try the sample project</button></Story>
         </section>
 
         <section className="lp-block" id="outputs">
