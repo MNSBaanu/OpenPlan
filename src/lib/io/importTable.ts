@@ -84,13 +84,14 @@ export function projectFromTable(text: string): ImportResult {
     if (duration == null) { badDur++; duration = 1; }
     const t = M.newTask(p, { name, level: Math.min(level, 20), duration, milestone: duration === 0, percent: Math.max(0, Math.min(100, parseFloat(get(r, 'percent')) || 0)), notes: get(r, 'notes') });
     get(r, 'resources').split(/[,;]/).map(s => s.trim()).filter(Boolean).forEach(entry => {
-      const m = /^(.*?)\s*(?:\[(\d+(?:\.\d+)?)%\])?$/.exec(entry)!, rname = m[1];
-      if (!resByName.has(rname)) {
+      const m = /^(.*?)\s*(?:\[(\d+(?:\.\d+)?)%\])?$/.exec(entry)!, rname = m[1], key = rname.toLowerCase();
+      if (!resByName.has(key)) {
         const res = M.newResource(p, { name: rname, initials: M.initials(rname) });
         p.resources.push(res);
-        resByName.set(rname, res.uid);
+        resByName.set(key, res.uid);
       }
-      t.assignments.push({ res: resByName.get(rname)!, units: m[2] ? +m[2] : 100 });
+      const resId = resByName.get(key)!;
+      if (!t.assignments.some((a: any) => a.res === resId)) t.assignments.push({ res: resId, units: m[2] ? +m[2] : 100 });
     });
     idToRow.set(get(r, 'id') || String(i + 1), p.tasks.length + 1);
     p.tasks.push(t);

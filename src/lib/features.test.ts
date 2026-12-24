@@ -123,6 +123,22 @@ describe('table import', () => {
     expect(reimported.project.tasks[1].notes).toBe('');
   });
 
+  it('matches people regardless of name case and assigns a person once per task', () => {
+    const res = projectFromTable([
+      'Task Name,Duration,Resources',
+      'Design,5,Sam',
+      'Build,3,sam',
+      'Test,2,"Ann, Ann"'
+    ].join('\n'));
+    expect(res.resources).toBe(2);
+    expect(res.project.resources.map((r: any) => r.name)).toEqual(['Sam', 'Ann']);
+    const [design, build, test] = res.project.tasks;
+    expect(design.assignments).toHaveLength(1);
+    expect(build.assignments).toHaveLength(1);
+    expect(build.assignments[0].res).toBe(design.assignments[0].res);
+    expect(test.assignments).toEqual([{ res: res.project.resources[1].uid, units: 100 }]);
+  });
+
   it('reads name, duration and predecessors when there are no headings, and reports problems', () => {
     const res = projectFromTable('Design,5\nBuild,soon,1\nTest,2,1, 9');
     expect(res.project.tasks.map((t: any) => t.name)).toEqual(['Design', 'Build', 'Test']);
