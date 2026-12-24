@@ -120,7 +120,7 @@ function VersionsPage() {
   const remove = (v: Version) => ask('Delete “' + v.name + '”? This cannot be undone.', () => {
     deleteVersion(v.id);
     setList(listVersions());
-  }, 'Delete');
+  }, 'Delete', undefined, true);
   return <>
     <h1>Versions</h1>
     <p className="bs-note">Save named copies of your plan, for example before a big change, and go back to any of them later. Versions are kept in this browser only; save a project file to keep a copy elsewhere.</p>

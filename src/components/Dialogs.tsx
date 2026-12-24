@@ -16,15 +16,22 @@ import { modKeyLabel } from '../lib/shortcuts';
 const U = OP.util;
 const STATUSES = ['Draft', 'In review', 'Approved', 'Baselined', 'Final'];
 
-function Modal({ title, children, onSubmit, okLabel = 'Save', cancelLabel = 'Cancel', noOk }: {
-  title: string; children: ReactNode; onSubmit?: (fd: FormData) => boolean | void; okLabel?: ReactNode; cancelLabel?: string; noOk?: boolean;
+function Modal({ title, children, onSubmit, okLabel = 'Save', cancelLabel = 'Cancel', noOk, focusCancel }: {
+  title: string; children: ReactNode; onSubmit?: (fd: FormData) => boolean | void; okLabel?: ReactNode; cancelLabel?: string; noOk?: boolean; focusCancel?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const close = () => S().closeDialog();
   useEffect(() => {
     const d = ref.current!;
-    if (!d.open) d.showModal();
-  }, []);
+    if (d.open) return;
+    d.showModal();
+    // showModal() focuses the first button, the Close (×) one, so Enter would close the dialog.
+    // Start on the first field, else on the main button; a dialog without one keeps the default.
+    if (noOk && !focusCancel) return;
+    const start = focusCancel ? d.querySelector<HTMLElement>('.dlg-foot .btn:not(.primary)')
+      : d.querySelector<HTMLElement>('.dlg-body :is(input:not([type=hidden]), select, textarea):not(:disabled)') || d.querySelector<HTMLElement>('.dlg-foot .btn.primary');
+    start?.focus();
+  }, [noOk, focusCancel]);
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (onSubmit && onSubmit(new FormData(e.currentTarget)) === false) return;
@@ -385,9 +392,9 @@ function TemplateDialog({ template }: { template: Template }) {
   );
 }
 
-function ConfirmDialog({ title, message, okLabel, onOk }: { title: string; message: string; okLabel: string; onOk: () => void }) {
+function ConfirmDialog({ title, message, okLabel, onOk, focusCancel }: { title: string; message: string; okLabel: string; onOk: () => void; focusCancel?: boolean }) {
   return (
-    <Modal title={title} okLabel={okLabel} onSubmit={() => { S().closeDialog(); onOk(); return false; }}>
+    <Modal title={title} okLabel={okLabel} focusCancel={focusCancel} onSubmit={() => { S().closeDialog(); onOk(); return false; }}>
       <p className="confirm-msg">{message}</p>
     </Modal>
   );
