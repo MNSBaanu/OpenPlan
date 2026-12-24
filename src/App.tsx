@@ -7,6 +7,7 @@ import Ribbon from './components/Ribbon';
 import Drawer from './components/Drawer';
 import { openFind } from './components/FindBar';
 import Guide from './components/Guide';
+import SaveReminder from './components/SaveReminder';
 import GanttView from './views/GanttView';
 import BoardView from './views/BoardView';
 import { NetworkView, WbsView, OrgView } from './views/Diagrams';
@@ -84,6 +85,7 @@ export default function App() {
     </div>
     <StatusBar />
     <Guide />
+    <SaveReminder />
     <Backstage />
   </>;
 }

@@ -7,6 +7,7 @@ import { projectFromMspXml } from './io/importMsp';
 import { projectToMspXml } from './io/exportMsp';
 import { icsEventCount, projectToIcs } from './io/exportIcs';
 import { type Template } from './templates';
+import { noteSaved } from './backup';
 import type { Project } from '../types';
 
 const U = OP.util, C = OP.charts, IO = OP.io;
@@ -32,12 +33,13 @@ function checkSize(file: File) {
 
 async function saveFile(as: boolean) {
   const st = S();
-  if (!FS) { U.download(U.slug(st.p.name) + '.openplan', IO.toJSON(st.p), 'application/x-openplan'); st.toast('Project file downloaded'); return; }
+  if (!FS) { U.download(U.slug(st.p.name) + '.openplan', IO.toJSON(st.p), 'application/x-openplan'); noteSaved(); st.toast('Project file downloaded'); return; }
   try {
     if (as || !handle) handle = await W.showSaveFilePicker({ suggestedName: U.slug(st.p.name) + '.openplan', types: TYPES });
     const w = await handle.createWritable();
     await w.write(IO.toJSON(st.p));
     await w.close();
+    noteSaved();
     st.toast('Saved to ' + handle.name);
   } catch (e: any) {
     if (e.name !== 'AbortError') st.toast('Could not save: ' + e.message, true);
