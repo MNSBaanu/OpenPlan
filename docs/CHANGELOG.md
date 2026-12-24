@@ -4,6 +4,8 @@ All notable changes to OpenPlan are listed here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-24
+
 ### Added
 - **Install app** button on the landing page and in File › Info. It shows in browsers such as Chrome and Edge when OpenPlan can be installed and is not installed yet.
 - **Type dates in the Gantt table.** Click a task's **Start** or **Finish** and enter a date. A new start is kept as "Start no earlier than", like dragging the bar, and a new finish changes the duration. Summary tasks still take their dates from their subtasks.
@@ -22,6 +24,23 @@ All notable changes to OpenPlan are listed here. The format follows [Keep a Chan
 - **Ctrl+P** opens OpenPlan's own Print dialog.
 - **How dates are calculated**: a new guide in `docs/scheduling.md`.
 - **App screenshots** in the web app manifest, shown when you install OpenPlan.
+- **Today** button (Task tab): scrolls the Gantt chart to today.
+- **Copy table** on the reports, to paste a report into Word or Excel.
+- **Task Board**: show only one person's cards, and see **Late** and **Deadline missed** on a card.
+- **Choose the start date** when you open a template.
+- **Moving house and Wedding templates** (File › New).
+- **Alt+Shift+Up and Alt+Shift+Down** move the selected tasks up and down.
+- **Notes and custom fields** in the Excel and CSV export.
+- **Guides** to importing tasks (`docs/import-tasks.md`) and to saving, exporting, printing and sharing (`docs/export.md`).
+- **An animated story on the landing page** that builds a small plan step by step.
+
+### Changed
+- **Dark mode follows your device** until you choose a theme yourself.
+- **Mark on Track** can be undone with a second click, which removes only the progress it added.
+- **Mac shortcuts** are shown with the Command symbol in more places, and Backspace (the Mac delete key) deletes the selected tasks.
+- **Accessibility**: screen readers hear the dates, people and schedule numbers of the charts, which view, report or option is selected, and the name of every field in the task details. Reports scroll with the keyboard, dialogs open on the first field or the main button, and green labels and timeline dates are easier to read in the light theme.
+- Long messages stay on the screen longer.
+- Deleting a saved version asks first.
 
 ### Fixed
 - **A date far in the future no longer freezes the app.** Years from 1900 to 2149 can be used, as in Microsoft Project. Another year is refused with a message, and ignored in a file, so the plan still opens.
@@ -34,8 +53,20 @@ All notable changes to OpenPlan are listed here. The format follows [Keep a Chan
 - **Updates reach installed copies on the next load.** The offline cache now gets a new name with every build and the old one is deleted, and files such as the app manifest come from the network first, so they no longer lag behind a new release. OpenPlan still opens offline, also straight after an update.
 - **Rate changes**: the message now says which lines were ignored and how to write them.
 - **Landing page tabs on phones.** The five preview tabs no longer break into two lines: they sit in a neat 3 + 2 grid with short names and bigger tap targets.
+- **Gantt chart**: the table and the bars stay in line while you scroll, and the dates stay at the top.
+- **Import**: people are matched whatever the capital letters, and a person is assigned to a task only once. Separators inside quotes no longer confuse the CSV import.
+- **Dialogs accept ordinary amounts**, such as a budget of 4500500 or 7.6 hours per day.
+- **Live sessions**: the invite link is shown only when the session is ready.
+- **Schedule and links**: two half-day tasks on the same day no longer count as too much work for one person, a second link to the same task is refused, and the latest rate change is used whatever the order of the list.
+- **Reports and budget**: the empty totals in Cost overview are filled in, and a cost index below 1 says that the plan is over cost.
+- **Resources**: a person needs at least one working day.
 
-Thanks to Sanket Patel, who sent 14 pull requests for this release: the new report, pinch to zoom, the phone fixes, Ctrl+P, the scheduling guide and new tests.
+### Security
+- A share link that would unpack to a huge plan is refused.
+- Text in exported SVG pictures is always escaped.
+- A stricter content security policy, and updated development dependencies.
+
+Thanks to everyone who worked on this release: Sanket Patel (pinch to zoom, the phone fixes, the Upcoming tasks report, Ctrl+P and the scheduling guide), olaf6630 (Copy table, the Task Board filter, template start dates and two guides), MentalOfCrow, Jay, Flávio Martil, Ziang Zhao, Yonggwan Kim, daocuong11, Arvin, briandicky09, Ibhan Mukherjee, agdragneel, Rishav Raj, Sophonie Sapeya Kanedja, K L Aadithya, M.Haider ALI, Umair Mohammeth, Veeramanikandan R and Sumeet Jha.
 
 ## [2.1.0] - 2026-11-22
 
