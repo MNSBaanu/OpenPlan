@@ -4,6 +4,9 @@ All notable changes to OpenPlan are listed here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+### Fixed
+- **Live sessions keep offline edits after a reload.** Changes made without a connection were replaced by the session's plan when the page was reloaded before reconnecting. They now stay in the browser and are sent when the connection is back.
+
 ## [2.2.0] - 2026-12-24
 
 ### Added

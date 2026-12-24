@@ -4,6 +4,7 @@ import OP from './core';
 import type { Project, Schedule, ViewName } from './types';
 import { capHistory } from './lib/history';
 import { COLLAB_OFF, type CollabInfo } from './collab/types';
+import { DOC_KEY } from './collab/config';
 
 const STORE = 'openplan.project';
 export const PREV_STORE = 'openplan.project.previous';
@@ -128,7 +129,14 @@ function persistNow(json: string): SaveState {
     localStorage.setItem(STORE, json);
     return 'ok';
   } catch (e: any) {
-    return e && (e.name === 'QuotaExceededError' || e.code === 22) ? 'full' : 'off';
+    if (!e || (e.name !== 'QuotaExceededError' && e.code !== 22)) return 'off';
+    // The plan matters more than the live session's own copy, so make room by dropping that one.
+    try {
+      if (localStorage.getItem(DOC_KEY) == null) return 'full';
+      localStorage.removeItem(DOC_KEY);
+      localStorage.setItem(STORE, json);
+      return 'ok';
+    } catch { return 'full'; }
   }
 }
 

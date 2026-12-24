@@ -24,6 +24,12 @@ export const parts = (doc: Y.Doc) => ({
   res: doc.getMap<Y.Map<any>>('res'), rorder: doc.getArray<number>('rorder')
 });
 
+// What `doc` holds that `other` does not, as one update. Null when there is nothing to send.
+export function missingFrom(doc: Y.Doc, other: Y.Doc): Uint8Array | null {
+  if (Y.equalSnapshots(Y.snapshot(doc), Y.snapshot(other))) return null;
+  return Y.encodeStateAsUpdate(doc, Y.encodeStateVector(other));
+}
+
 export function isEmpty(doc: Y.Doc) { return parts(doc).meta.size === 0; }
 
 function writeItems(map: Y.Map<Y.Map<any>>, prev: any[], next: any[]) {

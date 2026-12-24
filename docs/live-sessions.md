@@ -48,7 +48,7 @@ Treat the invite link like a password. You cannot take it back or remove one per
 
 The title bar shows **Reconnecting…**. You can keep working. OpenPlan tries again by itself, and when it is back it sends your changes and gets everyone else's. If two people changed the same field, one of the two values is kept.
 
-**Keep the tab open until it shows Live again.** If you close or reload it first, the changes you made offline are not added to the session. When you reconnect, the session's plan opens and your version is kept under **File › Open › Restore Previous Project**.
+You can also reload the page or close the tab. Your changes stay in this browser, and OpenPlan sends them the next time you open it with a connection. If this browser had no room to keep them, the session's plan opens instead, and your version is kept under **File › Open › Restore Previous Project**.
 
 ## Close the tab, or leave
 
