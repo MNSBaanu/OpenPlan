@@ -237,7 +237,7 @@ function Cell({ st, k, r, idx }: { st: Store; k: string; r: Row; idx: any }) {
       <td>
         <div className="namecell" style={{ paddingLeft: (lvl - 1) * 16 + 4 }}>
           {r.summary && st.group === 'none'
-            ? <button className="caret" aria-label="Expand or collapse" onClick={() => st.setUI({ collapsed: { ...st.collapsed, [uid]: !st.collapsed[uid] } })}><Icon name={st.collapsed[uid] ? 'chevR' : 'chevD'} /></button>
+            ? <button className="caret" aria-label={'Subtasks of ' + t.name} aria-expanded={!st.collapsed[uid]} onClick={() => st.setUI({ collapsed: { ...st.collapsed, [uid]: !st.collapsed[uid] } })}><Icon name={st.collapsed[uid] ? 'chevR' : 'chevD'} /></button>
             : <span className="caret none" />}
           <Field className="cell name" fk={uid + ':name'} value={t.name} placeholder="Task name" spellCheck={false} aria-label={'Task ' + r.id + ' name'}
             onFocus={focusSel} onCommit={v => commitCell('name', uid, v)} onNav={d => navFrom(uid, 'name', d)} />
@@ -292,7 +292,7 @@ function Grid({ st, list }: { st: Store; list: (Row | GroupItem)[] }) {
             ? (
               <tr key={item.key} className="grouprow"><td colSpan={ks.length}>
                 <div className="namecell">
-                  <button className="caret" onClick={() => st.setUI({ collapsed: { ...st.collapsed, [item.key]: !st.collapsed[item.key] } })}><Icon name={st.collapsed[item.key] ? 'chevR' : 'chevD'} /></button>
+                  <button className="caret" aria-label={'Tasks in ' + item.label} aria-expanded={!st.collapsed[item.key]} onClick={() => st.setUI({ collapsed: { ...st.collapsed, [item.key]: !st.collapsed[item.key] } })}><Icon name={st.collapsed[item.key] ? 'chevR' : 'chevD'} /></button>
                   <b>{item.label}</b><span className="muted small">&nbsp;· {item.count} task{item.count === 1 ? '' : 's'} · {U.money(item.cost, st.p.currency)}</span>
                 </div>
               </td></tr>

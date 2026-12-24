@@ -26,6 +26,27 @@ const fs = require('fs');
   await step('gantt: show-all / top-level / selected-only subtasks', async () => {
     await tab(pg, 'View'); const n0 = await pg.locator('table.grid tbody tr').count(); await pg.locator('.ribbon button[title="Show only top-level tasks"]').click(); await pg.waitForTimeout(250); const n1 = await pg.locator('table.grid tbody tr').count();
     await pg.locator('.ribbon button[title="Show all subtasks"]').click(); await pg.waitForTimeout(250); const n2 = await pg.locator('table.grid tbody tr').count(); ok(n1 < n0 && n2 === n0, [n0, n1, n2].join(',')); return [n0, n1, n2].join('→'); });
+  await step('gantt: caret is named after its task and says whether it is open', async () => {
+    await stat('Gantt Chart'); const row = pg.locator('table.grid tbody tr.summary').first(); const caret = row.locator('button.caret');
+    const taskName = await row.locator('input.cell.name').inputValue(); const label0 = await caret.getAttribute('aria-label'); const open0 = await caret.getAttribute('aria-expanded');
+    ok(open0 === 'true' || open0 === 'false', 'caret aria-expanded: got ' + open0 + ' want true or false');
+    ok(label0 && label0.includes(taskName), 'caret aria-label: got ' + label0 + ' want it to include ' + taskName);
+    await caret.click(); await pg.waitForTimeout(200);
+    eq(await caret.getAttribute('aria-expanded'), open0 === 'true' ? 'false' : 'true', 'caret aria-expanded after click');
+    eq(await caret.getAttribute('aria-label'), label0, 'caret aria-label after click');
+    await caret.click(); await pg.waitForTimeout(200); });
+  await step('gantt: group row arrow is named after its group and says whether it is open', async () => {
+    await stat('Gantt Chart'); await tab(pg, 'View'); const groupSel = pg.locator('label.rselect:has(> span:text-is("Group")) select');
+    await groupSel.selectOption('status'); await pg.waitForTimeout(250);
+    const row = pg.locator('table.grid tbody tr.grouprow').first(); const caret = row.locator('button.caret');
+    const groupName = (await row.locator('b').innerText()).trim(); const label0 = await caret.getAttribute('aria-label'); const open0 = await caret.getAttribute('aria-expanded');
+    ok(open0 === 'true' || open0 === 'false', 'group caret aria-expanded: got ' + open0 + ' want true or false');
+    eq(label0, 'Tasks in ' + groupName, 'group caret aria-label');
+    await caret.click(); await pg.waitForTimeout(200);
+    eq(await caret.getAttribute('aria-expanded'), open0 === 'true' ? 'false' : 'true', 'group caret aria-expanded after click');
+    eq(await caret.getAttribute('aria-label'), label0, 'group caret aria-label after click');
+    await caret.click(); await pg.waitForTimeout(200);
+    await groupSel.selectOption('none'); await pg.waitForTimeout(200); });
   await step('gantt: collapse / expand a summary with the caret', async () => { const n0 = await pg.locator('table.grid tbody tr').count(); await pg.locator('table.grid .caret').first().click(); await pg.waitForTimeout(200); const n1 = await pg.locator('table.grid tbody tr').count(); await pg.locator('table.grid .caret').first().click(); const n2 = await pg.locator('table.grid tbody tr').count(); ok(n1 < n0 && n2 === n0, [n0, n1, n2].join(',')); });
   await step('format: bar colour themes change the chart', async () => {
     await tab(pg, 'Format'); const seen = []; for (const c of ['indigo', 'amber', 'slate', 'green', 'brown']) { await pg.locator('.ribbon button[title="' + c + ' bars"], .ribbon button', { hasText: c + ' bars' }).first().click().catch(() => pg.locator('.ribbon button[title="' + c + ' bars"]').click()); await pg.waitForTimeout(150); seen.push(await pg.evaluate(() => document.documentElement.getAttribute('data-bars'))); } eq(seen, ['indigo', 'amber', 'slate', 'green', 'brown']); });
