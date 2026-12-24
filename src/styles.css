@@ -649,6 +649,7 @@ kbd { font: var(--fs-xs) Consolas, monospace; border: 1px solid var(--border-str
 .st-win.net :is(.st-axis, .st-row, .st-week, .st-link) { opacity: 0; transition: opacity 0.25s; }
 .st-win.net .st-bar { background: var(--surface); border-width: 1.5px; transform: none; }
 .st-win.net .st-bar.c { background: var(--critical-soft); }
+.st-win.net .st-done { display: none; }
 .st-node { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 1px; padding: 0 12px; line-height: 1.3; white-space: nowrap; color: var(--text); opacity: 0; }
 .st-node small { color: var(--text-muted); }
 .st-bar.c .st-slack { color: var(--critical-edge); font-weight: 600; }
