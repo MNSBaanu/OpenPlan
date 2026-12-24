@@ -45,6 +45,14 @@ Plan with a Gantt chart, the critical path, resources and a budget. No account, 
 
 ## Screenshots
 
+<div align="center">
+
+<img src="docs/screenshots/story.png" width="736" alt="A small project in OpenPlan: tasks with days and people, a Gantt chart with the critical path in red, the finish date and cost, and a second person editing live">
+
+A small plan from the landing page. Open [the website](https://openplan-xi.vercel.app) and choose **How it works** to watch it build itself.
+
+</div>
+
 | Network diagram | Cost and budget |
 |---|---|
 | <img src="docs/screenshots/network.png" alt="The network diagram, with the critical path in red"> | <img src="docs/screenshots/budget.png" alt="The budget view, with the monthly and cumulative cost"> |
