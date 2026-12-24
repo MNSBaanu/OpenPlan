@@ -1,13 +1,14 @@
 import * as Y from 'yjs';
 import OP from '../core';
 import { S, useStore, setCollabHooks, syncProject, PREV_STORE } from '../store';
-import { COLLAB_URL, SESSION_KEY } from './config';
+import { COLLAB_URL, DOC_KEY, SESSION_KEY } from './config';
 import { COLLAB_OFF, type CollabInfo } from './types';
-import { importKey, newKeyText, open, randomId, seal } from './crypto';
-import { ROOT_TYPES, isEmpty, parts, readProject, writeProject } from './ydoc';
+import { fromB64, importKey, newKeyText, open, randomId, seal, toB64 } from './crypto';
+import { ROOT_TYPES, isEmpty, missingFrom, parts, readProject, writeProject } from './ydoc';
 import { NAME_KEY, PRESENCE_EVERY_MS, Roster, cleanName, colorFor, pickColor, readPerson, type Person } from './presence';
 
 type Mode = 'create' | 'join' | 'rejoin';
+const MAX_KEPT = 1_500_000;   // characters: a bigger copy would leave too little browser storage for the plan itself
 const COMPACT_AT = 200;   // ask the relay to merge its history once it holds this many entries
 const ERRORS: Record<string, string> = {
   full: 'This live session has used up its storage. Save a file, then start a new session.',
@@ -27,6 +28,8 @@ class Session {
   myNext: number;
   me: Person;
   roster = new Roster();
+  relayDoc: Y.Doc | null = null;   // what the relay sent on connecting, to see what it does not have yet
+  greeted = false; keepTimer = 0; kept = '';
   beat = 0; nudge = 0; unsub: (() => void) | null = null;
 
   constructor(public room: string, public keyText: string, public key: CryptoKey, public mode: Mode) {
@@ -37,7 +40,7 @@ class Session {
     let name = '';
     try { name = cleanName(localStorage.getItem(NAME_KEY)); } catch { /* storage unavailable */ }
     this.me = { id, name: name || 'Someone', color: colorFor(id), uid: null };
-    this.doc.on('update', (u: Uint8Array, origin: unknown) => { if (origin !== 'net') this.push(u); });
+    this.doc.on('update', (u: Uint8Array, origin: unknown) => { if (origin !== 'net') { this.push(u); if (!this.sendable) this.keepSoon(); } });
     this.doc.on('afterTransaction', tr => { if (this.synced && tr.origin !== 'local' && tr.origin !== 'seed') this.queueRebuild(); });
   }
 
@@ -46,13 +49,59 @@ class Session {
   start() {
     setInfo({ status: 'connecting', peers: 0, link: this.link(), people: [], me: this.me });
     try { localStorage.setItem(SESSION_KEY, JSON.stringify({ room: this.room, key: this.keyText })); } catch { /* storage unavailable */ }
+    window.addEventListener('pagehide', this.keep);
+    document.addEventListener('visibilitychange', this.onHide);
+    if (this.mode === 'rejoin' && this.restore()) this.activate();
     this.connect();
+  }
+
+  // ----- this browser's own copy of the shared document -----
+  // Kept so that changes made without a connection are still part of the session after a reload.
+  keep = () => {
+    clearTimeout(this.keepTimer);
+    if (!this.synced || this.closed) return;
+    try {
+      let state = Y.encodeStateAsUpdate(this.doc);
+      // Another tab in the same session may have kept changes this one has not seen.
+      const now = localStorage.getItem(DOC_KEY);
+      if (now && now !== this.kept) {
+        const other = this.readKept(now);
+        try { if (other) state = Y.mergeUpdates([other, state]); } catch { /* a damaged copy is replaced */ }
+      }
+      const text = JSON.stringify({ room: this.room, d: toB64(state) });
+      if (text.length > MAX_KEPT) { localStorage.removeItem(DOC_KEY); return; }
+      localStorage.setItem(DOC_KEY, text);
+      this.kept = text;
+    } catch { /* storage full or unavailable */ }
+  };
+  keepSoon() { clearTimeout(this.keepTimer); this.keepTimer = window.setTimeout(this.keep, 300); }
+  onHide = () => { if (document.visibilityState === 'hidden') this.keep(); };
+  readKept(text: string | null): Uint8Array | null {
+    try {
+      const saved = JSON.parse(text || 'null');
+      return saved && saved.room === this.room && typeof saved.d === 'string' ? fromB64(saved.d) : null;
+    } catch { return null; }
+  }
+  restore(): boolean {
+    try {
+      const state = this.readKept(localStorage.getItem(DOC_KEY));
+      if (!state) return false;
+      const test = new Y.Doc();   // a damaged copy must not end up in the real document
+      Y.applyUpdate(test, state);
+      const ok = !isEmpty(test);
+      test.destroy();
+      if (ok) Y.applyUpdate(this.doc, state, 'net');
+      return ok;
+    } catch { return false; }
   }
 
   connect() {
     if (this.closed) return;
     const ws = new WebSocket(COLLAB_URL.replace(/^http/, 'ws') + '/room/' + this.room);
     this.ws = ws;
+    this.relayDoc?.destroy();
+    this.relayDoc = this.synced ? new Y.Doc() : null;
+    this.logLen = 0;
     this.seq = 0;   // the relay sends its history again, and its numbers start over if the room had expired
     ws.onmessage = e => { this.chain = this.chain.then(() => this.handle(String(e.data))).catch(() => { /* a bad message must not stop the rest */ }); };
     ws.onclose = () => {
@@ -76,7 +125,9 @@ class Session {
   async handle(text: string) {
     const m = JSON.parse(text);
     if (m.t === 'u') {
-      Y.applyUpdate(this.doc, await open(this.key, m.d), 'net');
+      const update = await open(this.key, m.d);
+      if (this.relayDoc) Y.applyUpdate(this.relayDoc, update);
+      Y.applyUpdate(this.doc, update, 'net');
       this.seq = Math.max(this.seq, m.seq); this.logLen++;
       this.maybeCompact();
     } else if (m.t === 'a') {
@@ -131,9 +182,14 @@ class Session {
     this.startPresence();
     this.sendPresence();
     if (this.synced) {
-      // Reconnected: send everything, so changes made while offline reach the others.
-      this.push(Y.encodeStateAsUpdate(this.doc));
+      // Reconnected: send what the relay does not have, so changes made while offline reach the others.
+      const mine = this.relayDoc && missingFrom(this.doc, this.relayDoc);
+      this.relayDoc?.destroy();
+      this.relayDoc = null;
+      if (mine) this.push(mine);
       setInfo({ status: 'live' });
+      this.greet();
+      this.maybeCompact();
       return;
     }
     if (isEmpty(this.doc)) {
@@ -141,11 +197,30 @@ class Session {
       // A new session, or an old one that expired: start it from the plan on this computer.
       const mine = JSON.parse(JSON.stringify(S().p));
       writeProject(this.doc, null, mine, 'seed');
-    } else if (this.mode !== 'create') {
+    }
+    this.activate();
+    setInfo({ status: 'live' });
+    this.greet();
+    this.maybeCompact();
+  }
+
+  greet() {
+    if (this.greeted) return;
+    this.greeted = true;
+    S().toast(this.mode === 'create' ? 'Live session started. Share the invite link.'
+      : this.mode === 'join' ? 'Joined the live session'
+      : this.replaced ? 'Reconnected. The session has a newer plan. Your copy is under File › Open › Restore Previous Project.'
+      : 'Reconnected to the live session');
+  }
+  replaced = false;   // rejoined, and the plan on this computer was not the same as the session's
+
+  // From here on the shared document is the open plan, and edits go into it.
+  activate() {
+    if (this.mode !== 'create') {
       // Joining: keep the plan that was open so it can be brought back (unless it is the same plan).
       const strip = (p: any) => { const c = JSON.parse(JSON.stringify(OP.model.normalize(p))); delete c.nextUid; return JSON.stringify(c); };
       if (strip(JSON.parse(JSON.stringify(S().p))) !== strip(readProject(this.doc))) {
-        try { localStorage.setItem(PREV_STORE, JSON.stringify(S().p)); } catch { /* storage unavailable */ }
+        try { localStorage.setItem(PREV_STORE, JSON.stringify(S().p)); this.replaced = true; } catch { /* storage unavailable */ }
       }
     }
     // Pick a number range that nothing in the plan already uses.
@@ -162,9 +237,6 @@ class Session {
       undo: () => { this.um?.undo(); }, redo: () => { this.um?.redo(); }
     });
     this.rebuild();
-    setInfo({ status: 'live' });
-    S().toast(this.mode === 'create' ? 'Live session started. Share the invite link.' : this.mode === 'rejoin' ? 'Reconnected to the live session' : 'Joined the live session');
-    this.maybeCompact();
   }
 
   queueRebuild() {
@@ -181,7 +253,7 @@ class Session {
   }
 
   maybeCompact() {
-    if (this.logLen < COMPACT_AT || !this.synced || !this.ws || this.ws.readyState !== 1 || this.seq <= 0) return;
+    if (this.logLen < COMPACT_AT || !this.synced || !this.sendable || !this.ws || this.ws.readyState !== 1 || this.seq <= 0) return;
     const upTo = this.seq, ws = this.ws;
     this.logLen = 1;
     seal(this.key, Y.encodeStateAsUpdate(this.doc)).then(d => { if (ws.readyState === 1) ws.send(JSON.stringify({ t: 's', upTo, d })); });
@@ -194,13 +266,16 @@ class Session {
 
   leave() {
     this.closed = true;
-    clearTimeout(this.timer); clearTimeout(this.nudge); clearInterval(this.beat);
+    clearTimeout(this.timer); clearTimeout(this.nudge); clearInterval(this.beat); clearTimeout(this.keepTimer);
+    window.removeEventListener('pagehide', this.keep);
+    document.removeEventListener('visibilitychange', this.onHide);
     this.unsub?.();
     try { this.ws?.close(); } catch { /* already closed */ }
     setCollabHooks(null);
     this.um?.destroy();
     this.doc.destroy();
-    try { localStorage.removeItem(SESSION_KEY); } catch { /* storage unavailable */ }
+    this.relayDoc?.destroy();
+    try { localStorage.removeItem(DOC_KEY); localStorage.removeItem(SESSION_KEY); } catch { /* storage unavailable */ }
     if (current === this) current = null;
     useStore.setState({ collab: COLLAB_OFF, undo: [], redo: [] });
   }

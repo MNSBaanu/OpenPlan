@@ -82,13 +82,23 @@ const frames = [];
     await startRelay(); await until(async () => (await dur(A, 10)) === '6d' && (await name(Bp, 11)) === 'Offline edit A' && (await name(Cp, 11)) === 'Offline edit A', 30000, 'converge after restart'); await until(async () => /Live/.test(await badge(Bp)), 20000, 'live again'); });
   await step('reload keeps the session: A rejoins automatically with the same plan', async () => {
     await A.reload(); await A.waitForSelector('.ribbon-tabs'); await until(async () => /Live · 3/.test(await badge(A)), 12000, 'A rejoined'); eq(await name(A, 3), 'Typed by A'); eq(await rowCount(A), 24); });
+  const stored = () => new Promise((res, rej) => { const room = invite.split('#collab=')[1].split('.')[0]; const ws = new WebSocket('ws://localhost:8787/room/' + room, { headers: { Origin: 'http://localhost:4173' } }); ws.onmessage = e => { const m = JSON.parse(e.data); if (m.t === 'ready') { res(m.count); ws.close(); } }; ws.onerror = rej; });
+  await step('reloading without a change adds nothing to the stored history', async () => {
+    const before = await stored(); await A.reload(); await until(async () => /Live · 3/.test(await badge(A)), 12000, 'A rejoined'); await A.waitForTimeout(500); eq(await stored(), before); });
+  await step('edits made without a connection, before and after a reload, reach the others; nobody\'s edit is lost', async () => {
+    await stopRelay(); await until(async () => /Reconnecting/.test(await badge(A)), 8000, 'A offline');
+    const type = async (p, n, text) => { const i = p.locator('[aria-label="Task ' + n + ' name"]'); await i.fill(text); await i.press('Enter'); };
+    await type(A, 14, 'Before the reload'); await A.reload(); await A.waitForSelector('.ribbon-tabs'); await until(async () => /onnecting/.test(await badge(A)), 12000, 'A tries to connect'); eq(await name(A, 14), 'Before the reload');
+    await type(A, 15, 'After the reload'); await type(Bp, 16, 'B offline too'); await A.waitForTimeout(500);
+    await startRelay(); for (const p of [A, Bp, Cp]) await until(async () => (await name(p, 14)) === 'Before the reload' && (await name(p, 15)) === 'After the reload' && (await name(p, 16)) === 'B offline too', 40000, 'all edits on every screen');
+    await until(async () => /Live · 3/.test(await badge(A)), 20000, 'A live'); });
   await step('inside a live session, File ▸ New is refused with a clear message', async () => {
     await A.locator('.rtab.file').click(); await A.locator('.bs-item', { hasText: 'New' }).click(); await A.locator('.bs-card', { hasText: 'Blank Project' }).click(); await confirm(A); ok(/Leave the live session/.test(await toast(A)), await toast(A)); eq(await rowCount(A), 24); });
   await step('compaction: 260 quick edits do not grow the stored history without limit', async () => {
     // Enter moves the cursor to the next row on the next frame. Wait for that, or the next edit can be typed into row 13 instead.
     await L.open(A); const inp = A.locator('[aria-label="Task 12 name"]'); for (let i = 0; i < 260; i++) { await inp.fill('Edit ' + i); await inp.press('Enter'); await A.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Task 13 name'); }
     await until(async () => (await name(Bp, 12)) === 'Edit 259', 15000, 'B sees last edit'); await new Promise(r => setTimeout(r, 1500));
-    const count = await new Promise((res, rej) => { const room = invite.split('#collab=')[1].split('.')[0]; const ws = new WebSocket('ws://localhost:8787/room/' + room, { headers: { Origin: 'http://localhost:4173' } }); ws.onmessage = e => { const m = JSON.parse(e.data); if (m.t === 'ready') { res(m.count); ws.close(); } }; ws.onerror = rej; });
+    const count = await stored();
     ok(count < 150, 'history still has ' + count + ' entries'); return count + ' stored entries after 260+ edits'; });
   await step('B still has the same plan as A after compaction, and a new joiner reads the compacted history', async () => { eq(await name(Bp, 12), 'Edit 259'); const D = await L.fresh(b); await D.goto(invite); await confirm(D); await D.waitForSelector('.ribbon-tabs'); await until(async () => (await name(D, 12)) === 'Edit 259' && (await rowCount(D)) === 24, 10000, 'D has plan'); await D.context().close(); });
   await step('a made-up or ended session link is refused and the local plan is untouched', async () => {

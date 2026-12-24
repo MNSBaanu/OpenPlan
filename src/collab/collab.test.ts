@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
 import OP from '../core';
 import { newKeyText, importKey, seal, open, randomId, toB64, fromB64 } from './crypto';
-import { isEmpty, readProject, writeOrder, writeProject } from './ydoc';
+import { isEmpty, missingFrom, readProject, writeOrder, writeProject } from './ydoc';
 import type { Project } from '../types';
 
 const M = OP.model;
@@ -162,6 +162,39 @@ describe('two people editing at once', () => {
     um.undo(); um.undo();
     expect(readProject(a).tasks[1].name).toBe(p.tasks[1].name); expect(readProject(a).tasks[2].name).toBe('B1');
     expect(readProject(b).tasks[2].name).toBe('B1');
+  });
+});
+
+describe('sending only what the relay does not have', () => {
+  const edit = (doc: Y.Doc, fn: (p: any) => void) => { const prev = readProject(doc), next = JSON.parse(JSON.stringify(prev)); fn(next); writeProject(doc, prev, next, 'local'); };
+  // A document and what the relay stores of it.
+  const start = () => { const doc = new Y.Doc(), relay = new Y.Doc(); writeProject(doc, null, demo(), 'seed'); Y.applyUpdate(relay, Y.encodeStateAsUpdate(doc)); return { doc, relay }; };
+
+  it('sends nothing when the relay has everything, also after deleting', () => {
+    const { doc, relay } = start();
+    expect(missingFrom(doc, relay)).toBeNull();
+    edit(doc, p => { p.tasks.pop(); });
+    Y.applyUpdate(relay, Y.encodeStateAsUpdate(doc));
+    expect(missingFrom(doc, relay)).toBeNull();
+  });
+  it('sends an offline edit made after a reload, as a small update, and keeps the other person\'s edit', () => {
+    const { doc, relay } = start();
+    const reloaded = new Y.Doc();
+    Y.applyUpdate(reloaded, Y.encodeStateAsUpdate(doc));   // the copy kept in the browser
+    edit(reloaded, p => { p.tasks[2].name = 'Typed offline'; });
+    edit(relay, p => { p.tasks[3].name = 'Typed by someone else'; });
+    const mine = missingFrom(reloaded, relay)!;
+    expect(mine.length).toBeLessThan(Y.encodeStateAsUpdate(reloaded).length / 10);
+    Y.applyUpdate(reloaded, Y.encodeStateAsUpdate(relay));
+    Y.applyUpdate(relay, mine);
+    for (const d of [reloaded, relay]) expect(readProject(d).tasks.slice(2, 4).map(t => t.name)).toEqual(['Typed offline', 'Typed by someone else']);
+    expect(missingFrom(reloaded, relay)).toBeNull();
+  });
+  it('sends an offline delete', () => {
+    const { doc, relay } = start(), n = readProject(doc).tasks.length;
+    edit(doc, p => { p.tasks.pop(); });
+    Y.applyUpdate(relay, missingFrom(doc, relay)!);
+    expect(readProject(relay).tasks).toHaveLength(n - 1);
   });
 });
 
