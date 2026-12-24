@@ -85,7 +85,8 @@ const frames = [];
   await step('inside a live session, File ▸ New is refused with a clear message', async () => {
     await A.locator('.rtab.file').click(); await A.locator('.bs-item', { hasText: 'New' }).click(); await A.locator('.bs-card', { hasText: 'Blank Project' }).click(); await confirm(A); ok(/Leave the live session/.test(await toast(A)), await toast(A)); eq(await rowCount(A), 24); });
   await step('compaction: 260 quick edits do not grow the stored history without limit', async () => {
-    await L.open(A); const inp = A.locator('[aria-label="Task 12 name"]'); for (let i = 0; i < 260; i++) { await inp.fill('Edit ' + i); await inp.press('Enter'); }
+    // Enter moves the cursor to the next row on the next frame. Wait for that, or the next edit can be typed into row 13 instead.
+    await L.open(A); const inp = A.locator('[aria-label="Task 12 name"]'); for (let i = 0; i < 260; i++) { await inp.fill('Edit ' + i); await inp.press('Enter'); await A.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Task 13 name'); }
     await until(async () => (await name(Bp, 12)) === 'Edit 259', 15000, 'B sees last edit'); await new Promise(r => setTimeout(r, 1500));
     const count = await new Promise((res, rej) => { const room = invite.split('#collab=')[1].split('.')[0]; const ws = new WebSocket('ws://localhost:8787/room/' + room, { headers: { Origin: 'http://localhost:4173' } }); ws.onmessage = e => { const m = JSON.parse(e.data); if (m.t === 'ready') { res(m.count); ws.close(); } }; ws.onerror = rej; });
     ok(count < 150, 'history still has ' + count + ' entries'); return count + ' stored entries after 260+ edits'; });
