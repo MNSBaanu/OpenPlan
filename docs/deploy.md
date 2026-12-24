@@ -38,5 +38,5 @@ To use your own account, change `mnsbaanu` in the `data-goatcounter` address in 
 In Chrome or Edge, install OpenPlan as an app. After that, double-clicking an `.openplan` file opens it in OpenPlan.
 
 1. Open OpenPlan from an HTTPS address or from `localhost`.
-2. Click the **Install** icon in the address bar, or choose **Cast, save and share › Install page as app**.
+2. Click **Install app** on the landing page or in **File › Info**, click the **Install** icon in the address bar, or choose **Cast, save and share › Install page as app**.
 3. Double-click an `.openplan` file. The first time, choose **Allow**.

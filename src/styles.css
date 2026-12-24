@@ -551,6 +551,8 @@ kbd { font: var(--fs-xs) Consolas, monospace; border: 1px solid var(--border-str
 .lp-trust { list-style: none; margin: 26px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 24px; color: var(--text-muted); }
 .lp-trust li { display: inline-flex; align-items: center; gap: 6px; }
 .lp-trust svg.i { width: 15px; height: 15px; stroke-width: 2.4; }
+.lp-install button { display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.lp-install button:hover { color: var(--accent-hover); }
 
 .lp-stage { position: relative; margin-top: 48px; text-align: center; }
 .lp-preview { margin: 0; }
@@ -736,7 +738,7 @@ header > .lp-badge img { position: absolute; left: -8px; top: -18px; width: 272p
   .lp-block { padding-top: 72px; }
 }
 @media (max-width: 640px) {
-  .lp-links { display: none; }
+  .lp-links, .lp-trust .lp-install { display: none; }   /* the button at the end of the page stays */
   .lp-pill { flex-direction: column; gap: 6px; }
   .lp-pill svg.i { display: none; }
   .lp-hero { padding-top: 40px; }

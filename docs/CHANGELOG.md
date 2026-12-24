@@ -5,6 +5,7 @@ All notable changes to OpenPlan are listed here. The format follows [Keep a Chan
 ## [Unreleased]
 
 ### Added
+- **Install app** button on the landing page and in File › Info. It shows in browsers such as Chrome and Edge when OpenPlan can be installed and is not installed yet.
 - **Type dates in the Gantt table.** Click a task's **Start** or **Finish** and enter a date. A new start is kept as "Start no earlier than", like dragging the bar, and a new finish changes the duration. Summary tasks still take their dates from their subtasks.
 - **Find a task by name** (Ctrl+F in the Gantt Chart): Enter goes to the next match and Shift+Enter to the previous one, opening collapsed summaries on the way.
 - **Duplicate** (Task tab): copies the selected tasks with their subtasks and the links between them. Progress and actual dates are not copied.

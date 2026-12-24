@@ -9,6 +9,7 @@ import Icon from './Icon';
 import { useScrollHint } from '../lib/useScrollHint';
 import type { ViewName } from '../types';
 import { initialsOf } from '../collab/presence';
+import { installApp, useCanInstall } from '../lib/install';
 
 const U = OP.util;
 const LOGO_MARK = './assets/OpenPlan.png';
@@ -153,6 +154,7 @@ export function Backstage() {
   const st = useApp();
   const { backstage, setUI } = st;
   const navRef = useRef<HTMLElement>(null);
+  const canInstall = useCanInstall();
   useScrollHint(navRef, [backstage]);
   useEffect(() => {
     if (!backstage) return;
@@ -220,6 +222,7 @@ export function Backstage() {
           <Icon name="layers" /><div><b>{p.baseline ? 'Baseline saved' : 'No baseline'}</b>
             <span>{p.baseline ? 'Saved ' + U.fmtLong(U.parseDate(p.baseline.savedAt.slice(0, 10))) : 'Project › Set Baseline saves the current plan for tracking'}</span></div>
         </button>
+        {canInstall && <button className="bs-tile" onClick={installApp}><Icon name="download" /><div><b>Install app</b><span>Give OpenPlan its own window and icon on this device</span></div></button>}
       </div>
       <div className="bs-props"><h3>Project Properties</h3>{props.map(([k, v]) => <div key={k}><span>{k}</span><b>{v}</b></div>)}</div>
     </div></>;
