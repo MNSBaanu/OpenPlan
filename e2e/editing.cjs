@@ -45,6 +45,10 @@ const L = require('./lib.cjs'); const { step, eq, ok, proj, toast, row, tab, con
     await tab(pg, 'Project'); await pg.locator('.ribbon button', { hasText: /Project\s*Information/ }).click(); await pg.waitForSelector('dialog[open]');
     await pg.locator('dialog[open] input[name=name]').fill('QA Project'); await pg.locator('dialog[open] input[name=hoursPerDay]').fill('6'); await pg.locator('dialog[open] .btn.primary').click();
     const p = await proj(pg); eq([p.name, p.hoursPerDay], ['QA Project', 6]); ok(/QA Project/.test(await pg.locator('.title').innerText()), 'title bar'); });
+  await step('project information dialog accepts ordinary amounts: budget 4500500, 7.6 hours per day', async () => {
+    await tab(pg, 'Project'); await pg.locator('.ribbon button', { hasText: /Project\s*Information/ }).click(); await pg.waitForSelector('dialog[open]');
+    await pg.locator('dialog[open] input[name=budget]').fill('4500500'); await pg.locator('dialog[open] input[name=hoursPerDay]').fill('7.6'); await pg.locator('dialog[open] .btn.primary').click();
+    await pg.waitForTimeout(250); const p = await proj(pg); eq([p.budget, p.hoursPerDay], [4500500, 7.6], 'budget/hours not saved'); });
   await step('baseline: set → update menu → clear asks first', async () => {
     await tab(pg, 'Project'); await pg.locator('.ribbon button', { hasText: /Baseline/ }).first().click(); await pg.locator('.menu.open button').first().click(); await pg.waitForTimeout(250); ok((await proj(pg)).baseline, 'no baseline');
     await pg.locator('.ribbon button', { hasText: /Baseline/ }).first().click(); await pg.locator('.menu.open button', { hasText: 'Clear Baseline' }).click(); await confirm(pg); eq((await proj(pg)).baseline, null); });
