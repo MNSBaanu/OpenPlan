@@ -21,5 +21,23 @@ const L = require('./lib.cjs'); const { step, eq, ok } = L;
       eq(r.map(x => x.shown), ['Gantt', 'Network', 'WBS', 'Budget', 'Reports']); eq(r.map(x => x.name), ['Gantt chart', 'Network diagram', 'WBS', 'Budget', 'Reports']);
       await c.close();
     } });
+  // The "How it works" story: scroll a step to the line that makes it the current one.
+  const toStep = (p, i, at) => p.evaluate(([i, at]) => { const r = document.querySelector('.landing'), q = document.querySelectorAll('.st-steps li')[i].getBoundingClientRect(); r.scrollTo({ top: r.scrollTop + q.top + q.height / 2 - innerHeight * at, behavior: 'instant' }); }, [i, at]);
+  const story = p => p.evaluate(() => ({ step: [...document.querySelectorAll('.st-steps li')].findIndex(x => x.classList.contains('on')) + 1, facts: [...document.querySelectorAll('.st-facts dd')].map(x => x.textContent), pill: (document.querySelector('.st-pill') || {}).textContent || '', red: document.querySelectorAll('.st-bar.c').length, net: !!document.querySelector('.st-win.net') }));
+  await step('landing: the story follows the scrolling, and its dates, critical path and costs are right', async () => {
+    const want = [['–', '–', '–'], ['26 Jan 26', '–', '–'], ['26 Jan 26', '16 days', '–'], ['26 Jan 26', '16 days', '$ 3,200'], ['28 Jan 26', '18 days', '$ 3,520'], ['26 Jan 26', '16 days', '$ 3,200']];
+    for (let i = 0; i < 6; i++) { await toStep(pg, i, 0.54); await L.until(async () => { const s = await story(pg); return s.step === i + 1 && JSON.stringify(s.facts) === JSON.stringify(want[i]) && s.red === (i < 2 ? 0 : 5) && s.pill === ['', '', '', '', '2 days late', 'On time'][i]; }, 6000, 'step ' + (i + 1)); }
+    await toStep(pg, 6, 0.54); await L.until(async () => (await story(pg)).net, 4000, 'network diagram');
+    await toStep(pg, 4, 0.54); await L.until(async () => { const s = await story(pg); return !s.net && s.pill === '2 days late'; }, 4000, 'going back up'); eq(pg.errors, []); });
+  await step('landing: the story fits phones, and the picture stays visible while its steps scroll', async () => {
+    for (const w of [320, 360, 430]) {
+      const c = await b.newContext({ viewport: { width: w, height: 740 }, isMobile: true, hasTouch: true }); const p = await c.newPage(); await p.goto('http://localhost:4173/'); await p.waitForSelector('.st-win');
+      for (const i of [2, 6]) { await toStep(p, i, 0.74); await L.until(async () => (await story(p)).step === i + 1, 4000, w + 'px step ' + (i + 1)); await p.waitForTimeout(1500);
+        const r = await p.evaluate(() => { const l = document.querySelector('.landing'), q = document.querySelector('.st-win').getBoundingClientRect(); return { over: l.scrollWidth - l.clientWidth, top: q.top, bottom: q.bottom, cut: [...document.querySelectorAll('.st-win.net .st-node b')].filter(x => x.scrollWidth > x.parentElement.clientWidth).map(x => x.textContent) }; });
+        eq([r.over, r.cut], [0, []], w + 'px'); ok(r.top >= 66 && r.bottom < 450, w + 'px picture at ' + r.top + ' to ' + r.bottom); }
+      await c.close(); } });
+  await step('landing: with reduced motion the story changes without moving', async () => {
+    const c = await b.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' }); const p = await c.newPage(); await p.goto('http://localhost:4173/'); await p.waitForSelector('.st-win'); await toStep(p, 5, 0.54);
+    await L.until(async () => (await story(p)).pill === 'On time', 3000, 'live step'); eq(await p.evaluate(() => document.querySelector('.st-win').getAnimations({ subtree: true }).length), 0); eq(await p.locator('.st-stage').getAttribute('aria-hidden'), 'true'); await c.close(); });
   console.log('SUMMARY', JSON.stringify(L.counts())); await b.close();
 })();
