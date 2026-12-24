@@ -78,7 +78,7 @@ export function StatusBar() {
       <span className="spacer" />
       <div className="sb-views">
         {SB_VIEWS.map(([v, icon]) => (
-          <button key={v} className={st.view === v ? 'active' : ''} title={VIEW_NAMES[v]} aria-label={VIEW_NAMES[v]} onClick={() => st.setView(v)}><Icon name={icon} /></button>
+          <button key={v} className={st.view === v ? 'active' : ''} title={VIEW_NAMES[v]} aria-label={VIEW_NAMES[v]} aria-current={st.view === v ? 'page' : undefined} onClick={() => st.setView(v)}><Icon name={icon} /></button>
         ))}
       </div>
       <div className="sb-zoom" title="Timescale zoom">
@@ -228,7 +228,7 @@ export function Backstage() {
     <div className="backstage">
       <nav className="bs-nav" ref={navRef}>
         <button className="bs-back" aria-label="Back" onClick={() => st.setUI({ backstage: false })}><Icon name="up" /></button>
-        {PAGES.map(([k, label]) => <button key={k} className={'bs-item' + (page === k ? ' on' : '')} onClick={() => st.setUI({ bsPage: k })}>{label}</button>)}
+        {PAGES.map(([k, label]) => <button key={k} className={'bs-item' + (page === k ? ' on' : '')} aria-current={page === k ? 'page' : undefined} onClick={() => st.setUI({ bsPage: k })}>{label}</button>)}
       </nav>
       <div className="bs-body">{body}</div>
     </div>

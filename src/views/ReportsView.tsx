@@ -195,7 +195,7 @@ export default function ReportsView() {
   return (
     <div className="view"><div className="reports">
       <nav className="rpt-nav" aria-label="Reports">
-        {REPORTS.map(([k, label]) => <button key={k} className={k === id ? 'active' : ''} onClick={() => st.setUI({ report: k })}>{label}</button>)}
+        {REPORTS.map(([k, label]) => <button key={k} className={k === id ? 'active' : ''} aria-current={k === id ? 'page' : undefined} onClick={() => st.setUI({ report: k })}>{label}</button>)}
       </nav>
       <div className="rpt-body">
         <div className="toolbar rpt-tools"><span className="spacer" />
