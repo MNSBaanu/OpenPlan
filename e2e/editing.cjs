@@ -121,7 +121,7 @@ const L = require('./lib.cjs'); const { step, eq, ok, proj, toast, row, tab, con
     ok(delayed >= 1 && cleared === 0, 'delayed=' + delayed + ' cleared=' + cleared); await clean(pg); return n1 + ' | ' + n2; });
   await step('Backspace (the Mac delete key) deletes the selected task, but only a letter in a text cell', async () => {
     await tab(pg, 'Task'); const before = await proj(pg), n = before.tasks.length, name = before.tasks[3].name, next = before.tasks[4].name;
-    const cell = pg.locator('[aria-label="Task 4 name"]'); await cell.click(); await cell.press('End'); await pg.keyboard.press('Backspace'); await pg.waitForTimeout(200);
+    const cell = pg.locator('[aria-label="Task 4 name"]'); await cell.click(); await cell.press(L.END_OF_LINE); await pg.keyboard.press('Backspace'); await pg.waitForTimeout(200);
     eq(await cell.inputValue(), name.slice(0, -1), 'Backspace in a cell deletes one letter'); eq((await proj(pg)).tasks.length, n, 'no task deleted while typing');
     await pg.keyboard.press('Escape'); await row(pg, 4); await pg.waitForTimeout(150); await pg.keyboard.press('Backspace'); await pg.waitForTimeout(300); if (await pg.locator('dialog[open]').count()) await pg.locator('dialog[open] .btn.primary').click();
     const after = await proj(pg); ok(after.tasks.length < n, 'Backspace on a selected row did not delete it'); ok(!after.tasks.some(t => t.uid === before.tasks[3].uid), 'task 4 still there');
