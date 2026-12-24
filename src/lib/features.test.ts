@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import OP from '../core';
 import { TEMPLATES, fromTemplate } from './templates';
-import { parseTable, projectFromTable } from './io/importTable';
+import { notUsedNote, parseTable, projectFromTable } from './io/importTable';
 import { decodePlan, encodePlan } from './share';
 import { toXlsx } from './io/xlsx';
 
@@ -145,6 +145,59 @@ describe('table import', () => {
     expect(res.project.tasks[1].duration).toBe(1);
     expect(res.warnings).toEqual(['1 duration was not understood and set to 1 day']);
     expect(() => projectFromTable('\n\n')).toThrow('There are no rows to import.');
+  });
+});
+
+describe('unused import columns', () => {
+  it('names the headings that were not read and explains that dates are calculated', () => {
+    const res = projectFromTable([
+      'Task Name,Duration,Start,Priority',
+      'Design,5,2026-01-05,High',
+      'Build,3,2026-01-12,Low'
+    ].join('\n'));
+    expect(res.ignored).toEqual(['Start', 'Priority']);
+    expect(res.warnings).toEqual([]);
+    expect(notUsedNote(res.ignored)).toBe('Not used: Start, Priority. OpenPlan calculates the dates from the durations and the links.');
+  });
+
+  it('adds the dates sentence only when a Start or Finish heading was left out', () => {
+    expect(notUsedNote(['Priority'])).toBe('Not used: Priority.');
+    const ignoredFor = (heading: string) => projectFromTable(`Task Name,Duration,${heading}\nDesign,5,x`).ignored;
+    for (const heading of ['Start Date', 'Finish Date', 'Actual Start', 'START', 'finish']) {
+      expect(ignoredFor(heading)).toEqual([heading]);
+      expect(notUsedNote(ignoredFor(heading))).toBe(`Not used: ${heading}. OpenPlan calculates the dates from the durations and the links.`);
+    }
+    for (const heading of ['Restart', 'Restart Date', 'Started', 'Prefinish']) {
+      expect(ignoredFor(heading)).toEqual([heading]);
+      expect(notUsedNote(ignoredFor(heading))).toBe(`Not used: ${heading}.`);
+    }
+  });
+
+  it('has nothing to report for known headings, a table without headings, or empty headings', () => {
+    expect(projectFromTable('ID,WBS,Task,Level,Duration (days),Predecessors,Resources,% Complete,Notes\n1,1,Design,1,5,,,, ').ignored).toEqual([]);
+    expect(projectFromTable('Design,5\nBuild,3,1').ignored).toEqual([]);
+    expect(projectFromTable('Task Name,Duration,\nDesign,5').ignored).toEqual([]);
+    expect(projectFromTable('Task Name,Duration,   ,Priority\nDesign,5,,High').ignored).toEqual(['Priority']);
+    expect(notUsedNote([])).toBe('');
+  });
+
+  it('trims heading whitespace and names a repeated heading only once, keeping the order', () => {
+    const res = projectFromTable('Task Name,Duration," Start ", Priority ,Start\nDesign,5,,High,');
+    expect(res.ignored).toEqual(['Start', 'Priority']);
+    expect(notUsedNote(res.ignored)).toBe('Not used: Start, Priority. OpenPlan calculates the dates from the durations and the links.');
+  });
+
+  it('lists the custom field columns of an exported CSV as not used', () => {
+    const p = OP.model.blank();
+    p.customFields = [
+      { id: 'cf_team', name: 'Team', type: 'text' },
+      { id: 'cf_points', name: 'Points', type: 'number' }
+    ];
+    p.tasks.push(OP.model.newTask(p, { name: 'Alpha', level: 1, duration: 2, custom: { cf_team: 'Core', cf_points: 5 } }));
+    const res = projectFromTable(OP.io.toCSV(p));
+    expect(res.ignored).toContain('Start');
+    expect(res.ignored).toContain('Finish');
+    expect(res.ignored.slice(-2)).toEqual(['Team', 'Points']);
   });
 });
 

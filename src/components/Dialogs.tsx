@@ -5,7 +5,7 @@ import * as ops from '../lib/taskOps';
 import Icon from './Icon';
 import type { CustomField, Resource } from '../types';
 import { version } from '../../package.json';
-import { projectFromTable } from '../lib/io/importTable';
+import { notUsedNote, projectFromTable } from '../lib/io/importTable';
 import { shareUrl } from '../lib/share';
 import { loadProject, printPrefs, printView } from '../lib/actions';
 import { COLLAB_URL } from '../collab/config';
@@ -289,6 +289,7 @@ function ImportDialog() {
         <input ref={fileRef} type="file" accept=".csv,.tsv,.txt,text/csv" hidden onChange={e => pickFile(e.target.files?.[0])} />
       </div>
       {ok && <p className="muted">Found {ok.tasks} task{ok.tasks > 1 ? 's' : ''} and {ok.resources} resource{ok.resources === 1 ? '' : 's'}. Importing replaces the current plan, which you can bring back from File › Open › Restore Previous Project.</p>}
+      {ok && ok.ignored.length > 0 && <p className="muted">{notUsedNote(ok.ignored)}</p>}
       {ok && ok.warnings.length > 0 && <p className="alert warn inline">{ok.warnings.join('; ')}.</p>}
       {result && 'error' in result && <p className="alert inline">{result.error}</p>}
     </Modal>
