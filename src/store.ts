@@ -5,6 +5,7 @@ import type { Project, Schedule, ViewName } from './types';
 import { capHistory } from './lib/history';
 import { COLLAB_OFF, type CollabInfo } from './collab/types';
 import { DOC_KEY } from './collab/config';
+import { noteEdit, noteSaved } from './lib/backup';
 
 const STORE = 'openplan.project';
 export const PREV_STORE = 'openplan.project.previous';
@@ -213,6 +214,7 @@ export const useStore = create<Store>((set, get) => ({
     OP.model.clampLimits(next);
     const after = JSON.stringify(next);
     if (after === before) return false;
+    noteEdit();
     if (collabHooks) {
       collabHooks.onCommit(get().p, next);
       set({ p: next, s: OP.schedule(next) });
@@ -251,6 +253,7 @@ export const useStore = create<Store>((set, get) => ({
     try { localStorage.setItem(PREV_STORE, old); } catch { /* storage unavailable */ }
     set({ p, s: OP.schedule(p), undo: capHistory(get().undo.concat([old])), redo: [], sel: [], collapsed: {} });
     persist(JSON.stringify(p));
+    noteSaved();   // changes to the plan before do not count for this one
     if (msg) get().toast(msg);
   },
 

@@ -473,7 +473,10 @@ kbd { font: var(--fs-xs) Consolas, monospace; border: 1px solid var(--border-str
 .guide li.ok .guide-mark { background: var(--good); border-color: var(--good); color: var(--surface); }
 .guide-mark svg.i { width: 12px; height: 12px; stroke-width: 2.6; }
 .guide-tip { margin: 0; padding: 8px 12px; border-top: 1px solid var(--border); font-size: var(--fs-sm); color: var(--text-muted); }
-@media print { .guide { display: none; } }
+.save-reminder { position: fixed; left: 34px; bottom: 42px; z-index: 50; width: min(320px, calc(100vw - 48px)); padding: 14px 16px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r-md); box-shadow: var(--shadow-lg); }
+.save-reminder p { margin: 4px 0 12px; color: var(--text-muted); font-size: var(--fs-sm); }
+.save-reminder div { display: flex; gap: 8px; }
+@media print { .guide, .save-reminder { display: none; } }
 .toast.err { border-left-color: var(--critical-edge); }
 
 /* ---------- responsive ---------- */
@@ -1118,6 +1121,7 @@ kbd { border-radius: 3px; padding: 1px 5px; }
   .dlg-foot .btn { flex: 1; height: 40px; }
   .toast { left: 12px; right: 12px; bottom: 54px; max-width: none; }
   .guide { left: 8px; bottom: 54px; }
+  .save-reminder { left: 8px; bottom: 74px; }   /* the status bar can take two lines on a narrow phone */
 }
 @media (pointer: coarse) and (max-width: 480px) {
   /* keep the status bar from overflowing: the zoom slider gives way to its buttons */
