@@ -70,8 +70,8 @@ export function NetworkView() {
           {tops.map((r: any) => <option key={r.task.uid} value={String(r.task.uid)}>{r.wbs} {r.task.name}</option>)}
         </select>
         <div className="seg">
-          <button className={!st.netDates ? 'on' : ''} onClick={() => st.setUI({ netDates: false })}>Day numbers</button>
-          <button className={st.netDates ? 'on' : ''} onClick={() => st.setUI({ netDates: true })}>Dates</button>
+          <button className={!st.netDates ? 'on' : ''} aria-pressed={!st.netDates} onClick={() => st.setUI({ netDates: false })}>Day numbers</button>
+          <button className={st.netDates ? 'on' : ''} aria-pressed={st.netDates} onClick={() => st.setUI({ netDates: true })}>Dates</button>
         </div>
         <label className="toggle"><input type="checkbox" checked={st.critical} onChange={e => st.setUI({ critical: e.target.checked })} />Critical path</label>
         <span className="spacer" /><ZoomTools />
@@ -94,7 +94,7 @@ export function WbsView() {
         <span className="sub">{st.s.rows.length} work items · {st.s.rows.filter((r: any) => r.task.level === 1).length} top-level packages</span></div>
       <div className="toolbar">
         <span className="muted">Show levels</span>
-        <div className="seg">{levels.map(l => <button key={l} className={Math.min(st.wbsDepth, maxLv) === l ? 'on' : ''} onClick={() => st.setUI({ wbsDepth: l })}>{l}</button>)}</div>
+        <div className="seg">{levels.map(l => <button key={l} className={Math.min(st.wbsDepth, maxLv) === l ? 'on' : ''} aria-pressed={Math.min(st.wbsDepth, maxLv) === l} onClick={() => st.setUI({ wbsDepth: l })}>{l}</button>)}</div>
         <span className="spacer" /><ZoomTools />
       </div>
       {svg ? <Canvas svg={svg} nodeClass="wnode" /> : <Empty title="No work items yet" text="Build your task outline in the Gantt view; indented tasks become WBS levels." />}
