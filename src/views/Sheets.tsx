@@ -1,6 +1,7 @@
 import OP from '../core';
 import { ask, useApp } from '../store';
 import { addResource, levelAll } from '../lib/taskOps';
+import { workDaysNote } from '../lib/workWeek';
 import Field from '../components/Field';
 import Icon from '../components/Icon';
 import type { Resource } from '../types';
@@ -66,7 +67,8 @@ export function ResourcesView() {
                   const s = stats[r.uid] || { work: 0, cost: 0, peak: 0, qty: 0 }, work = r.kind === 'Work';
                   const label = 'Resource ' + (i + 1) + ' ';
                   const extra: string[] = [];
-                  if (work && r.workDays.join() !== '1,2,3,4,5') extra.push(r.workDays.map(d => U.DAYS[d]).join(' '));
+                  const note = work && workDaysNote(r.workDays, p.workDays);
+                  if (note) extra.push(note);
                   if (work && r.vacations.length) extra.push(r.vacations.length + ' day' + (r.vacations.length > 1 ? 's' : '') + ' off');
                   if (work && r.rates.length) extra.push(r.rates.length + ' rate change' + (r.rates.length > 1 ? 's' : ''));
                   return (
