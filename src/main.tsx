@@ -6,6 +6,7 @@ import { Toast } from './components/Toast';
 import PullToRefresh from './components/PullToRefresh';
 import { useStore, S, ask } from './store';
 import { handleLaunchFiles } from './lib/actions';
+import './lib/install';
 import { openCollabLink, resumeSession } from './collab/boot';
 import { SHARE_PREFIX, decodePlan } from './lib/share';
 import '@fontsource-variable/source-sans-3';

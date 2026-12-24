@@ -3,6 +3,7 @@ import OP from '../core';
 import { S, ask } from '../store';
 import Icon from '../components/Icon';
 import { TEMPLATES } from '../lib/templates';
+import { installApp, useCanInstall } from '../lib/install';
 import Story from './Story';
 
 const REPO = 'https://github.com/MNSBaanu/OpenPlan';
@@ -81,6 +82,7 @@ const FAQ: [string, string][] = [
   ['Can I move a task list in from a spreadsheet?', 'Yes. Paste rows from Excel, or choose a CSV file with File › Open, and OpenPlan turns them into tasks.'],
   ['Can I bring in a plan from Microsoft Project?', 'Yes, as XML. In Microsoft Project choose File › Save As and pick XML (ProjectLibre, which is free, can do the same and can also open .mpp files). Then use File › Open › Import from Microsoft Project XML in OpenPlan. Tasks, links with lag, constraints, resources, assignments and holidays come across, and anything that cannot is listed after the import. You can also export a plan as Microsoft Project XML, so plans move both ways. OpenPlan does not open .mpp files directly.'],
   ['Can I put the charts in my report?', 'Yes. Every chart exports as PNG or SVG, and each of the 11 reports prints or saves as a PDF.'],
+  ['Can I install it like a normal app?', 'Yes. In Chrome and Edge, choose Install app on this page or in the File menu, or click the install icon in the address bar. In Safari, use Share › Add to Home Screen on an iPhone or iPad, or File › Add to Dock on a Mac. OpenPlan then has its own window and icon, and also opens without internet.'],
   ['Does it work on a phone?', 'This page does. The planner itself has a spreadsheet-style grid and a timeline, so it works best on a laptop or desktop screen.']
 ];
 
@@ -153,6 +155,7 @@ function BuiltListBadge() {
 
 export default function Landing() {
   useEffect(() => { document.title = PAGE_TITLE; }, []);
+  const canInstall = useCanInstall();
   return (
     <div className="landing">
       <header className="lp-nav">
@@ -186,6 +189,7 @@ export default function Landing() {
           </div>
           <ul className="lp-trust" aria-label="Highlights">
             {TRUST.map(([icon, label]) => <li key={label}><Icon name={icon} />{label}</li>)}
+            {canInstall && <li className="lp-install"><button onClick={installApp}><Icon name="download" />Install app</button></li>}
           </ul>
           <div className="lp-stage">
             <Preview />
@@ -272,6 +276,7 @@ export default function Landing() {
           <div className="lp-actions">
             <button className="lp-btn lg" onClick={enterApp}>Start planning <Icon name="chevR" /></button>
             <button className="lp-btn lg ghost" onClick={openSample}>Try the sample project</button>
+            {canInstall && <button className="lp-btn lg ghost" onClick={installApp}><Icon name="download" />Install app</button>}
           </div>
         </section>
       </main>
