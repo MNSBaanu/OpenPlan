@@ -20,7 +20,7 @@ describe('Chart accessible labels', () => {
     const bars = [...doc.querySelectorAll('g.gbar')];
     expect(bars.length).toBeGreaterThan(0);
 
-    const row = s.rows.find((r) => !r.summary && r.names && r.critical) ?? s.rows.find((r) => !r.summary)!;
+    const row = s.rows.find((r: any) => !r.summary && r.names && r.critical) ?? s.rows.find((r: any) => !r.summary)!;
     const bar = bars.find((el) => el.getAttribute('data-uid') === String(row.task.uid))!;
     const label = bar.getAttribute('aria-label') ?? '';
     const tipFirstLine = (bar.querySelector('title')?.textContent ?? '').split('\n')[0];

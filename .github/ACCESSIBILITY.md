@@ -19,7 +19,6 @@ OpenPlan has not been tested in full with a screen reader, or by people who use 
 ## Known problems
 
 - In Resource Usage, the tasks behind a number are only shown when you point at it with a mouse ([#178](https://github.com/MNSBaanu/OpenPlan/issues/178)).
-- When a dialog opens, Enter closes it instead of confirming ([#173](https://github.com/MNSBaanu/OpenPlan/issues/173)).
 
 ## Report a barrier
 
