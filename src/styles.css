@@ -458,7 +458,7 @@ dialog:has(.confirm-msg) { width: min(420px, calc(100vw - 24px)); }
 ol.steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
 kbd { font: var(--fs-xs) Consolas, monospace; border: 1px solid var(--border-strong); background: var(--surface-2); }
 .toast { position: fixed; right: 16px; transform: translateY(12px); opacity: 0; pointer-events: none; background: var(--surface); color: var(--text); font-size: var(--fs-md); line-height: 1.45; border: 1px solid var(--border); border-left: 4px solid var(--accent); box-shadow: var(--shadow-lg); transition: 0.18s; z-index: 100; max-width: min(420px, calc(100vw - 32px)); }
-.toast.show { opacity: 1; transform: none; }
+.toast.show { opacity: 1; transform: none; pointer-events: auto; }
 .guide { position: fixed; left: 34px; z-index: 50; width: min(320px, calc(100vw - 48px)); background: var(--surface); border: 1px solid var(--border-strong); box-shadow: var(--shadow-lg); }
 .guide-head { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--border); background: var(--surface-2); }
 .guide-head b { font-size: var(--fs-md); }
