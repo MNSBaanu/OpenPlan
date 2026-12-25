@@ -120,6 +120,10 @@ export function WorkloadView() {
     if (wkIndex[wk] == null) { wkIndex[wk] = weeks.length; weeks.push({ dn: wk, days: [] }); }
     weeks[wkIndex[wk]].days.push(d);
   }
+  // Week columns leave out the year. When the plan runs into another year, the first column and the first column of each new year keep it.
+  const year = (dn: number) => U.iso(dn).slice(0, 4);
+  const manyYears = s.duration > 0 && year(s.cal.date(0)) !== year(s.cal.date(Math.ceil(s.duration) - 1));
+  const weekLabel = (i: number) => manyYears && (i === 0 || year(weeks[i].dn) !== year(weeks[i - 1].dn)) ? U.fmt(weeks[i].dn) : U.fmt(weeks[i].dn).replace(/ \d+$/, '');
   return (
     <div className="view">
       <div className="view-head"><h1>Workload</h1><span className="sub">Peak daily allocation per week — red cells exceed availability (max units, working days, vacations)</span></div>
@@ -137,7 +141,7 @@ export function WorkloadView() {
           : (
             <div className="card tbl" style={{ padding: 8 }}>
               <table className="heat">
-                <thead><tr><th className="rh">Resource</th><th>Max</th>{weeks.map(w => <th key={w.dn}>{U.fmt(w.dn).replace(/ \d+$/, '')}</th>)}</tr></thead>
+                <thead><tr><th className="rh">Resource</th><th>Max</th>{weeks.map((w, i) => <th key={w.dn}>{weekLabel(i)}</th>)}</tr></thead>
                 <tbody>
                   {people.map(r => {
                     const L = s.load[r.uid] || {}, stt = s.resStats[r.uid];
