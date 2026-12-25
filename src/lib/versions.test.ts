@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import OP from '../core';
-import { deleteVersion, listVersions, saveVersion } from './versions';
+import { MAX, deleteVersion, listVersions, saveVersion } from './versions';
 
 const KEY = 'openplan.versions';
 const plan = () => OP.model.normalize(OP.demo());
@@ -20,9 +20,10 @@ describe('saved versions', () => {
   });
 
   it('keeps at most 30 versions and drops the oldest', () => {
-    for (let i = 1; i <= 31; i++) saveVersion('V' + i, plan());
+    for (let i = 1; i <= MAX + 1; i++) saveVersion('V' + i, plan());
     const list = listVersions();
-    expect(list.length).toBe(30);
+    expect(MAX).toBe(30);
+    expect(list.length).toBe(MAX);
     expect(list[0].name).toBe('V31');
     expect(list.some(v => v.name === 'V1')).toBe(false);
     expect(list[29].name).toBe('V2');
