@@ -42,22 +42,26 @@ Earned value compares three amounts, all as of the status date:
 | Earned value (EV) | Budgeted cost of the work that is actually done (% complete × budget) |
 | Actual cost (AC) | Current planned cost × % complete |
 
-Note what AC means here: OpenPlan calculates it as the task's current planned cost multiplied by % complete. It does **not** record real spending — there is no place to enter invoices or actual money spent — so AC is a derived figure based on the current plan, not a record of what the work truly cost in cash terms. Read CPI with that in mind: it compares earned value against this derived AC, rather than against audited actual expenditure.
+Note what AC means here: OpenPlan calculates it as the task's current planned cost multiplied by % complete. It does **not** record real spending — there is no place to enter invoices or actual money spent — so AC is a derived figure based on the current plan, not a record of what the work truly cost in cash terms. A consequence is that CPI only moves away from 1 when the current planned cost differs from the baseline cost; if the plan has not changed, AC tracks EV and CPI stays at 1 even if the work is late.
 
 From these, OpenPlan derives two ratios:
 
 - **SPI = EV ÷ PV** — schedule performance. Below 1 means behind schedule; above 1 means ahead.
-- **CPI = EV ÷ AC** — cost performance. Below 1 means the derived actual cost is running ahead of the value earned; above 1 means the opposite.
+- **CPI = EV ÷ AC** — cost performance. Below 1 means the current planned cost has grown relative to the baseline for the work done; above 1 means the opposite.
 
-For example, suppose PV is 800 and EV is 640. Then SPI = 640 ÷ 800 = **0.80**, so the project is behind schedule. If AC is 768, then CPI = 640 ÷ 768 ≈ **0.83**. The fix is different in each case — SPI points at sequencing, resources, or scope; CPI points at the current planned cost and progress assumptions — which is why the two are reported separately.
+For example, take a 10-day task with a baseline cost of 1,600. Halfway through, the status date is at day 5, so PV is 800. The task is 40% complete, so EV = 40% × 1,600 = 640, and SPI = 640 ÷ 800 = **0.80**: it is behind schedule. Now suppose the task is re-estimated to 12 days, so its current planned cost rises to 1,920. Then AC = 40% × 1,920 = 768, and CPI = 640 ÷ 768 ≈ **0.83**. SPI points at sequencing, resources, or scope; CPI here points at the growth in planned cost since the baseline — which is why the two are reported separately.
 
 ## 5. Late & slipping tasks report
 
-After updating progress, open the **Late & slipping tasks** report to see which tasks need attention. It highlights tasks that are already late against the baseline or status date, and tasks whose forecast finish is slipping compared with the baseline.
+After updating progress, open the **Late & slipping tasks** report to see which tasks need attention. Each listed task is labelled with the problem the report found:
 
-Work through the report from the top:
+- **Behind schedule** — by the status date, the task has earned less progress than the baseline planned for it (its % complete is behind where it should be by now).
+- **Slipped** — the task's forecast finish is later than its baseline finish, so it is expected to end after the date originally agreed.
+- **Misses deadline** — the task's forecast finish falls after its deadline, so it will not meet that fixed date unless something changes.
 
-1. Check whether each late task's % complete and Duration are up to date — sometimes the report is only telling you the update is stale.
+A task can carry more than one label. Work through the report from the top:
+
+1. Check whether each listed task's % complete and Duration are up to date — sometimes the report is only telling you the update is stale.
 2. For genuinely slipping tasks, decide what will change: more resource, less scope, resequencing, or an approved change to the plan.
 3. Pay most attention to slipping tasks on or near the critical path, because those move the project finish date.
 
