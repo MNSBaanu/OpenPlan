@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import OP from '../core';
 import type { Project, Task } from '../types';
 import { addLink, changeAssignments, createRecurring, deleteSelected, duplicateBlocks, duplicateSelected, indent, linkSelected, markPercent, move, recurringDates, setDuration, setFinish, setPercent, setPreds, setStart, setUnits, setWork, taskWork, unlinkSelected, updateAsScheduled } from './taskOps';
@@ -552,6 +552,14 @@ describe('typing a start or finish date', () => {
     expect(row(a).task.constraint).toBe('ALAP');
     S().dialog!.props!.onOk();
     expect(row(a).task).toMatchObject({ constraint: 'SNET', constraintDate: '2026-01-14' });
+  });
+
+  it('names the Command key in the undo hint on a Mac', () => {
+    const a = open();
+    vi.spyOn(navigator, 'platform', 'get').mockReturnValue('MacIntel');
+    setFinish(a, day('2026-01-14'));
+    expect(S().toastMsg?.text).toMatch(/⌘\+Z undoes it/);
+    vi.restoreAllMocks();
   });
 
   it('a finish changes the duration and leaves the start alone', () => {

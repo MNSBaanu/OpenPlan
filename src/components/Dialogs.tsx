@@ -302,7 +302,7 @@ function ShareDialog() {
   useEffect(() => { shareUrl(S().p).then(setUrl, (e: Error) => setError(e.message)); }, []);
   const copy = async () => {
     try { await navigator.clipboard.writeText(url); S().toast('Share link copied'); }
-    catch { inputRef.current?.select(); S().toast('Press Ctrl+C to copy the selected link.'); }
+    catch { inputRef.current?.select(); S().toast(`Press ${modKeyLabel()}+C to copy the selected link.`); }
   };
   return (
     <Modal title="Share a copy of this plan" cancelLabel="Close" noOk>
@@ -325,7 +325,7 @@ function LiveSection() {
   const linkRef = useRef<HTMLInputElement>(null);
   const copy = async () => {
     try { await navigator.clipboard.writeText(info.link); S().toast('Invite link copied'); }
-    catch { linkRef.current?.select(); S().toast('Press Ctrl+C to copy the selected link.'); }
+    catch { linkRef.current?.select(); S().toast(`Press ${modKeyLabel()}+C to copy the selected link.`); }
   };
   const start = async () => { setBusy(true); try { await (await import('../collab/session')).startSession(); } finally { setBusy(false); } };
   const leave = async () => (await import('../collab/session')).leaveSession();
