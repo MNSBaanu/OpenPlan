@@ -181,5 +181,5 @@ export function projectFromMspXml(text: string): ImportResult {
   if (hasBaseline) warnings.push('the baseline was not imported (set a new one in OpenPlan)');
 
   const project = M.normalize(p);
-  return { project, tasks: project.tasks.length, resources: project.resources.length, warnings };
+  return { project, tasks: project.tasks.length, resources: project.resources.length, warnings, ignored: [] };
 }
