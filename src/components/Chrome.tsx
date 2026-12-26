@@ -3,7 +3,7 @@ import OP from '../core';
 import { useApp, ask, VIEW_NAMES, ZOOMS, PREV_STORE } from '../store';
 import { hasImage, loadProject, openTemplate, runAction } from '../lib/actions';
 import { TEMPLATES } from '../lib/templates';
-import { deleteVersion, listVersions, saveVersion, type Version } from '../lib/versions';
+import { MAX, deleteVersion, listVersions, saveVersion, type Version } from '../lib/versions';
 import { fitProject } from '../views/GanttView';
 import Icon from './Icon';
 import { useScrollHint } from '../lib/useScrollHint';
@@ -107,13 +107,17 @@ function Tile({ icon, title, sub, act, disabled }: { icon: string; title: string
 function VersionsPage() {
   const st = useApp();
   const [list, setList] = useState(listVersions), [name, setName] = useState('');
-  const save = (e: React.FormEvent) => {
-    e.preventDefault();
+  const doSave = () => {
     const err = saveVersion(name || 'Version ' + (list.length + 1), st.p);
     if (err) { st.toast(err, true); return; }
     st.toast('Version saved');
     setName('');
     setList(listVersions());
+  };
+  const save = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (list.length >= MAX) ask('You have ' + MAX + ' versions. Saving this one removes the oldest, “' + list[list.length - 1].name + '”.', doSave, 'Save version');
+    else doSave();
   };
   const restore = (v: Version) => ask('Restore “' + v.name + '”? The current plan can be restored from File › Open › Restore Previous Project.', () => {
     try { loadProject(OP.io.fromJSON(v.json), 'Version “' + v.name + '” restored'); } catch (e: any) { st.toast('Could not restore: ' + e.message, true); }
@@ -124,7 +128,7 @@ function VersionsPage() {
   }, 'Delete', undefined, true);
   return <>
     <h1>Versions</h1>
-    <p className="bs-note">Save named copies of your plan, for example before a big change, and go back to any of them later. Versions are kept in this browser only; save a project file to keep a copy elsewhere.</p>
+    <p className="bs-note">Save named copies of your plan, for example before a big change, and go back to any of them later. Up to {MAX} versions are kept; after that the oldest one is removed. Versions are kept in this browser only; save a project file to keep a copy elsewhere.</p>
     <form className="ver-form" onSubmit={save}>
       <input className="inp" id="version-name" value={name} onChange={e => setName(e.target.value)} placeholder="Version name, e.g. Before sprint 2" aria-label="Version name" maxLength={80} />
       <button className="btn primary" type="submit"><Icon name="save" />Save version</button>
