@@ -114,6 +114,7 @@ npm run e2e        # browser tests (first time: npx playwright install chromium)
 - [Import tasks from Excel or CSV](docs/import-tasks.md): supported headings, outline levels, durations, links and people
 - [Save, export, print and share a plan](docs/export.md): which format to choose, and when
 - [How dates are calculated](docs/scheduling.md): working days, links and lag, slack and the critical path
+- [Track progress](docs/tracking.md): baselines, % complete, status date and earned value (SPI and CPI)
 - [How live sessions work](docs/live-sessions.md): start, join and leave, what is shared, and what to do when something goes wrong
 - [Accessibility](.github/ACCESSIBILITY.md): what works, what doesn't yet, and how to report a barrier
 
