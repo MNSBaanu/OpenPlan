@@ -4,10 +4,25 @@ const L = require('./lib.cjs'); const { step, eq, ok, proj, toast, row, tab, con
   const b = await L.launch(); let pg = await L.fresh(b); await L.open(pg);
   await step('add task, set duration 3d and predecessor 22', async () => {
     await tab(pg, 'Task'); await pg.locator('.ribbon button', { hasText: /^Task$/ }).first().click(); await pg.keyboard.type('QA task'); await pg.keyboard.press('Enter');
-    const d = pg.locator('[aria-label="Task 23 Duration"]'); await d.fill('3d'); await d.press('Enter');
+    const d = pg.locator('[aria-label="Task 23 Duration"]'); await d.fill('3'); await d.press('Enter');
     const pr = pg.locator('[aria-label="Task 23 predecessors"]'); await pr.fill('22'); await pr.press('Enter'); const p = await proj(pg);
     eq(p.tasks[22].duration, 3); eq(p.tasks[22].preds.length, 1);
+    await L.until(async () => (await d.inputValue()) === '3d', 6000, 'duration display after Enter');
     const f = await pg.locator('table.grid tbody tr:nth-child(23) td[data-col="finish"]').innerText(); ok(/Feb/.test(f) && !/13 Feb 26/.test(f), 'finish=' + f); return 'finish ' + f; });
+  await step('duration input: normalize equivalent edits and revert invalid or cancelled edits', async () => {
+    const d = pg.locator('[aria-label="Task 23 Duration"]');
+    await d.fill('4d'); await d.press('Enter'); await proj(pg);
+    await L.until(async () => (await d.inputValue()) === '4d', 6000, 'duration after changing its saved value');
+    await d.fill('4 days'); await d.press('Tab'); await proj(pg);
+    await L.until(async () => (await d.inputValue()) === '4d', 6000, 'duration after equivalent edit and Tab');
+    eq((await proj(pg)).tasks[22].duration, 4, 'saved duration');
+    await d.fill('abc'); await d.press('Enter');
+    ok(/Enter a duration like/.test(await toast(pg)), 'invalid duration message missing');
+    await L.until(async () => (await d.inputValue()) === '4d', 6000, 'invalid duration did not revert');
+    await d.fill('9d'); await d.press('Escape');
+    await L.until(async () => (await d.inputValue()) === '4d', 6000, 'Escape did not restore the saved duration');
+    eq((await proj(pg)).tasks[22].duration, 4, 'Escape changed the saved duration');
+  });
   await step('bad predecessor text → message; loop → refused', async () => {
     const pr = pg.locator('[aria-label="Task 23 predecessors"]'); await pr.fill('zzz'); await pr.press('Enter');
     const t1 = await L.until(async () => { const t = await toast(pg); return /Could not read/.test(t) && t; }, 6000, 'no bad-text toast');

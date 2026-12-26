@@ -40,7 +40,7 @@ export default function Field({ value, onCommit, onNav, fk, ...rest }: Props) {
       data-fk={fk}
       value={v}
       onFocus={e => { focused.current = true; rest.onFocus?.(e); }}
-      onBlur={() => { focused.current = false; commit(); }}
+      onBlur={() => { focused.current = false; commit(); setV(value); }}
       onChange={e => setV(e.target.value)}
       onKeyDown={e => {
         if (e.key === 'Enter' || ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && onNav)) {
