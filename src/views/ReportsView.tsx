@@ -3,6 +3,7 @@ import OP from '../core';
 import { useApp, type Store } from '../store';
 import { runAction } from '../lib/actions';
 import { extractTables, tablesToTsv } from '../lib/copyTable';
+import { modKeyLabel } from '../lib/shortcuts';
 import Icon from '../components/Icon';
 import { Kpi } from './BudgetView';
 import type { Row } from '../types';
@@ -180,7 +181,7 @@ export default function ReportsView() {
       await navigator.clipboard.writeText(text);
       st.toast('Table copied');
     } catch {
-      st.toast('Could not copy table. Select it and press Ctrl+C instead.', true);
+      st.toast(`Could not copy table. Select it and press ${modKeyLabel()}+C instead.`, true);
     }
   };
   const page = ([k, title]: [string, string]) => (

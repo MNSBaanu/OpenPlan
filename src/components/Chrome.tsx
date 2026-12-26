@@ -6,6 +6,7 @@ import { TEMPLATES } from '../lib/templates';
 import { MAX, deleteVersion, listVersions, saveVersion, type Version } from '../lib/versions';
 import { fitProject } from '../views/GanttView';
 import Icon from './Icon';
+import { modKeyLabel } from '../lib/shortcuts';
 import { useScrollHint } from '../lib/useScrollHint';
 import type { ViewName } from '../types';
 import { initialsOf } from '../collab/presence';
@@ -29,9 +30,9 @@ export function TitleBar() {
     <header className="titlebar">
       <div className="qat">
         <button className="qat-btn home" title="OpenPlan home" aria-label="OpenPlan home" onClick={() => { location.hash = ''; }}><img className="app-icon" src={LOGO_MARK} alt="" /></button>
-        <button className="qat-btn" title="Save (Ctrl+S)" aria-label="Save" onClick={() => runAction('save')}><Icon name="save" /></button>
-        <button className="qat-btn" title="Undo (Ctrl+Z)" aria-label="Undo" disabled={!st.undo.length} onClick={st.undoAct}><Icon name="undo" /></button>
-        <button className="qat-btn" title="Redo (Ctrl+Y)" aria-label="Redo" disabled={!st.redo.length} onClick={st.redoAct}><Icon name="redo" /></button>
+        <button className="qat-btn" title={`Save (${modKeyLabel()}+S)`} aria-label="Save" onClick={() => runAction('save')}><Icon name="save" /></button>
+        <button className="qat-btn" title={`Undo (${modKeyLabel()}+Z)`} aria-label="Undo" disabled={!st.undo.length} onClick={st.undoAct}><Icon name="undo" /></button>
+        <button className="qat-btn" title={`Redo (${modKeyLabel()}+Y)`} aria-label="Redo" disabled={!st.redo.length} onClick={st.redoAct}><Icon name="redo" /></button>
       </div>
       <div className="title">
         {renaming
@@ -190,7 +191,7 @@ export function Backstage() {
     </>;
   } else if (page === 'save') {
     body = <><h1>Save</h1>
-      <Tile icon="save" title="Save" sub="Save to an OpenPlan (.openplan) file on your computer; Ctrl+S saves back to the same file" act="save" />
+      <Tile icon="save" title="Save" sub={`Save to an OpenPlan (.openplan) file on your computer; ${modKeyLabel()}+S saves back to the same file`} act="save" />
       <Tile icon="save" title="Save As…" sub="Save a copy under a new name or location" act="saveas" />
       <Tile icon="link" title="Share a copy as a link" sub="Anyone with the link gets their own copy; nothing is uploaded" act="share" />
       <p className="bs-note">{st.saveState === 'ok' ? 'Your work is also saved automatically in this browser.'

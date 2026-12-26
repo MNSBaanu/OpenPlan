@@ -1,5 +1,6 @@
 import OP from '../core';
 import { ask, S, focusKey, rowByUid } from '../store';
+import { modKeyLabel } from './shortcuts';
 import type { Calendar, Project, Task } from '../types';
 
 const U = OP.util, M = OP.model;
@@ -108,7 +109,7 @@ export function pinStart(uid: number, ns: number, extra?: (t: any, p: any) => vo
   const shift = cal.indexOf(ns) - cal.indexOf(r.startDn);
   const report = (msg: string) => {
     const after = rowByUid(uid);
-    st.toast(after && after.startDn > ns ? msg + '. Its predecessors keep it from starting before ' + U.fmt(after.startDn) + '.' : msg + ' (Ctrl+Z undoes it)');
+    st.toast(after && after.startDn > ns ? msg + '. Its predecessors keep it from starting before ' + U.fmt(after.startDn) + '.' : msg + ` (${modKeyLabel()}+Z undoes it)`);
   };
   if (t0.actualStart) {
     st.commit(p => { const t = findTask(p, uid); t.actualStart = U.iso(ns); extra?.(t, p); });
@@ -174,7 +175,7 @@ export function setFinish(uid: number, dn: number): boolean {
   }
   st.commit(apply);
   st.toast((r.task.actualFinish ? 'Actual finish moved to ' + U.fmt(nf) : fixed ? M.CONSTRAINTS.MFO + ' date moved'
-    : 'Duration is now ' + M.fmtDuration(round(nd)) + ', finishing ' + U.fmt(nf)) + ' (Ctrl+Z undoes it)');
+    : 'Duration is now ' + M.fmtDuration(round(nd)) + ', finishing ' + U.fmt(nf)) + ` (${modKeyLabel()}+Z undoes it)`);
   return true;
 }
 

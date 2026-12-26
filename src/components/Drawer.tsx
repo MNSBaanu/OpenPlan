@@ -3,6 +3,7 @@ import { useApp, type Store } from '../store';
 import * as ops from '../lib/taskOps';
 import Field, { DateField } from './Field';
 import Icon from './Icon';
+import { modKeyLabel } from '../lib/shortcuts';
 import { NAME_KEY, cleanName } from '../collab/presence';
 import type { Comment, Project, Resource, Row, Task } from '../types';
 
@@ -265,7 +266,7 @@ function Comments({ st, t, edit }: { st: Store; t: Task; edit: (fn: (t: Task, p:
           <div className="comment-text">{c.text}</div>
         </div>
       ))}
-      <textarea className="inp" rows={2} aria-label="Add a comment" placeholder="Write a comment… (Ctrl+Enter to add)" maxLength={1000}
+      <textarea className="inp" rows={2} aria-label="Add a comment" placeholder={`Write a comment… (${modKeyLabel()}+Enter to add)`} maxLength={1000}
         onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); add(e.currentTarget); } }} />
       <button className="btn" onClick={e => add(e.currentTarget.previousElementSibling as HTMLTextAreaElement)}>Add comment</button>
     </div>
