@@ -109,14 +109,14 @@ export function projectFromMspXml(text: string): ImportResult {
 
   // ----- tasks -----
   const taskUid = new Map<string, number>(), taskEls: { el: Element; uid: number }[] = [];
-  let skipped = 0, hasBaseline = false;
+  let skipped = 0, otherBaselines = false;
+  const baselineTasks: Record<number, any> = {};
   kids(kid(root, 'Tasks'), 'Task').forEach(el => {
     const level = num(el, 'OutlineLevel', 1);
     const name = txt(el, 'Name');
     if (txt(el, 'UID') === '0' || level < 1) return;             // the project summary row
     if (!name || flag(el, 'IsNull')) return;                     // blank rows
     if (txt(el, 'Active') === '0') { skipped++; return; }        // inactive tasks
-    if (kids(el, 'Baseline').some(b => dateOf(txt(b, 'Start')))) hasBaseline = true;
     const milestone = flag(el, 'Milestone');
     let duration = 1;
     if (milestone) duration = 0;
@@ -143,6 +143,21 @@ export function projectFromMspXml(text: string): ImportResult {
     p.tasks.push(t);
     taskUid.set(txt(el, 'UID'), t.uid);
     taskEls.push({ el, uid: t.uid });
+    // OpenPlan has one baseline: baseline number 0. Other baselines are reported, not imported.
+    // A baseline with no start date (Microsoft Project writes 1984-01-01 for "none") holds nothing to keep.
+    kids(el, 'Baseline').forEach(b => {
+      const bStart = dateOf(txt(b, 'Start'));
+      if (!bStart || bStart === '1984-01-01') return;
+      if (num(b, 'Number', 0) !== 0) { otherBaselines = true; return; }
+      const bFinish = dateOf(txt(b, 'Finish')), bDur = hoursOf(txt(b, 'Duration')), bWork = hoursOf(txt(b, 'Work'));
+      baselineTasks[t.uid] = {
+        start: bStart,
+        finish: bFinish && bFinish !== '1984-01-01' ? bFinish : bStart,
+        duration: bDur == null ? 0 : Math.max(0, round2(bDur / hpd)),
+        cost: Math.max(0, round2(num(b, 'Cost', 0))),
+        work: bWork == null ? 0 : Math.max(0, round2(bWork))
+      };
+    });
   });
   if (!p.tasks.length) throw new Error('No tasks were found in this Microsoft Project file.');
 
@@ -178,7 +193,10 @@ export function projectFromMspXml(text: string): ImportResult {
   if (badAssign) warnings.push(badAssign + ' assignment' + (badAssign > 1 ? 's' : '') + ' to resources that could not be found ' + (badAssign > 1 ? 'were' : 'was') + ' skipped');
 
   if (skipped) warnings.push(skipped + ' inactive task' + (skipped > 1 ? 's were' : ' was') + ' left out');
-  if (hasBaseline) warnings.push('the baseline was not imported (set a new one in OpenPlan)');
+  // The file does not say when the baseline was saved, so the import time stands in for it.
+  const hasBaseline = Object.keys(baselineTasks).length > 0;
+  if (hasBaseline) p.baseline = { savedAt: new Date().toISOString(), tasks: baselineTasks };
+  if (otherBaselines) warnings.push(hasBaseline ? 'other baselines were not imported (only the first baseline is kept)' : 'the baseline was not imported (set a new one in OpenPlan)');
 
   const project = M.normalize(p);
   return { project, tasks: project.tasks.length, resources: project.resources.length, warnings, ignored: [] };
