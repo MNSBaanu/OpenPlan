@@ -9,7 +9,8 @@ const ORDER = {
   Project: ['SaveVersion', 'Name', 'Title', 'Company', 'Manager', 'CreationDate', 'ScheduleFromStart', 'StartDate', 'FinishDate', 'CurrencyDigits', 'CurrencySymbol', 'CurrencyCode',
     'CalendarUID', 'DefaultStartTime', 'DefaultFinishTime', 'MinutesPerDay', 'MinutesPerWeek', 'DaysPerMonth', 'StatusDate', 'Calendars', 'Tasks', 'Resources', 'Assignments'],
   Task: ['UID', 'ID', 'Name', 'Type', 'WBS', 'OutlineNumber', 'OutlineLevel', 'Priority', 'Start', 'Finish', 'Duration', 'DurationFormat', 'EffortDriven', 'Milestone', 'Summary',
-    'Critical', 'FixedCost', 'PercentComplete', 'ActualStart', 'ActualFinish', 'ConstraintType', 'ConstraintDate', 'Deadline', 'Notes', 'PredecessorLink'],
+    'Critical', 'FixedCost', 'PercentComplete', 'ActualStart', 'ActualFinish', 'ConstraintType', 'ConstraintDate', 'Deadline', 'Notes', 'PredecessorLink', 'Baseline'],
+  Baseline: ['Number', 'Start', 'Finish', 'Duration', 'DurationFormat', 'Work', 'Cost'],
   PredecessorLink: ['PredecessorUID', 'Type', 'LinkLag', 'LagFormat'],
   Resource: ['UID', 'ID', 'Name', 'Type', 'Initials', 'MaterialLabel', 'Group', 'MaxUnits', 'StandardRate', 'StandardRateFormat', 'CostPerUse', 'IsCostResource'],
   Assignment: ['UID', 'TaskUID', 'ResourceUID', 'Units'],
@@ -132,5 +133,47 @@ describe('Microsoft Project XML export', () => {
     const q = projectFromMspXml(exportOf(M.normalize(p))).project;
     expect([q.tasks.length, q.resources.length, q.tasks[0].duration]).toEqual([1, 0, 3]);
     expect(doc(projectToMspXml(M.normalize(M.blank()), OP.schedule(M.normalize(M.blank())))).getElementsByTagName('parsererror')).toHaveLength(0);
+  });
+
+  it('keeps the baseline through a round trip: dates, durations, work and costs', () => {
+    const p = demo();
+    OP.setBaseline(p);
+    const saved = JSON.parse(JSON.stringify(p.baseline.tasks));
+    p.tasks[2].duration += 3;                                    // the plan moves on after the baseline was saved
+    const xml = exportOf(p), d = doc(xml);
+    // every task in the baseline gets a Baseline number 0, in schema order, after any predecessor links
+    const taskEls = Array.from(d.getElementsByTagName('Tasks')[0].children).slice(1);
+    expect(taskEls).toHaveLength(p.tasks.length);
+    taskEls.forEach(el => {
+      const names = Array.from(el.children).map(c => c.localName);
+      expect(names.filter(n => n === 'Baseline')).toHaveLength(1);
+      if (names.includes('PredecessorLink')) expect(names.indexOf('Baseline')).toBeGreaterThan(names.lastIndexOf('PredecessorLink'));
+      const base = Array.from(el.children).find(c => c.localName === 'Baseline')!;
+      expect(Array.from(base.children).map(c => c.localName)).toEqual(ORDER.Baseline);
+      expect(base.children[0].textContent).toBe('0');
+    });
+    const back = projectFromMspXml(xml);
+    expect(back.warnings).toEqual([]);
+    const q = back.project;
+    expect(q.baseline).not.toBeNull();
+    expect(Object.keys(q.baseline!.tasks)).toHaveLength(p.tasks.length);
+    p.tasks.forEach((t: any, i: number) => {
+      const want = saved[t.uid], got = q.baseline!.tasks[q.tasks[i].uid];
+      expect([got.start, got.finish]).toEqual([want.start, want.finish]);
+      expect(got.duration).toBeCloseTo(want.duration, 2);
+      expect(got.work).toBeCloseTo(want.work, 2);
+      expect(got.cost).toBeCloseTo(want.cost, 2);
+    });
+  });
+
+  it('a plan without a baseline has none after a round trip', () => {
+    const p = demo();
+    expect(p.baseline).toBeNull();
+    const xml = exportOf(p);
+    expect(xml).not.toContain('<Baseline>');
+    const back = projectFromMspXml(xml);
+    expect(back.warnings).toEqual([]);
+    expect(back.project.baseline).toBeNull();
+  });
   });
 });
