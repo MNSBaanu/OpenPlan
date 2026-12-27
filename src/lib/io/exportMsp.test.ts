@@ -176,4 +176,3 @@ describe('Microsoft Project XML export', () => {
     expect(back.project.baseline).toBeNull();
   });
   });
-});
