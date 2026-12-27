@@ -7,6 +7,7 @@ const U = OP.util;
  * Writes a plan as Microsoft Project XML (the documented "MSPDI" format), so it can be opened in Microsoft
  * Project, ProjectLibre and other planners. Elements are written in the order the official schema requires.
  * Calculated values such as cost, work and slack are left out: the other program works them out again.
+ * The baseline is written as baseline number 0, with the dates, duration, work and cost that were saved.
  */
 
 const CONSTRAINT_CODE: Record<string, number> = { ASAP: 0, ALAP: 1, MSO: 2, MFO: 3, SNET: 4, SNLT: 5, FNET: 6, FNLT: 7 };
@@ -40,6 +41,7 @@ export function projectToMspXml(p: Project, s: any): string {
   const dayStart = 8, dayEnd = Math.min(24, dayStart + hpd);
   const at = (dn: number, end = false) => U.iso(dn) + 'T' + clock(end ? dayEnd : dayStart);
   const duration = (days: number) => { const min = Math.round(days * mpd); return 'PT' + Math.floor(min / 60) + 'H' + (min % 60) + 'M0S'; };
+  const workTime = (hours: number) => { const min = Math.round(hours * 60); return 'PT' + Math.floor(min / 60) + 'H' + (min % 60) + 'M0S'; };
 
   const out: string[] = ['<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', '<Project xmlns="http://schemas.microsoft.com/project">'];
   const add = (s2: string) => out.push(s2);
@@ -111,6 +113,14 @@ export function projectToMspXml(p: Project, s: any): string {
       if (from == null) return;
       parts.push('<PredecessorLink>' + el('PredecessorUID', from) + el('Type', LINK_CODE[l.type] ?? 1) + el('LinkLag', Math.round((+l.lag || 0) * mpd * 10)) + el('LagFormat', 7) + '</PredecessorLink>');
     });
+    // The baseline is baseline number 0 in Microsoft Project, written after the predecessor links as the schema requires.
+    const base = p.baseline?.tasks?.[t.uid];
+    if (base && U.parseDate(base.start) != null) {
+      const bStart = U.parseDate(base.start)!, bFinish = U.parseDate(base.finish) ?? bStart, bDur = Math.max(0, +base.duration || 0);
+      parts.push('<Baseline>' + el('Number', 0) + el('Start', at(bStart)) + el('Finish', bDur ? at(bFinish, true) : at(bStart)) +
+        el('Duration', duration(bDur)) + el('DurationFormat', 7) + el('Work', workTime(Math.max(0, +base.work || 0))) +
+        el('Cost', round2(Math.max(0, +base.cost || 0))) + '</Baseline>');
+    }
     add('<Task>' + parts.join('') + '</Task>');
   });
   add('</Tasks>');
