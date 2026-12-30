@@ -255,6 +255,20 @@ describe('resources and cost', () => {
     expect(M.rateOn(res, U.parseDate('2026-01-05'))).toBe(10);
   });
 
+  it('uses the last matching entry when rate changes share a date and spans multiple rate boundaries', () => {
+    // Mon 5 Jan (base 10), Tue 6 Jan (25 wins over 15), Wed 7 Jan (25), split gap Thu 8 Jan, Fri 9 Jan (40).
+    const rates = [
+      { from: '2026-01-09', rate: 40 },
+      { from: '2026-01-06', rate: 15 },
+      { from: 'not-a-date', rate: 999 },
+      { from: '2026-01-06', rate: 25 }
+    ];
+    const { p } = withResource({ rate: 10, rates }, 100, { duration: 4, splits: [{ at: 3, gap: 1 }] });
+    const s = assign(p, 100);
+    expect(row(s, 'A').cost).toBe(8 * (10 + 25 + 25 + 40));
+    expect(M.rateOn(p.resources[0], U.parseDate('2026-01-06'))).toBe(25);
+  });
+
   it('costs materials by quantity and cost resources by amount', () => {
     const { p } = plan([{ name: 'A', duration: 2, fixedCost: 100 }], q => {
       q.resources.push(M.newResource(q, { name: 'Bricks', kind: 'Material', rate: 5 }));
@@ -336,6 +350,215 @@ describe('resource leveling', () => {
     p.tasks[1].percent = 50;
     OP.level(p);
     expect(p.tasks[1].levelDelay).toBe(0);
+  });
+
+  it('breaks ties by priority, then least slack, then row order', () => {
+    const { p } = plan([
+      { name: 'LowPrio', duration: 2, priority: 200 },
+      { name: 'HighPrio', duration: 2, priority: 800 },
+      { name: 'MoreSlack', duration: 2, priority: 500 },
+      { name: 'LessSlack', duration: 2, priority: 500 },
+      { name: 'Tail', duration: 3, preds: '4' },
+      { name: 'TieA', duration: 2, priority: 500 },
+      { name: 'TieB', duration: 2, priority: 500 }
+    ], q => {
+      q.resources.push(M.newResource(q, { name: 'Ann' }));
+    });
+    [0, 1, 2, 3, 5, 6].forEach(i => p.tasks[i].assignments.push({ res: p.resources[0].uid, units: 100 }));
+    const res = OP.level(p);
+    expect(res).toEqual({ moved: 5, unresolved: [] });
+    const s = OP.schedule(p);
+    // HighPrio first (0..2), then LessSlack (2..4), then MoreSlack / TieA / TieB by row order, then LowPrio last.
+    expect(row(s, 'HighPrio').es).toBe(0);
+    expect(row(s, 'LessSlack').es).toBe(2);
+    expect(row(s, 'MoreSlack').es).toBe(4);
+    expect(row(s, 'TieA').es).toBe(6);
+    expect(row(s, 'TieB').es).toBe(8);
+    expect(row(s, 'LowPrio').es).toBe(10);
+    expect(s.resStats[p.resources[0].uid].over).toBe(false);
+  });
+
+  it('updates deadline-constrained slack order as leveling extends the project finish', () => {
+    // Four parallel tasks share one person. Initially projEF is 4 (before C's deadline at day 6), so B and C tie on slack.
+    // Once High2 is delayed to 4..8, projEF reaches 8 and C's deadline clamps its slack below B's, placing C ahead of B.
+    const { p } = plan([
+      { name: 'High1', duration: 4, priority: 900 },
+      { name: 'High2', duration: 4, priority: 800 },
+      { name: 'B', duration: 2, priority: 500 },
+      { name: 'C', duration: 2, priority: 500, deadline: '2026-01-12' }
+    ], q => {
+      q.resources.push(M.newResource(q, { name: 'Ann' }));
+    });
+    p.tasks.forEach((t: any) => t.assignments.push({ res: p.resources[0].uid, units: 100 }));
+    const res = OP.level(p);
+    expect(res).toEqual({ moved: 3, unresolved: [] });
+    const s = OP.schedule(p);
+    expect(row(s, 'High1').es).toBe(0);
+    expect(row(s, 'High2').es).toBe(4);
+    expect(row(s, 'C').es).toBe(8);
+    expect(row(s, 'B').es).toBe(10);
+    expect(s.resStats[p.resources[0].uid].over).toBe(false);
+  });
+
+  it('levels ALAP tasks by pulling them earlier into free capacity', () => {
+    const { p } = plan([
+      { name: 'Long', duration: 6 },
+      { name: 'EndA', duration: 2, constraint: 'ALAP', priority: 700 },
+      { name: 'EndB', duration: 2, constraint: 'ALAP', priority: 300 }
+    ], q => {
+      q.resources.push(M.newResource(q, { name: 'Ann' }));
+    });
+    p.tasks.slice(1).forEach((t: any) => t.assignments.push({ res: p.resources[0].uid, units: 100 }));
+    const res = OP.level(p);
+    expect(res).toEqual({ moved: 1, unresolved: [] });
+    const s = OP.schedule(p);
+    expect(row(s, 'EndA').es).toBe(4);
+    expect(row(s, 'EndB').es).toBe(2);
+    expect(s.resStats[p.resources[0].uid].over).toBe(false);
+  });
+
+  it('delays split tasks past vacations and custom non-working days', () => {
+    // Ann does not work Fridays (workDays Mon-Thu) and is on vacation Tue 6 Jan.
+    const { p } = plan([
+      { name: 'SplitTask', duration: 2, splits: [{ at: 1, gap: 1 }] }
+    ], q => {
+      q.resources.push(M.newResource(q, { name: 'Ann', workDays: [1, 2, 3, 4], vacations: ['2026-01-06'] }));
+    });
+    p.tasks[0].assignments.push({ res: p.resources[0].uid, units: 100 });
+    expect(OP.schedule(p).resStats[p.resources[0].uid].over).toBe(false);
+
+    // Add a second task starting Mon 5 Jan that needs two consecutive working days: Tue is vacation, Fri is off,
+    // so the earliest consecutive two-day slot is Wed 7 Jan - Thu 8 Jan (es = 2).
+    const second = M.newTask(p, { name: 'TwoDay', duration: 2, assignments: [{ res: p.resources[0].uid, units: 100 }] });
+    p.tasks.push(second);
+    const res = OP.level(p);
+    expect(res.unresolved).toEqual([]);
+    const s = OP.schedule(p);
+    expect(s.resStats[p.resources[0].uid].over).toBe(false);
+  });
+
+  it('handles decimal durations, dependency loops and actualFinish spans during leveling', () => {
+    // Non-dyadic decimal durations
+    const dec = plan([
+      { name: 'A', duration: 1.3 },
+      { name: 'B', duration: 0.7 }
+    ], q => { q.resources.push(M.newResource(q, { name: 'Ann' })); }).p;
+    dec.tasks.forEach((t: any) => t.assignments.push({ res: dec.resources[0].uid, units: 100 }));
+    expect(OP.level(dec).unresolved).toEqual([]);
+    expect(OP.schedule(dec).resStats[dec.resources[0].uid].over).toBe(false);
+
+    // Dependency loop
+    const cyc = plan([
+      { name: 'A', duration: 2 },
+      { name: 'B', duration: 2, preds: '1' }
+    ], q => { q.resources.push(M.newResource(q, { name: 'Ann' })); }).p;
+    cyc.tasks[0].preds = [{ uid: cyc.tasks[1].uid, type: 'FS', lag: 0 }];
+    cyc.tasks.forEach((t: any) => t.assignments.push({ res: cyc.resources[0].uid, units: 100 }));
+    expect(() => OP.level(cyc)).not.toThrow();
+    expect(OP.schedule(cyc).resStats[cyc.resources[0].uid].over).toBe(false);
+
+    // Unstarted task with actualFinish whose predecessor is delayed
+    const af = plan([
+      { name: 'Early', duration: 3, priority: 800 },
+      { name: 'Pred', duration: 3, priority: 500 },
+      { name: 'PinnedFinish', duration: 2, actualFinish: '2026-01-14', preds: '2' }
+    ], q => { q.resources.push(M.newResource(q, { name: 'Ann' })); }).p;
+    af.tasks.forEach((t: any) => t.assignments.push({ res: af.resources[0].uid, units: 100 }));
+    expect(OP.level(af).unresolved).toEqual([]);
+    expect(OP.schedule(af).resStats[af.resources[0].uid].over).toBe(false);
+  });
+
+  it('propagates delays into ALAP tasks with a non-date actualStart and preserves non-binary float leveling', () => {
+    // Repro A: malformed actualStart keeps an ALAP task out of ALAP shifting, so delaying its predecessor
+    // must still advance its ES/EF and detect conflicts on its assigned resource.
+    const { p: pA } = plan([
+      { name: 'Blocker', duration: 3, priority: 900 },
+      { name: 'Pred', duration: 3, priority: 500 },
+      { name: 'WeirdAlap', duration: 2, constraint: 'ALAP', actualStart: 'bad', preds: '2' },
+      { name: 'BobAtDay6', duration: 2, constraint: 'SNET', constraintDate: '2026-01-13' }
+    ], q => {
+      q.resources.push(M.newResource(q, { name: 'Ann' }), M.newResource(q, { name: 'Bob' }));
+    });
+    const [annA, bobA] = pA.resources;
+    pA.tasks[0].assignments.push({ res: annA.uid, units: 100 });
+    pA.tasks[1].assignments.push({ res: annA.uid, units: 100 });
+    pA.tasks[2].assignments.push({ res: bobA.uid, units: 100 });
+    pA.tasks[3].assignments.push({ res: bobA.uid, units: 100 });
+    expect(OP.level(pA)).toEqual({ moved: 1, unresolved: ['Bob'] });
+    expect(OP.schedule(pA).resStats[bobA.uid].over).toBe(true);
+
+    // Repro B: successor linked SS to the same ALAP task must also see the propagated delay and level cleanly.
+    const { p: pB } = plan([
+      { name: 'Blocker', duration: 3, priority: 900 },
+      { name: 'Pred', duration: 3, priority: 500 },
+      { name: 'WeirdAlap', duration: 2, constraint: 'ALAP', actualStart: 'bad', preds: '2' },
+      { name: 'Succ', duration: 2, preds: '3SS' }
+    ], q => {
+      q.resources.push(M.newResource(q, { name: 'Ann' }), M.newResource(q, { name: 'Bob' }));
+    });
+    const [annB, bobB] = pB.resources;
+    pB.tasks[0].assignments.push({ res: annB.uid, units: 100 });
+    pB.tasks[1].assignments.push({ res: annB.uid, units: 100 });
+    pB.tasks[2].assignments.push({ res: bobB.uid, units: 100 });
+    pB.tasks[3].assignments.push({ res: bobB.uid, units: 100 });
+    expect(OP.level(pB)).toEqual({ moved: 2, unresolved: [] });
+    expect(pB.tasks.map((t: any) => t.levelDelay)).toEqual([0, 3, 0, 2]);
+    expect(OP.schedule(pB).resStats[bobB.uid].over).toBe(false);
+
+    // Non-dyadic ALAP task crossing an IEEE-754 exponent boundary keeps exact (es + d) - es segment width.
+    const { p: pF } = plan([
+      { name: 'Anchor', duration: 8 },
+      { name: 'Block', duration: 6, constraint: 'SNET', constraintDate: '2026-01-08', priority: 900 },
+      { name: 'AlapFrac', duration: 0.1, constraint: 'ALAP' }
+    ], q => {
+      q.resources.push(M.newResource(q, { name: 'Ann', maxUnits: 22517999, vacations: ['2026-01-08'] }));
+    });
+    const rF = pF.resources[0];
+    pF.tasks[1].assignments.push({ res: rF.uid, units: 22517999 });
+    pF.tasks[2].assignments.push({ res: rF.uid, units: 22517999 });
+    expect(OP.level(pF)).toEqual({ moved: 2, unresolved: [] });
+    expect(pF.tasks.map((t: any) => t.levelDelay)).toEqual([0, 1, 7]);
+    expect(OP.schedule(pF).resStats[rF.uid].over).toBe(false);
+  });
+
+  it('schedules and levels a large multi-resource DAG without remaining overallocations', () => {
+    const p = M.blank();
+    p.start = START;
+    p.holidays = ['2026-01-19', '2026-02-16'];
+    const people = [0, 1, 2, 3].map(i => M.newResource(p, {
+      name: `Person ${i + 1}`,
+      rate: 50 + i * 10,
+      rates: [{ from: '2026-03-01', rate: 75 + i * 10 }, { from: '2026-02-01', rate: 60 + i * 10 }]
+    }));
+    p.resources.push(...people);
+    const total = 200;
+    for (let i = 0; i < total; i++) {
+      const t = M.newTask(p, {
+        name: `T${i + 1}`,
+        duration: 1 + (i % 4),
+        priority: 300 + (i % 5) * 100,
+        assignments: [{ res: people[i % people.length].uid, units: 100 }]
+      });
+      // Build 8 parallel chains of 25 tasks each so 4 resources contend heavily.
+      if (i >= 8) t.preds = [{ uid: p.tasks[i - 8].uid, type: 'FS', lag: 0 }];
+      p.tasks.push(t);
+    }
+    const pre = OP.schedule(p);
+    expect(pre.cycle).toEqual([]);
+    expect(people.every(r => pre.resStats[r.uid].over)).toBe(true);
+    expect(pre.rows.some((r: any) => r.over)).toBe(true);
+
+    const res = OP.level(p);
+    expect(res.moved).toBeGreaterThan(0);
+    expect(res.unresolved).toEqual([]);
+
+    const post = OP.schedule(p);
+    expect(people.every(r => !post.resStats[r.uid].over)).toBe(true);
+    expect(post.rows.every((r: any) => !r.over)).toBe(true);
+    // Every FS dependency must remain satisfied after leveling.
+    post.edges.forEach((e: any) => {
+      expect(post.rows[e.to].es).toBeGreaterThanOrEqual(post.rows[e.from].ef + e.lag);
+    });
   });
 });
 
