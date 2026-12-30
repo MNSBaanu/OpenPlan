@@ -9,6 +9,7 @@ All notable changes to OpenPlan are listed here. The format follows [Keep a Chan
 - **See the tasks behind a number in Resource Usage** on phones and with the keyboard. Press a cell to list its tasks below the table, and choose a task to open its details.
 - **Ranges of dates** for holidays and vacations, such as `2026-12-24..2027-01-02`.
 - **A guide to tracking progress** in `docs/tracking.md`.
+- **A guide to people, costs and leveling** in `docs/resources.md`.
 
 ### Changed
 - The import says which columns were not used.
@@ -25,7 +26,7 @@ All notable changes to OpenPlan are listed here. The format follows [Keep a Chan
 - Screen readers hear what the expand and collapse buttons in the Gantt table do.
 - Tooltips and messages show ⌘ instead of Ctrl on a Mac.
 
-Thanks to everyone who worked on this so far: yonyonyong-web, rajumuke-dev, jay23606, pkray2012, hamim7xa-eng, chillaah and daniellizhengdong. All contributors are listed in [CONTRIBUTORS.md](../CONTRIBUTORS.md).
+Thanks to everyone who worked on this so far: yonyonyong-web, rajumuke-dev, jay23606, pkray2012, hamim7xa-eng, chillaah, daniellizhengdong and devkappiushon. All contributors are listed in [CONTRIBUTORS.md](../CONTRIBUTORS.md).
 
 ## [2.2.0] - 2026-12-24
 
