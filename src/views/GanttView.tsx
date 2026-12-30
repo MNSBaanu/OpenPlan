@@ -3,6 +3,7 @@ import OP from '../core';
 import { useApp, S, focusKey, rowByUid, ZOOMS, type Store } from '../store';
 import { activeCols, colDef, gridItems, menuData, type GroupItem } from '../lib/grid';
 import * as ops from '../lib/taskOps';
+import { actualDatesError } from '../lib/actualDates';
 import Field, { DateField, dateOk } from '../components/Field';
 import Icon from '../components/Icon';
 import FindBar from '../components/FindBar';
@@ -128,6 +129,11 @@ function commitCell(k: string, uid: number, v: string): boolean | void {
     return;
   }
   if (c.cf) { edit(t => { t.custom[c.cf!] = c.edit === 'cfnum' ? (v === '' ? '' : +v || 0) : v; }); return; }
+  if (c.field === 'actualStart' || c.field === 'actualFinish') {
+    const cur = ops.findTask(st.p, uid);
+    const err = actualDatesError(c.field === 'actualStart' ? v : cur.actualStart, c.field === 'actualFinish' ? v : cur.actualFinish);
+    if (err) { st.toast(err, true); return false; }
+  }
   if (c.field) {
     edit(t => {
       t[c.field!] = v;

@@ -60,7 +60,7 @@ export default function Field({ value, onCommit, onNav, fk, ...rest }: Props) {
 
 type DateProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange' | 'type'> & {
   value: string;
-  onCommit: (v: string) => void;
+  onCommit: (v: string) => void | boolean;
   fk?: string;
 };
 
@@ -88,7 +88,7 @@ export function DateField({ value, onCommit, fk, ...rest }: DateProps) {
       onChange={e => {
         const x = e.target.value;
         setV(x);
-        if (ok(x) && x !== value) onCommit(x);
+        if (ok(x) && x !== value && onCommit(x) === false) setV(value);
       }}
       onBlur={() => { focused.current = false; if (!ok(v)) { if (v !== value) dateOk(v); setV(value); } }}
     />

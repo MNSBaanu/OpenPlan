@@ -1,6 +1,7 @@
 import OP from '../core';
 import { useApp, type Store } from '../store';
 import * as ops from '../lib/taskOps';
+import { actualDatesError } from '../lib/actualDates';
 import Field, { DateField } from './Field';
 import Icon from './Icon';
 import { modKeyLabel } from '../lib/shortcuts';
@@ -120,9 +121,13 @@ function DrawerBody({ st, t, r }: { st: Store; t: Task; r: Row }) {
           </div>
           <div className="row2">
             <label className="field"><span>Actual start</span><DateField className="inp" value={t.actualStart} onCommit={v => {
+              const err = actualDatesError(v, t.actualFinish);
+              if (err) { st.toast(err, true); return false; }
               edit(x => { x.actualStart = v; if (!v) { x.percent = 0; x.actualFinish = ''; } });
             }} /></label>
             <label className="field"><span>Actual finish</span><DateField className="inp" value={t.actualFinish} onCommit={v => {
+              const err = actualDatesError(t.actualStart, v);
+              if (err) { st.toast(err, true); return false; }
               edit(x => { x.actualFinish = v; if (v) { x.percent = 100; if (!x.actualStart) x.actualStart = U.iso(r.startDn); } else if (x.percent >= 100) x.percent = 99; });
             }} /></label>
           </div>
