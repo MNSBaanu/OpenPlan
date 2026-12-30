@@ -29,6 +29,7 @@ The list is in the order of the first contribution. It names some of the work of
 | <img src="https://github.com/rajumuke-dev.png?size=80" width="40" height="40" alt=""> | [rajumuke-dev](https://github.com/rajumuke-dev) | Mac shortcut names, and a warning before the oldest version is removed ([all](https://github.com/MNSBaanu/OpenPlan/pulls?q=is%3Apr+is%3Amerged+author%3Arajumuke-dev)) |
 | <img src="https://github.com/hamim7xa-eng.png?size=80" width="40" height="40" alt=""> | [hamim7xa-eng](https://github.com/hamim7xa-eng) | The guide to tracking progress ([all](https://github.com/MNSBaanu/OpenPlan/pulls?q=is%3Apr+is%3Amerged+author%3Ahamim7xa-eng)) |
 | <img src="https://github.com/chillaah.png?size=80" width="40" height="40" alt=""> | [chillaah](https://github.com/chillaah) | The tasks behind a number in Resource Usage ([all](https://github.com/MNSBaanu/OpenPlan/pulls?q=is%3Apr+is%3Amerged+author%3Achillaah)) |
+| <img src="https://github.com/daniellizhengdong.png?size=80" width="40" height="40" alt=""> | [daniellizhengdong](https://github.com/daniellizhengdong) | Wrong dates in holidays and vacations are refused with a message ([all](https://github.com/MNSBaanu/OpenPlan/pulls?q=is%3Apr+is%3Amerged+author%3Adaniellizhengdong)) |
 
 Your name can be here too: choose an [open issue](https://github.com/MNSBaanu/OpenPlan/issues) and read the [contributing guide](.github/CONTRIBUTING.md). You are added after your first pull request is merged.
 

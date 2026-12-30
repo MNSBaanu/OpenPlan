@@ -18,12 +18,14 @@ All notable changes to OpenPlan are listed here. The format follows [Keep a Chan
 ### Fixed
 - **Live sessions keep offline edits after a reload.** Changes made without a connection were replaced by the session's plan when the page was reloaded before reconnecting. They now stay in the browser and are sent when the connection is back.
 - Messages are shown in front of an open dialog. On a phone they were hidden behind it, and screen readers did not read them.
+- Holidays and vacations accept only complete dates. Before, `2026-12-24-2026-12-26` was saved without a message and counted as one day.
+- The Recurring Task dialog says why a name with only spaces is not accepted.
 - Resource Usage shows the year when a plan runs into another year.
 - The note about working days in the Resource Sheet compares a person with the project's own week.
 - Screen readers hear what the expand and collapse buttons in the Gantt table do.
 - Tooltips and messages show ⌘ instead of Ctrl on a Mac.
 
-Thanks to everyone who worked on this so far: yonyonyong-web, rajumuke-dev, jay23606, pkray2012, hamim7xa-eng and chillaah. All contributors are listed in [CONTRIBUTORS.md](../CONTRIBUTORS.md).
+Thanks to everyone who worked on this so far: yonyonyong-web, rajumuke-dev, jay23606, pkray2012, hamim7xa-eng, chillaah and daniellizhengdong. All contributors are listed in [CONTRIBUTORS.md](../CONTRIBUTORS.md).
 
 ## [2.2.0] - 2026-12-24
 
