@@ -69,8 +69,6 @@ Anyone with the link can edit. A view-only link is not possible, because the ser
 
 Everything stays on your computer. Changes are saved in the browser as you type. For anything important, use **File › Save** (Ctrl+S) to keep a `.openplan` file, because clearing browser data deletes the browser copy. You can also share a copy as a link: the plan travels inside the link and nothing is uploaded.
 
-The website counts visits anonymously with [GoatCounter](https://www.goatcounter.com), without cookies. Your plan is never part of that.
-
 ## Run it on your computer
 
 You need [Node.js](https://nodejs.org) 22.12 or later.
