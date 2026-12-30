@@ -93,4 +93,17 @@ describe('parseDateRanges', () => {
     expect(parseDateRanges('  ,\n ', bad)).toEqual([]);
     expect(bad).toEqual(['nope']);
   });
+
+  it('rejects single dates and range endpoints with trailing characters or hyphenated ranges', () => {
+    const bad: string[] = [];
+    expect(
+      parseDateRanges('2026-12-24-2026-12-26 2026-12-28to2026-12-30 2026-11-02x 2026-12-24..2026-12-26x', bad)
+    ).toEqual([]);
+    expect(bad).toEqual([
+      '2026-12-24-2026-12-26',
+      '2026-12-28to2026-12-30',
+      '2026-11-02x',
+      '2026-12-24..2026-12-26x'
+    ]);
+  });
 });
