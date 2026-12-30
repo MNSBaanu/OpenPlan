@@ -3,6 +3,7 @@ import OP from '../core';
 import { useStore, S, VIEW_NAMES } from '../store';
 import * as ops from '../lib/taskOps';
 import Icon from './Icon';
+import { toastPlace } from './Toast';
 import type { CustomField, Resource } from '../types';
 import { version } from '../../package.json';
 import { notUsedNote, projectFromTable } from '../lib/io/importTable';
@@ -48,6 +49,7 @@ function Modal({ title, children, onSubmit, okLabel = 'Save', cancelLabel = 'Can
           {!noOk && <button type="submit" className="btn primary">{okLabel}</button>}
         </div>
       </form>
+      <div ref={toastPlace} />
     </dialog>
   );
 }

@@ -1130,6 +1130,7 @@ kbd { border-radius: 3px; padding: 1px 5px; }
   .dlg-foot { padding-bottom: 20px; }
   .dlg-foot .btn { flex: 1; height: 40px; }
   .toast { left: 12px; right: 12px; bottom: 54px; max-width: none; }
+  dialog .toast { top: 10px; bottom: auto; }   /* above the dialog, away from its buttons */
   .guide { left: 8px; bottom: 54px; }
   .save-reminder { left: 8px; bottom: 74px; }   /* the status bar can take two lines on a narrow phone */
 }

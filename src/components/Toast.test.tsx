@@ -2,7 +2,7 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Toast } from './Toast';
+import { Toast, toastPlace } from './Toast';
 import { S } from '../store';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -116,5 +116,38 @@ describe('Toast hover pause', () => {
     expect(shown()).toBe(true);
     wait(1);
     expect(shown()).toBe(false);
+  });
+
+  it('shows the message inside an open dialog, and moves it back when the dialog closes', () => {
+    const dialog = document.createElement('div');
+    document.body.appendChild(dialog);
+    const inside = () => dialog.querySelector('.toast');
+    act(() => toastPlace(dialog));
+    expect(inside()?.getAttribute('role')).toBe('status');
+    show('Choose a day', true);
+    expect(inside()?.className).toBe('toast show err');
+    expect(inside()?.textContent).toBe('Choose a day');
+    expect(shown()).toBe(false);
+    act(() => toastPlace(null));
+    expect(inside()).toBeNull();
+    expect(shown()).toBe(true);
+    dialog.remove();
+  });
+
+  it('still hides the message when its dialog closes while the mouse is over it', () => {
+    const dialog = document.createElement('div');
+    document.body.appendChild(dialog);
+    act(() => toastPlace(dialog));
+    show('Saved'); // 2600 ms
+    wait(1000);
+    act(() => { dialog.querySelector('.toast')!.dispatchEvent(new MouseEvent('mouseover', { bubbles: true })); });
+    wait(10000);
+    expect(dialog.querySelector('.toast.show')).not.toBeNull();
+    act(() => toastPlace(null));
+    wait(1599);
+    expect(shown()).toBe(true);
+    wait(1);
+    expect(shown()).toBe(false);
+    dialog.remove();
   });
 });

@@ -1,8 +1,17 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
+import { createPortal } from 'react-dom';
 import { toastMs } from '../lib/toast';
 import { useStore } from '../store';
 
+// An open dialog covers the rest of the page, and everything outside it is switched off for screen readers. So a
+// dialog has its own place for messages, and they are shown there while it is open.
+let place: HTMLElement | null = null;
+const listeners = new Set<() => void>();
+export const toastPlace = (el: HTMLElement | null) => { place = el; listeners.forEach(f => f()); };
+const subscribe = (f: () => void) => { listeners.add(f); return () => { listeners.delete(f); }; };
+
 export function Toast() {
+  const inDialog = useSyncExternalStore(subscribe, () => place);
   const msg = useStore(s => s.toastMsg);
   const setUI = useStore(s => s.setUI);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -46,6 +55,13 @@ export function Toast() {
 
   useEffect(() => stop, [stop]);
 
+  // The message under the mouse goes away with its dialog, without a mouseleave: carry on with the time that is left.
+  useEffect(() => {
+    if (!over.current) return;
+    over.current = false;
+    if (remaining.current > 0) run(remaining.current);
+  }, [inDialog, run]);
+
   const onMouseEnter = () => {
     if (!msg) return;
     over.current = true;
@@ -62,5 +78,8 @@ export function Toast() {
     run(Math.max(0, remaining.current));
   };
 
-  return <div className={'toast' + (msg ? ' show' : '') + (msg && msg.err ? ' err' : '')} role="status" aria-live="polite" onMouseEnter={onMouseEnter} onMouseLeave={onMouseLeave}>{msg ? msg.text : ''}</div>;
+  const box = (show: boolean) => (
+    <div className={'toast' + (show ? ' show' : '') + (show && msg?.err ? ' err' : '')} role="status" aria-live="polite" onMouseEnter={onMouseEnter} onMouseLeave={onMouseLeave}>{msg ? msg.text : ''}</div>
+  );
+  return <>{box(!!msg && !inDialog)}{inDialog && createPortal(box(!!msg), inDialog)}</>;
 }

@@ -17,6 +17,7 @@ All notable changes to OpenPlan are listed here. The format follows [Keep a Chan
 
 ### Fixed
 - **Live sessions keep offline edits after a reload.** Changes made without a connection were replaced by the session's plan when the page was reloaded before reconnecting. They now stay in the browser and are sent when the connection is back.
+- Messages are shown in front of an open dialog. On a phone they were hidden behind it, and screen readers did not read them.
 - Resource Usage shows the year when a plan runs into another year.
 - The note about working days in the Resource Sheet compares a person with the project's own week.
 - Screen readers hear what the expand and collapse buttons in the Gantt table do.

@@ -29,6 +29,19 @@ const L = require('./lib.cjs'); const { step, eq, ok, proj, toast, clean } = L;
     await pg.locator('dialog[open] .btn.primary').click(); await pg.waitForTimeout(300);
     ok(await pg.locator('dialog[open]').count() === 0, 'dialog still open');
     eq((await proj(pg)).resources[0].workDays, [1]); });
+  await step('computer and phone: a message is in front of the open dialog and covers none of its buttons', async () => {
+    for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+      const p = await L.fresh(b, { viewport }); await L.open(p);
+      await p.locator('.statusbar button[aria-label="Resource Sheet"], .statusbar button[title="Resource Sheet"]').first().click();
+      await p.locator('button[aria-label="Resource details"]').first().click(); await p.waitForSelector('dialog[open]');
+      for (const d of await p.locator('dialog[open] input[name=wd]').all()) if (await d.isChecked()) await d.uncheck();
+      await p.locator('dialog[open] .btn.primary').click(); await p.waitForSelector('.toast.show'); await p.waitForTimeout(300);
+      const r = await p.evaluate(() => {
+        const t = document.querySelector('.toast.show'), a = t.getBoundingClientRect(), dlg = document.querySelector('dialog[open]');
+        const hit = [...dlg.querySelectorAll('.btn')].filter(e => { const c = e.getBoundingClientRect(); return c.left < a.right && c.right > a.left && c.top < a.bottom && c.bottom > a.top; });
+        return { front: document.elementFromPoint(a.x + a.width / 2, a.y + a.height / 2) === t, inside: dlg.contains(t), covered: hit.map(e => e.textContent), shown: document.querySelectorAll('.toast.show').length };
+      });
+      eq(r, { front: true, inside: true, covered: [], shown: 1 }, viewport.width + ' px'); await p.context().close(); } });
   await step('no broken text', async () => clean(pg));
   console.log('SUMMARY ' + JSON.stringify(L.counts()));
   await b.close();
