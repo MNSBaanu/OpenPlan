@@ -4,10 +4,10 @@
 name: Issue queue
 
 on:
+  # No issue_comment trigger: every comment in the repository would start a run, and each run
+  # notifies the account that wrote the comment. A claim by comment is picked up by the schedule below.
   issues:
     types: [closed, assigned, labeled, unlabeled]
-  issue_comment:
-    types: [created]
   push:
     branches: [main]
     paths: ['.github/issue-queue/**']
@@ -25,8 +25,6 @@ concurrency:
 
 jobs:
   top-up:
-    # Comments on pull requests do not change the issue count.
-    if: github.event_name != 'issue_comment' || !github.event.issue.pull_request
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
