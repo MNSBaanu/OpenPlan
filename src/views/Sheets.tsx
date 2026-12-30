@@ -1,10 +1,11 @@
+import { useEffect, useRef, useState } from 'react';
 import OP from '../core';
 import { ask, useApp } from '../store';
 import { addResource, levelAll } from '../lib/taskOps';
 import { workDaysNote } from '../lib/workWeek';
 import Field from '../components/Field';
 import Icon from '../components/Icon';
-import type { Resource } from '../types';
+import type { Resource, Row } from '../types';
 
 const U = OP.util, M = OP.model;
 
@@ -112,6 +113,10 @@ export function ResourcesView() {
 
 export function WorkloadView() {
   const st = useApp(), p = st.p, s = st.s;
+  const [picked, setPicked] = useState<{ uid: number; dn: number } | null>(null);
+  const panel = useRef<HTMLElement>(null), pickedBtn = useRef<HTMLButtonElement>(null);
+  // The panel is below the table, so move there: with the keyboard it would be many cells away.
+  useEffect(() => { if (picked) panel.current?.focus(); }, [picked]);
   const people = p.resources.filter(r => r.kind === 'Work');
   const weeks: { dn: number; days: number[] }[] = [];
   const wkIndex: Record<number, number> = {};
@@ -124,6 +129,25 @@ export function WorkloadView() {
   const year = (dn: number) => U.iso(dn).slice(0, 4);
   const manyYears = s.duration > 0 && year(s.cal.date(0)) !== year(s.cal.date(Math.ceil(s.duration) - 1));
   const weekLabel = (i: number) => manyYears && (i === 0 || year(weeks[i].dn) !== year(weeks[i - 1].dn)) ? U.fmt(weeks[i].dn) : U.fmt(weeks[i].dn).replace(/ \d+$/, '');
+  const weekName = (dn: number) => manyYears ? U.fmt(dn) : U.fmt(dn).replace(/ \d+$/, '');
+  const cell = (r: Resource, w: { dn: number; days: number[] }) => {
+    const L = s.load[r.uid] || {}, stt = s.resStats[r.uid];
+    let peak = 0, over = false, avail = 0;
+    const found = new Set<number>();
+    w.days.forEach(dd => {
+      const cap = stt.capOn(dd), l = L[dd] || 0;
+      if (cap > 0) avail++;
+      if (l > peak) peak = l;
+      if (l > cap + 1e-9) over = true;
+      (s.contrib[r.uid][dd] || []).forEach((i: number) => found.add(i));
+    });
+    const tasks: Row[] = [...found].map(i => s.rows[i]);
+    return { peak, over, avail, tasks, note: Math.round(peak) + '% (max ' + r.maxUnits + '%, ' + avail + ' available days)' };
+  };
+  const open = (r: Row) => { st.select([r.task.uid], r.task.uid); st.setUI({ drawer: true }); };
+  const close = () => { pickedBtn.current?.focus(); setPicked(null); };
+  const person = picked && people.find(r => r.uid === picked.uid), week = picked && weeks.find(w => w.dn === picked.dn);
+  const shown = person && week ? cell(person, week) : null;
   return (
     <div className="view">
       <div className="view-head"><h1>Workload</h1><span className="sub">Peak daily allocation per week — red cells exceed availability (max units, working days, vacations)</span></div>
@@ -144,24 +168,24 @@ export function WorkloadView() {
                 <thead><tr><th className="rh">Resource</th><th>Max</th>{weeks.map((w, i) => <th key={w.dn}>{weekLabel(i)}</th>)}</tr></thead>
                 <tbody>
                   {people.map(r => {
-                    const L = s.load[r.uid] || {}, stt = s.resStats[r.uid];
                     return (
                       <tr key={r.uid}>
                         <td className="rh"><b>{r.name || '(unnamed)'}</b> <span className="muted small">{r.role || r.type}</span></td>
                         <td className="muted small">{r.maxUnits}%</td>
                         {weeks.map(w => {
-                          let peak = 0, over = false, avail = 0;
-                          const tasks = new Set<string>();
-                          w.days.forEach(dd => {
-                            const cap = stt.capOn(dd), l = L[dd] || 0;
-                            if (cap > 0) avail++;
-                            if (l > peak) peak = l;
-                            if (l > cap + 1e-9) over = true;
-                            (s.contrib[r.uid][dd] || []).forEach((i: number) => { const row = s.rows[i]; tasks.add(row.id + '. ' + row.task.name); });
-                          });
+                          const { peak, over, avail, tasks, note } = cell(r, w);
                           const lvl = over ? 'over' : !peak ? (avail ? 'l0' : 'off') : peak <= 34 ? 'l1' : peak <= 67 ? 'l2' : 'l3';
-                          const title = U.fmt(w.dn) + ': peak ' + Math.round(peak) + '% (max ' + r.maxUnits + '%, ' + avail + ' available days)' + (tasks.size ? '\n' + [...tasks].join('\n') : '');
-                          return <td key={w.dn} className={lvl} title={title}>{peak ? Math.round(peak) + '%' + (over ? ' !' : '') : lvl === 'off' ? 'off' : '–'}</td>;
+                          const title = U.fmt(w.dn) + ': peak ' + note + (tasks.length ? '\n' + tasks.map(t => t.id + '. ' + t.task.name).join('\n') : '');
+                          const text = peak ? Math.round(peak) + '%' + (over ? ' !' : '') : lvl === 'off' ? 'off' : '–';
+                          if (!tasks.length) return <td key={w.dn} className={lvl} title={title}>{text}</td>;
+                          const on = picked?.uid === r.uid && picked.dn === w.dn;
+                          return (
+                            <td key={w.dn} className={lvl + ' has-tasks'} title={title}>
+                              <button ref={on ? pickedBtn : undefined} className="heat-btn" aria-expanded={on} aria-controls={on ? 'workload-tasks' : undefined}
+                                aria-label={(r.name || '(unnamed)') + ', week of ' + weekName(w.dn) + ': ' + Math.round(peak) + '%, ' + (over ? 'overallocated, ' : '') + tasks.length + (tasks.length === 1 ? ' task' : ' tasks')}
+                                onClick={() => setPicked(on ? null : { uid: r.uid, dn: w.dn })}>{text}</button>
+                            </td>
+                          );
                         })}
                       </tr>
                     );
@@ -170,6 +194,17 @@ export function WorkloadView() {
               </table>
             </div>
           )}
+        {person && week && shown && shown.tasks.length > 0 && (
+          <section id="workload-tasks" className="card heat-tasks" ref={panel} tabIndex={-1} aria-labelledby="workload-tasks-title"
+            onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } }}>
+            <div className="heat-tasks-head">
+              <h2 id="workload-tasks-title">{person.name || '(unnamed)'}, week of {weekName(week.dn)}</h2>
+              <button className="icon-btn" title="Close (Esc)" aria-label="Close the task list" onClick={close}><Icon name="x" /></button>
+            </div>
+            <div className="muted small">Highest load: {shown.note}{shown.over && <> <span className="chip bad"><Icon name="alert" />Overallocated</span></>}</div>
+            <ul>{shown.tasks.map(t => <li key={t.task.uid}><button onClick={() => open(t)}>{t.id}. {t.task.name}</button></li>)}</ul>
+          </section>
+        )}
       </div>
     </div>
   );

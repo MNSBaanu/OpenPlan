@@ -7,6 +7,7 @@ OpenPlan should be usable by everyone, including people who use a keyboard, a sc
 - Tasks can be added, edited, moved, linked and deleted with the keyboard. The [keyboard shortcuts](../README.md#keyboard-shortcuts) are in the README.
 - Bars and boxes in the charts can be reached with the Tab key.
 - You don't have to drag to change a task. You can type dates and durations in the table instead of dragging a bar, and cards on the Task Board have buttons that move them.
+- In Resource Usage, pressing a cell lists the tasks behind the number, with a mouse, a finger or the keyboard.
 - There is a light and a dark mode.
 - Animations are reduced when your device asks for less motion.
 
@@ -18,7 +19,7 @@ OpenPlan has not been tested in full with a screen reader, or by people who use 
 
 ## Known problems
 
-- In Resource Usage, the tasks behind a number are only shown when you point at it with a mouse ([#178](https://github.com/MNSBaanu/OpenPlan/issues/178)).
+No specific problems are listed at the moment. If you find one, please report it.
 
 ## Report a barrier
 

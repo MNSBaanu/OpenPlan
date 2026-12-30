@@ -8,7 +8,7 @@ import { NAME_KEY, cleanName } from '../collab/presence';
 import type { Comment, Project, Resource, Row, Task } from '../types';
 
 const U = OP.util, M = OP.model;
-const VIEWS = ['gantt', 'board', 'network', 'wbs'];
+const VIEWS = ['gantt', 'board', 'workload', 'network', 'wbs'];
 
 function Stat({ v, k }: { v: React.ReactNode; k: string }) { return <div className="stat"><b>{v}</b><span>{k}</span></div>; }
 const varDays = (v: number) => (v > 0 ? '+' : '') + U.num(v) + 'd';

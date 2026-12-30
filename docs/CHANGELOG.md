@@ -6,6 +6,7 @@ All notable changes to OpenPlan are listed here. The format follows [Keep a Chan
 
 ### Added
 - **Saved plans are better protected.** The browser is asked to keep the plan's data, and after some work without a saved file a small reminder offers to save one.
+- **See the tasks behind a number in Resource Usage** on phones and with the keyboard. Press a cell to list its tasks below the table, and choose a task to open its details.
 
 ### Fixed
 - **Live sessions keep offline edits after a reload.** Changes made without a connection were replaced by the session's plan when the page was reloaded before reconnecting. They now stay in the browser and are sent when the connection is back.

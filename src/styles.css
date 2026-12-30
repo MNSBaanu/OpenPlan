@@ -311,6 +311,16 @@ table.heat td.over, .legend i.over { background: var(--heat-over); color: var(--
 .legend i { display: inline-block; width: 12px; height: 12px; vertical-align: -2px; margin-right: 4px; border: 1px solid var(--border); }
 .legend i.hatch, table.heat td.off { background: repeating-linear-gradient(45deg, var(--surface-2) 0 3px, var(--surface-3) 3px 6px); color: var(--text-muted); }
 
+.heat td.has-tasks { padding: 0; }
+.heat-btn { display: block; width: 100%; min-height: var(--row); padding: 0; border: 0; background: transparent; font: inherit; color: inherit; cursor: pointer; }
+.heat-btn:hover, .heat-btn[aria-expanded="true"] { box-shadow: inset 0 0 0 2px var(--accent); }
+.heat-tasks { margin-top: 12px; padding: 10px 14px; }
+.heat-tasks-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.heat-tasks h2 { margin: 0; font-size: var(--fs-lg); font-weight: 600; }
+.heat-tasks ul { margin: 8px 0 0; padding: 0; list-style: none; }
+.heat-tasks li button { width: 100%; padding: 4px 0; border: 0; background: transparent; color: var(--accent); text-align: left; cursor: pointer; }
+.heat-tasks li button:hover { text-decoration: underline; }
+
 /* budget & reports */
 .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); margin-bottom: 10px; }
 .kpi .k { font-size: var(--fs-xs); color: var(--text-muted); }
@@ -1178,6 +1188,8 @@ html, body { overscroll-behavior-y: none; }
   .board-move .icon-btn, table.data td.nowrap .icon-btn { width: 40px; height: 40px; }
   /* keep Delete clearly away from Details so a finger cannot hit the wrong one */
   table.data td.nowrap .icon-btn + .icon-btn { margin-left: 12px; }
+  .heat-btn, .heat-tasks li button { min-height: 40px; }
+  .heat-tasks .icon-btn { width: 40px; height: 40px; }
 }
 @media (pointer: coarse) and (max-width: 480px) {
   .sb-zoom input { display: none; }
