@@ -55,6 +55,8 @@ Then open http://localhost:5173.
 
 Contributions are welcome. Read the [contributing guide](.github/CONTRIBUTING.md) first, and follow the [Code of Conduct](.github/CODE_OF_CONDUCT.md). To report a security problem, see the [security policy](.github/SECURITY.md).
 
+See the [contributors list](CONTRIBUTORS.md) for everyone who has helped build OpenPlan.
+
 ## License
 
 Made by [MNS Baanu](https://github.com/MNSBaanu). Released under the [MIT License](LICENSE).
