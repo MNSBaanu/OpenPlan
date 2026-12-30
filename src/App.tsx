@@ -6,6 +6,7 @@ import { TitleBar, StatusBar, Backstage } from './components/Chrome';
 import Ribbon from './components/Ribbon';
 import Drawer from './components/Drawer';
 import { openFind } from './components/FindBar';
+import FileDrop from './components/FileDrop';
 import Guide from './components/Guide';
 import SaveReminder from './components/SaveReminder';
 import GanttView from './views/GanttView';
@@ -87,5 +88,6 @@ export default function App() {
     <Guide />
     <SaveReminder />
     <Backstage />
+    <FileDrop />
   </>;
 }

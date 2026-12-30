@@ -10,6 +10,7 @@ All notable changes to OpenPlan are listed here. The format follows [Keep a Chan
 - **Ranges of dates** for holidays and vacations, such as `2026-12-24..2027-01-02`.
 - **A guide to tracking progress** in `docs/tracking.md`.
 - **A guide to people, costs and leveling** in `docs/resources.md`.
+- **Open a file by dropping it on the window.** Drop an `.openplan`, `.json` or Microsoft Project `.xml` file anywhere on the planner.
 
 ### Changed
 - The import says which columns were not used.

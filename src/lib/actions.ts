@@ -173,31 +173,46 @@ export function runAction(a: string) {
   }
 }
 
-function pickFile(mode: 'open' | 'insert' | 'xml') {
-  const insert = mode === 'insert';
+type FileMode = 'open' | 'insert' | 'xml';
+
+// Reads a file that was chosen or dropped, and opens it or inserts it as a subproject.
+function readFile(file: File, mode: FileMode) {
+  const fail = (e: any) => S().toast('Could not open file: ' + e.message, true);
+  try { checkSize(file); } catch (e: any) { fail(e); return; }
+  const reader = new FileReader();
+  reader.onload = () => {
+    const st = S();
+    try {
+      const read = readProjectFile(String(reader.result), file.name, mode === 'xml'), p: Project = read.project;
+      if (mode === 'insert') {
+        let res = { uid: 0, warnings: [] as string[] };
+        st.commit(pp => { res = IO.insertProject(pp, p); });
+        st.select([res.uid], res.uid);
+        st.toast('Inserted ' + file.name + ' as a subproject' + (res.warnings.length ? '. Note: ' + res.warnings.join('; ') + '.' : ''), res.warnings.length > 0);
+      } else { handle = null; st.replaceProject(p, read.message); }
+    } catch (e: any) { fail(e); }
+  };
+  reader.onerror = () => fail(reader.error);
+  reader.readAsText(file);
+}
+
+function pickFile(mode: FileMode) {
   const input = document.createElement('input');
   input.type = 'file';
   input.accept = mode === 'xml' ? '.xml,application/xml,text/xml' : '.openplan,.json,.xml,application/json,application/xml,text/xml';
   input.onchange = () => {
     const file = input.files && input.files[0];
-    if (!file) return;
-    try { checkSize(file); } catch (e: any) { S().toast('Could not open file: ' + e.message, true); return; }
-    const reader = new FileReader();
-    reader.onload = () => {
-      const st = S();
-      try {
-        const read = readProjectFile(String(reader.result), file.name, mode === 'xml'), p: Project = read.project;
-        if (insert) {
-          let res = { uid: 0, warnings: [] as string[] };
-          st.commit(pp => { res = IO.insertProject(pp, p); });
-          st.select([res.uid], res.uid);
-          st.toast('Inserted ' + file.name + ' as a subproject' + (res.warnings.length ? '. Note: ' + res.warnings.join('; ') + '.' : ''), res.warnings.length > 0);
-        } else { handle = null; st.replaceProject(p, read.message); }
-      } catch (e: any) {
-        st.toast('Could not open file: ' + e.message, true);
-      }
-    };
-    reader.readAsText(file);
+    if (file) readFile(file, mode);
   };
   input.click();
+}
+
+// Opens a file that was dropped on the planner. Unlike in the file picker, it can be of any kind.
+export function openDropped(files: FileList) {
+  const st = S(), file = files[0];
+  if (!file) return;
+  st.setUI({ menu: null, backstage: false });
+  if (files.length > 1) { st.toast('Drop one file at a time.', true); return; }
+  if (!/\.(openplan|json|xml)$/i.test(file.name)) { st.toast('Could not open ' + file.name + '. Drop an OpenPlan project (.openplan or .json) or a Microsoft Project XML file (.xml).', true); return; }
+  readFile(file, 'open');
 }

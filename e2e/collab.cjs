@@ -28,6 +28,9 @@ const frames = [];
   await step('B (another browser) opens the link, confirms, and gets A\'s plan', async () => {
     await Bp.goto(invite); await Bp.waitForSelector('dialog[open]'); ok(/live session/i.test(await Bp.locator('dialog[open]').innerText()), 'no join prompt'); await confirm(Bp);
     await Bp.waitForSelector('.ribbon-tabs'); await until(async () => /Live · 2/.test(await badge(Bp)), 8000, 'B live 2'); eq(await rowCount(Bp), 22); eq(await name(Bp, 3), await name(A, 3)); await until(async () => /Live · 2/.test(await badge(A)), 5000, 'A sees 2'); });
+  await step('a file dropped during a session does not replace the plan, and a message says why', async () => {
+    await Bp.evaluate(() => { const dt = new DataTransfer(); dt.items.add(new File(['{"tasks":[],"resources":[]}'], 'other.openplan')); for (const t of ['dragover', 'drop']) document.querySelector('main').dispatchEvent(new DragEvent(t, { dataTransfer: dt, bubbles: true, cancelable: true })); });
+    await until(async () => /Leave the live session first/.test(await toast(Bp)), 3000, 'message'); eq([await rowCount(Bp), await rowCount(A)], [22, 22]); });
   await step('A edits a task name → B sees it live; B edits a duration → A sees it', async () => {
     const a = A.locator('[aria-label="Task 3 name"]'); await a.fill('Typed by A'); await a.press('Enter'); await until(async () => (await name(Bp, 3)) === 'Typed by A', 5000, 'B sees name');
     const d = Bp.locator('[aria-label="Task 4 Duration"]'); await d.fill('7d'); await d.press('Enter'); await until(async () => (await dur(A, 4)) === '7d', 5000, 'A sees duration'); });

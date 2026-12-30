@@ -1146,6 +1146,10 @@ kbd { border-radius: 3px; padding: 1px 5px; }
   .sb-zoom input, .z-fit { display: none; }   /* Fit is also in the View tab */
 }
 
+/* shown while a file is dragged over the planner */
+.file-drop { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; border: 3px dashed var(--accent); pointer-events: none; }
+.file-drop span { padding: 12px 20px; border-radius: var(--r-md); background: var(--accent); color: var(--accent-text); font-weight: 600; box-shadow: var(--shadow-lg); }
+
 /* pull down to reload (touch screens); the logic is in components/PullToRefresh.tsx */
 html, body { overscroll-behavior-y: none; }
 .ptr { position: fixed; top: env(safe-area-inset-top, 0px); left: 50%; z-index: 90; display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 999px; background: var(--surface); color: var(--text); border: 1px solid var(--border-strong); box-shadow: var(--shadow-lg); font-size: var(--fs-md); font-weight: 600; white-space: nowrap; pointer-events: none; opacity: 0; transform: translate(-50%, -56px); }
