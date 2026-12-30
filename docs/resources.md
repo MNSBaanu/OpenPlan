@@ -57,7 +57,7 @@ Leveling moves tasks until nobody has too much work. Choose **Resource** › **L
 
 - It delays tasks, so the project can finish later. It does not change durations, links or assignments. A task set to **As late as possible** moves earlier instead.
 - When two tasks compete, the one that starts first keeps its place. If they start on the same day, the one with the higher priority does.
-- It starts again each time and replaces every earlier leveling delay, including one you typed yourself.
+- It starts again each time and replaces every earlier leveling delay.
 
 Some problems stay, and a message names the people who still have too much work. Leveling cannot move:
 
