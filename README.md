@@ -133,6 +133,8 @@ Help is welcome, also if this is your first open-source project.
 2. Read the [contributing guide](.github/CONTRIBUTING.md). It has a map of the code.
 3. Open a pull request.
 
+More than 20 people have helped to build OpenPlan. [Meet the contributors](CONTRIBUTORS.md), and see your name there after your first pull request is merged.
+
 Please follow the [Code of Conduct](.github/CODE_OF_CONDUCT.md). Report security problems privately, as described in the [security policy](.github/SECURITY.md).
 
 Built with React, TypeScript, Vite, Zustand and Yjs. Scheduling and charts are plain JavaScript that draws SVG.

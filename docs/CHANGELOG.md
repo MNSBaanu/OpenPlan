@@ -7,9 +7,22 @@ All notable changes to OpenPlan are listed here. The format follows [Keep a Chan
 ### Added
 - **Saved plans are better protected.** The browser is asked to keep the plan's data, and after some work without a saved file a small reminder offers to save one.
 - **See the tasks behind a number in Resource Usage** on phones and with the keyboard. Press a cell to list its tasks below the table, and choose a task to open its details.
+- **Ranges of dates** for holidays and vacations, such as `2026-12-24..2027-01-02`.
+- **A guide to tracking progress** in `docs/tracking.md`.
+
+### Changed
+- The import says which columns were not used.
+- Versions: the page says that the oldest one is removed after 30, and asks first.
+- A message stays on the screen while the mouse is over it.
 
 ### Fixed
 - **Live sessions keep offline edits after a reload.** Changes made without a connection were replaced by the session's plan when the page was reloaded before reconnecting. They now stay in the browser and are sent when the connection is back.
+- Resource Usage shows the year when a plan runs into another year.
+- The note about working days in the Resource Sheet compares a person with the project's own week.
+- Screen readers hear what the expand and collapse buttons in the Gantt table do.
+- Tooltips and messages show ⌘ instead of Ctrl on a Mac.
+
+Thanks to everyone who worked on this so far: yonyonyong-web, rajumuke-dev, jay23606, pkray2012, hamim7xa-eng and chillaah. All contributors are listed in [CONTRIBUTORS.md](../CONTRIBUTORS.md).
 
 ## [2.2.0] - 2026-12-24
 
