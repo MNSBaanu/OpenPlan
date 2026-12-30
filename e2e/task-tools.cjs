@@ -57,5 +57,15 @@ const L = require('./lib.cjs'); const { step, eq, ok, proj, toast, row, tab, cle
     const m = await L.fresh(b, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); await L.open(m);
     await L.tab(m, 'View'); await m.locator('.ribbon button', { hasText: 'Entire Project' }).click(); await m.waitForTimeout(300); ok(await m.locator('.chart-pane').isVisible(), 'chart hidden');
     ok(await m.evaluate(() => document.querySelector('.statusbar').scrollWidth <= innerWidth), 'status bar overflows'); eq(m.errors, []); });
+  await step('recurring task: a name with only spaces shows a message and keeps the dialog open', async () => {
+    const before = (await proj(pg)).tasks.length;
+    await tab(pg, 'Task'); await pg.locator('.ribbon button', { hasText: 'Recurring Task' }).click();
+    const dlg = pg.locator('dialog[open]'), name = dlg.locator('input[name="name"]'), create = dlg.locator('.dlg-foot .btn.primary');
+    await name.fill('   '); await create.click();
+    await L.until(async () => /Give the recurring task a name/.test(await toast(pg)), 3000, 'no message for a blank name');
+    eq(await dlg.count(), 1, 'dialog closed'); eq(await name.inputValue(), '   ', 'typed text was lost');
+    eq((await proj(pg)).tasks.length, before, 'a task was made');
+    await name.fill('Sprint review'); await create.click(); await L.until(async () => (await proj(pg)).tasks.length > before, 3000, 'a normal name did not create the task');
+    return 'blank name refused'; });
   eq(pg.errors, []); console.log('\nSUMMARY', JSON.stringify(L.counts())); await b.close();
 })().catch(e => { console.log('CRASH', e.message); process.exit(1); });

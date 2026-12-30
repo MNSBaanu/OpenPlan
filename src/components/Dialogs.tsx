@@ -143,7 +143,8 @@ function RecurringDialog() {
   return (
     <Modal title="Recurring task" okLabel="Create" onSubmit={fd => {
       const name = String(fd.get('name')).trim(), first = U.parseDate(String(fd.get('first')));
-      if (!name || first == null) return false;
+      if (!name) { st.toast('Give the recurring task a name.', true); return false; }
+      if (first == null) { st.toast('Choose a valid first occurrence date.', true); return false; }
       ops.createRecurring({
         name, first, duration: Math.max(0, +fd.get('duration')! || 0),
         count: Math.max(1, Math.min(104, +fd.get('count')! || 1)), every: Math.max(1, +fd.get('every')! || 1), unit: String(fd.get('unit'))
