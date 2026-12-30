@@ -45,6 +45,7 @@ Then open http://localhost:5173.
 - [Save, export and print](docs/export.md)
 - [How dates are calculated](docs/scheduling.md)
 - [Track progress](docs/tracking.md)
+- [People, costs and leveling](docs/resources.md)
 - [Live sessions](docs/live-sessions.md)
 - [File format](docs/file-format.md)
 - [Host your own copy](docs/deploy.md)
