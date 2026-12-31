@@ -37,7 +37,13 @@ export function ResourcesView() {
   };
   const setKind = (r: Resource, kind: Resource['kind']) => {
     const run = () => st.commit(pp => {
-      pp.resources.find(x => x.uid === r.uid)!.kind = kind;
+      const me = pp.resources.find(x => x.uid === r.uid)!;
+      me.kind = kind;
+      // Only a Work resource can have people reporting to it or report to someone.
+      if (kind !== 'Work') {
+        me.reportsTo = null;
+        pp.resources.forEach(x => { if (x.reportsTo === r.uid) x.reportsTo = null; });
+      }
       pp.tasks.forEach(t => t.assignments.forEach(a => { if (a.res === r.uid) a.units = kind === 'Work' ? 100 : kind === 'Material' ? 1 : 0; }));
     });
     const n = p.tasks.filter(t => t.assignments.some(a => a.res === r.uid)).length;
