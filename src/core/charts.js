@@ -23,9 +23,11 @@ OP.charts = (function () {
     '.gsplit{stroke:var(--bar);stroke-width:1.5;stroke-dasharray:2 3}.dl{fill:var(--good);stroke:var(--good);stroke-width:1.5}.dl.miss{fill:var(--critical);stroke:var(--critical)}' +
     '.gstat{stroke:var(--warn);stroke-width:1.5}.gstat-t{fill:var(--warn)}';
 
-  function svgOpen(w, h, cls) {
+  function svgOpen(w, h, cls, label) {
     return '<svg xmlns="http://www.w3.org/2000/svg" class="' + (cls || '') + '" width="' + Math.ceil(w) + '" height="' + Math.ceil(h) +
-      '" viewBox="0 0 ' + Math.ceil(w) + ' ' + Math.ceil(h) + '"><style>' + STYLE + '</style>';
+      '" viewBox="0 0 ' + Math.ceil(w) + ' ' + Math.ceil(h) + '"' +
+      (label ? ' role="img" aria-label="' + esc(label) + '"' : '') +
+      '><style>' + STYLE + '</style>';
   }
 
   function trunc(s, n) { s = String(s || ''); return s.length > n ? s.slice(0, n - 1) + '…' : s; }
@@ -549,7 +551,26 @@ OP.charts = (function () {
     var tick = niceMax(raw / 4), ticks = Math.max(1, Math.ceil(raw / tick)), max = tick * ticks;
     var pw = W - L - R, ph = H - T - B, n = Math.max(data.length, 1), step = pw / n;
     function Y(v) { return T + ph - v / max * ph; }
-    var h = [svgOpen(W, H, 'cost-svg')];
+    var label;
+    if (o.kind === 'monthly') {
+      if (data.length) {
+        var peak = data.reduce(function (best, d) { return d.value > best.value ? d : best; }, data[0]);
+        label = 'Monthly cost, ' + data[0].label + ' to ' + data[data.length - 1].label +
+          '. Highest: ' + peak.label + ', ' + U.money(peak.value, cur) + '.';
+      } else {
+        label = 'Monthly cost. No cost data.';
+      }
+    } else {
+      var budget = +o.p.budget || 0;
+      var budgetText = budget > 0 ? ' Budget: ' + U.money(budget, cur) + '.' : '';
+      if (data.length) {
+        label = 'Cumulative cost, ' + data[0].label + ' to ' + data[data.length - 1].label + ': ' +
+          U.money(data[data.length - 1].cum, cur) + ' in total.' + budgetText;
+      } else {
+        label = 'Cumulative cost. No cost data.' + budgetText;
+      }
+    }
+    var h = [svgOpen(W, H, 'cost-svg', label)];
     for (var g = 0; g <= ticks; g++) {
       var gv = tick * g, gy = Y(gv);
       h.push('<line class="gl" x1="' + L + '" y1="' + gy + '" x2="' + (W - R) + '" y2="' + gy + '"/>');
