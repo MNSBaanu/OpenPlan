@@ -14,6 +14,7 @@ import { CURRENCIES, currencyOf } from '../lib/currencies';
 import { fromTemplate, type Template } from '../lib/templates';
 import { modKeyLabel } from '../lib/shortcuts';
 import { parseDateRanges } from '../lib/dateRanges';
+import { parseRateChanges } from '../lib/rateChanges';
 
 const U = OP.util;
 const STATUSES = ['Draft', 'In review', 'Approved', 'Baselined', 'Final'];
@@ -180,12 +181,7 @@ function ResourceDialog({ uid }: { uid: number }) {
       if (r.kind === 'Work' && !fd.getAll('wd').length) { st.toast('Choose at least one working day.', true); return false; }
       const badVac: string[] = [], badRate: string[] = [];
       const vac = parseDateRanges(fd.get('vacations'), badVac);
-      const rateList: { from: string; rate: number }[] = [];
-      String(fd.get('rates') || '').split('\n').forEach(line => {
-        const m = /^\s*(\d{4}-\d{2}-\d{2})[\s,;]+(\d+(?:\.\d+)?)\s*$/.exec(line);
-        if (m) rateList.push({ from: m[1], rate: +m[2] });
-        else if (line.trim()) badRate.push(line.trim());
-      });
+      const newRates = parseRateChanges(fd.get('rates'), badRate);
       const notes: string[] = [];
       if (badVac.length) notes.push(badVac.length + ' bad vacation date(s): ' + badVac.join(', '));
       if (badRate.length) notes.push(badRate.length + ' rate line(s): ' + badRate.join(', ') + ' — write "date rate" on each line, e.g. 2026-03-01 45');
@@ -195,7 +191,7 @@ function ResourceDialog({ uid }: { uid: number }) {
         if (x.kind === 'Work') {
           x.workDays = fd.getAll('wd').map(Number).sort();
           x.vacations = vac;
-          x.rates = rateList.sort((a, b) => (a.from < b.from ? -1 : 1));
+          x.rates = newRates;
         }
         if (x.kind === 'Material') x.materialLabel = String(fd.get('materialLabel') || '');
         if (x.kind !== 'Cost') x.costPerUse = Math.max(0, +fd.get('costPerUse')! || 0);

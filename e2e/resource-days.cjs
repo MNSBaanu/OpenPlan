@@ -1,4 +1,4 @@
-// End-to-end test: the person details dialog needs at least one working day, and its day group is not a label.
+// End-to-end test: the person details dialog needs at least one working day, its day group is not a label, and rate changes need a real date.
 const L = require('./lib.cjs'); const { step, eq, ok, proj, toast, clean } = L;
 (async () => {
   const b = await L.launch(); const pg = await L.fresh(b); await L.open(pg);
@@ -29,6 +29,13 @@ const L = require('./lib.cjs'); const { step, eq, ok, proj, toast, clean } = L;
     await pg.locator('dialog[open] .btn.primary').click(); await pg.waitForTimeout(300);
     ok(await pg.locator('dialog[open]').count() === 0, 'dialog still open');
     eq((await proj(pg)).resources[0].workDays, [1]); });
+  await step('a rate change on a date that does not exist is named and not saved, the others are kept', async () => {
+    await pg.locator('button[aria-label="Resource details"]').first().click(); await pg.waitForSelector('dialog[open]');
+    await pg.locator('dialog[open] textarea[name=rates]').fill('2026-02-31 45\n2026-03-01 45\n2026-13-01 50');
+    await pg.locator('dialog[open] .btn.primary').click();
+    const t = await L.until(async () => { const x = await toast(pg); return /rate line/.test(x) && x; }, 6000, 'no message');
+    ok(t.includes('2 rate line(s): 2026-02-31 45, 2026-13-01 50'), 'message: ' + t);
+    eq((await proj(pg)).resources[0].rates, [{ from: '2026-03-01', rate: 45 }]); return t; });
   await step('computer and phone: a message is in front of the open dialog and covers none of its buttons', async () => {
     for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
       const p = await L.fresh(b, { viewport }); await L.open(p);
