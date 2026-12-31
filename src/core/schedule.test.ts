@@ -759,6 +759,45 @@ describe('working week', () => {
     const svg = OP.charts.gantt({ p, s, rows: s.rows, zoom: 'day', critical: true, table: false }).svg;
     expect((svg.match(/class="wk"/g) || []).length).toBeGreaterThan(2);
   });
+
+  it('keeps Calendar string-weekday compatibility while requiring numeric workDays for resource capacity', () => {
+    // OP.Calendar accepts numeric or single-digit string weekdays (matching object-key lookup).
+    const startDn = U.parseDate(START);
+    const numCal = new OP.Calendar(startDn, [], [1, 2, 3, 4, 5]);
+    const strCal = new OP.Calendar(startDn, [], ['1', '2', '3', '4', '5']);
+    for (let i = 0; i < 10; i++) expect(strCal.date(i)).toBe(numCal.date(i));
+
+    // Unnormalized string resource workDays do not count for capacity (strict numeric membership).
+    const pStr = M.blank();
+    pStr.start = START;
+    const annStr = M.newResource(pStr, { name: 'Ann', workDays: ['1', '2', '3', '4', '5'] });
+    pStr.resources.push(annStr);
+    pStr.tasks.push(M.newTask(pStr, { name: 'Work', duration: 1, assignments: [{ res: annStr.uid, units: 100 }] }));
+    const sStr = OP.schedule(pStr);
+    expect(sStr.resStats[annStr.uid].capOn(0)).toBe(0);
+    expect(sStr.resStats[annStr.uid].over).toBe(true);
+    expect(OP.level(pStr)).toEqual({ moved: 0, unresolved: ['Ann'] });
+
+    // Mixed string/number resource workDays only grant capacity on the numeric days.
+    const pMix = M.blank();
+    pMix.start = START; // Monday 2026-01-05
+    const bobMix = M.newResource(pMix, { name: 'Bob', workDays: ['1', 2, 3, 4, 5] });
+    pMix.resources.push(bobMix);
+    pMix.tasks.push(M.newTask(pMix, { name: 'Task', duration: 1, assignments: [{ res: bobMix.uid, units: 100 }] }));
+    const sMix0 = OP.schedule(pMix);
+    expect(sMix0.resStats[bobMix.uid].capOn(0)).toBe(0);   // Mon ('1' is ignored)
+    expect(sMix0.resStats[bobMix.uid].capOn(1)).toBe(100); // Tue (numeric 2)
+    expect(sMix0.resStats[bobMix.uid].over).toBe(true);
+    expect(OP.level(pMix)).toEqual({ moved: 1, unresolved: [] });
+    expect(row(OP.schedule(pMix), 'Task').es).toBe(1);
+
+    // M.normalize converts string entries to numbers so normalized models always store numeric workDays.
+    const pNorm = M.normalize(pStr);
+    expect(pNorm.resources[0].workDays).toEqual([1, 2, 3, 4, 5]);
+    const sNorm = OP.schedule(pNorm);
+    expect(sNorm.resStats[annStr.uid].capOn(0)).toBe(100);
+    expect(sNorm.resStats[annStr.uid].over).toBe(false);
+  });
 });
 
 describe('dates outside the years OpenPlan can use', () => {

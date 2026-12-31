@@ -545,15 +545,11 @@ function makeCapOn(cal, res) {
       }
     }
   }
+  // Match strict numeric membership (same as Array.prototype.indexOf against numeric weekday 0..6).
   var wdList = res.workDays || OP.DEFAULT_WEEK, wdMask = 0;
   for (i = 0; i < wdList.length; i++) {
     d = wdList[i];
-    if (typeof d === 'number') {
-      if (d >= 0 && d <= 6 && d === (d | 0)) wdMask |= 1 << d;
-    } else if (typeof d === 'string' && d.length === 1) {
-      var wc = d.charCodeAt(0) - 48;
-      if (wc >= 0 && wc <= 6) wdMask |= 1 << wc;
-    }
+    if (typeof d === 'number' && d >= 0 && d <= 6 && d === (d | 0)) wdMask |= 1 << d;
   }
   // If every project working day is also a working day for this resource and there are no vacations,
   // capacity is constant on every working day.
