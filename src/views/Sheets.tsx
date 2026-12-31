@@ -67,6 +67,7 @@ export function ResourcesView() {
                 {p.resources.map((r, i) => {
                   const s = stats[r.uid] || { work: 0, cost: 0, peak: 0, qty: 0 }, work = r.kind === 'Work';
                   const label = 'Resource ' + (i + 1) + ' ';
+                  const resourceName= r.name.trim() || label.trim();
                   const extra: string[] = [];
                   const note = work && workDaysNote(r.workDays, p.workDays);
                   if (note) extra.push(note);
@@ -96,8 +97,8 @@ export function ResourcesView() {
                       <td>{s.over ? <span className="chip bad"><Icon name="alert" />Overallocated</span>
                         : (s.work || s.cost) ? <span className="chip good"><Icon name="check" />OK</span> : <span className="chip">Unassigned</span>}</td>
                       <td className="nowrap">
-                        <button className="icon-btn" title="Calendar, rates and cost per use" aria-label="Resource details" onClick={() => st.openDialog('resource', { uid: r.uid })}><Icon name="settings" /></button>
-                        <button className="icon-btn" title="Delete resource" aria-label="Delete resource" onClick={() => remove(r)}><Icon name="trash" /></button>
+                        <button className="icon-btn" title="Calendar, rates and cost per use" aria-label={`Details of ${resourceName}`} onClick={() => st.openDialog('resource', { uid: r.uid })}><Icon name="settings" /></button>
+                        <button className="icon-btn" title="Delete resource" aria-label={`Delete ${resourceName}`} onClick={() => remove(r)}><Icon name="trash" /></button>
                       </td>
                     </tr>
                   );

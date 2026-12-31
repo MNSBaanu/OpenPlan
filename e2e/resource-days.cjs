@@ -4,7 +4,50 @@ const L = require('./lib.cjs'); const { step, eq, ok, proj, toast, clean } = L;
   const b = await L.launch(); const pg = await L.fresh(b); await L.open(pg);
   await pg.locator('.statusbar button[title="Resource Sheet"], .statusbar button[aria-label="Resource Sheet"]').first().click();
   await pg.waitForSelector('table.data tbody tr');
-  await pg.locator('button[aria-label="Resource details"]').first().click();
+    const checkResourceButtons = async (row, name) => {
+    const details = row.getByRole('button', {
+      name: `Details of ${name}`,
+      exact: true
+    });
+    const remove = row.getByRole('button', {
+      name: `Delete ${name}`,
+      exact: true
+    });
+    eq(await details.count(), 1, `Incorrect details label for ${name}`);
+    eq(await remove.count(), 1, `Incorrect delete label for ${name}`);
+  };
+    await step('resource buttons include the resource name', async () => {
+    const resources = (await proj(pg)).resources;
+    const rows = pg.locator('table.data tbody tr');
+    ok(resources.some(r => r.name.trim()), 'No named resources found');
+    for (const [i, resource] of resources.entries()) {
+      const name = resource.name.trim();
+      if (!name) continue;
+      await checkResourceButtons(rows.nth(i), name);
+    }
+  });
+      await step('unnamed resources use numbered button labels', async () => {
+    const row = pg.locator('table.data tbody tr').first();
+    const input = row.locator('input').first();
+    const originalName = await input.inputValue();
+    for (const value of ['', '   ']) {
+      try {
+        await input.fill(value);
+        await input.press('Enter');
+        await L.until(async () =>
+          (await proj(pg)).resources[0].name.trim() === ''
+        );
+        await checkResourceButtons(row, 'Resource 1');
+      } finally {
+        await input.fill(originalName);
+        await input.press('Enter');
+        await L.until(async () =>
+          (await proj(pg)).resources[0].name === originalName
+        );
+      }
+    }
+  });
+  await pg.locator('button[aria-label^="Details of "]').first().click();
   await pg.waitForSelector('dialog[open]');
   ok((await proj(pg)).resources[0].kind === 'Work', 'the first resource is not a work resource');
   const days = () => pg.locator('dialog[open] input[name=wd]');
@@ -33,7 +76,7 @@ const L = require('./lib.cjs'); const { step, eq, ok, proj, toast, clean } = L;
     for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
       const p = await L.fresh(b, { viewport }); await L.open(p);
       await p.locator('.statusbar button[aria-label="Resource Sheet"], .statusbar button[title="Resource Sheet"]').first().click();
-      await p.locator('button[aria-label="Resource details"]').first().click(); await p.waitForSelector('dialog[open]');
+      await p.locator('button[aria-label^="Details of "]').first().click(); await p.waitForSelector('dialog[open]');
       for (const d of await p.locator('dialog[open] input[name=wd]').all()) if (await d.isChecked()) await d.uncheck();
       await p.locator('dialog[open] .btn.primary').click(); await p.waitForSelector('.toast.show'); await p.waitForTimeout(300);
       const r = await p.evaluate(() => {
