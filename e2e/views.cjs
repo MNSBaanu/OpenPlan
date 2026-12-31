@@ -21,6 +21,19 @@ const fs = require('fs');
     const card = pg.locator('.board-col').nth(1).locator('.board-card').first(); await card.dragTo(pg.locator('.board-col').nth(2).locator('.board-cards')); await pg.waitForTimeout(300);
     const done = await pg.locator('.board-col').nth(2).locator('.board-card').count(); ok(done >= 1, 'drag did not drop'); return cols.join(' / '); });
   await step('board: clicking a card opens the details panel', async () => { await pg.locator('.board-open').first().click(); await pg.waitForSelector('aside.drawer'); ok((await pg.locator('aside.drawer input').first().inputValue()).length > 0, 'drawer empty'); });
+  await step('board: says when the filter leaves no tasks', async () => {
+    const p = await L.fresh(b); await L.open(p);
+    // Every task gets the first person, so a new person and "Not assigned" have none.
+    await p.evaluate(() => { const j = JSON.parse(localStorage.getItem('openplan.project')), first = j.resources.find(r => r.kind === 'Work');
+      j.resources.push({ ...first, uid: Math.max(...j.resources.map(r => r.uid)) + 1, name: 'QA Person' });
+      for (const t of j.tasks) if (!t.assignments.some(a => a.res === first.uid)) t.assignments.push({ res: first.uid, units: 100 });
+      localStorage.setItem('openplan.project', JSON.stringify(j)); });
+    await p.reload(); await p.waitForSelector('.ribbon-tabs'); await p.locator('.statusbar button[title="Task Board"]').click();
+    const show = p.getByLabel('Show', { exact: true }), seen = [];
+    for (const label of ['QA Person', 'Not assigned']) { await show.selectOption({ label }); seen.push((await p.locator('.view .empty').innerText()).replace(/\s*\n\s*/g, ' | ')); eq(await p.locator('.board').count(), 0, 'columns'); }
+    eq(seen, ['No tasks for QA Person | Choose Everyone to see all tasks.', 'Every task has a person | Choose Everyone to see all tasks.']);
+    await show.selectOption({ label: 'Everyone' }); eq([await p.locator('.view .empty').count(), await p.locator('.board-col').count()], [0, 3]); ok(await p.locator('.board-card').count() > 0, 'no cards');
+    eq(p.errors, [], 'errors'); await p.context().close(); });
   await step('gantt: zoom in/out and timescales', async () => {
     await stat('Gantt Chart'); for (const t of ['Zoom in', 'Zoom in', 'Zoom out', 'Zoom out', 'Zoom out']) { await stat(t); } await pg.locator('.statusbar input[type=range]').fill('3'); await pg.waitForTimeout(300); await pg.locator('.statusbar input[type=range]').fill('0'); await clean(pg); });
   await step('gantt: show-all / top-level / selected-only subtasks', async () => {
