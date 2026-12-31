@@ -214,6 +214,15 @@ describe('share links', () => {
 });
 
 describe('Excel export', () => {
+  it('keeps impossible dates as text and writes a valid leap day as a date', () => {
+    const bytes = toXlsx([['Task', 'Notes', 'Start'], ['2026-02-29', '2026-13-01', '2028-02-29']], 'Tasks');
+    const text = new TextDecoder().decode(bytes);
+    expect(text).toContain('>2026-02-29</t>');
+    expect(text).toContain('>2026-13-01</t>');
+    expect(text).not.toContain('<v>NaN</v>');
+    expect(text).toContain('<v>46812</v>');
+  });
+
   it('writes a zip with the workbook parts and real dates', () => {
     const bytes = toXlsx([['Task', 'Start', 'Days'], ['Design <1>', '2026-01-05', 3]], 'Tasks');
     const text = new TextDecoder().decode(bytes);
