@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import OP from '../core';
 import { useApp } from '../store';
 import Icon from '../components/Icon';
+import { count } from '../lib/count';
 import type { Resource, Row } from '../types';
 
 const U = OP.util, M = OP.model, C = OP.charts;
@@ -44,7 +45,7 @@ export default function BudgetView() {
             ? <Kpi k={diff >= 0 ? 'Remaining' : 'Over budget'} v={U.money(Math.abs(diff), cur)}
               s={diff >= 0 ? <span className="chip good"><Icon name="check" />Within budget</span> : <span className="chip bad"><Icon name="alert" />Over budget</span>} />
             : <Kpi k="Remaining" v="—" s={<span className="muted">Budget not set</span>} />}
-          <Kpi k="Duration" v={U.num(s.duration) + ' days'} s={<span className="muted">{U.fmt(s.startDn)} → {U.fmt(s.finishDn)}</span>} />
+          <Kpi k="Duration" v={count(s.duration, 'day', U.num(s.duration))} s={<span className="muted">{U.fmt(s.startDn)} → {U.fmt(s.finishDn)}</span>} />
           <Kpi k="Actual cost to date" v={U.money(actual, cur)} s={<span className="muted">from % complete</span>} />
         </div>
 
