@@ -27,7 +27,7 @@ All notable changes to OpenPlan are listed here. The format follows [Keep a Chan
 - Screen readers hear what the expand and collapse buttons in the Gantt table do.
 - Tooltips and messages show ⌘ instead of Ctrl on a Mac.
 
-Thanks to everyone who worked on this so far: yonyonyong-web, rajumuke-dev, jay23606, pkray2012, hamim7xa-eng, chillaah, daniellizhengdong, devkappiushon and Lazorisnotgood. All contributors are listed in [CONTRIBUTORS.md](../CONTRIBUTORS.md).
+Thanks to everyone who worked on this so far: yonyonyong-web, rajumuke-dev, jay23606, pkray2012, hamim7xa-eng, chillaah, daniellizhengdong, devkappiushon, Lazorisnotgood, hach1mi-258desu and Rockdrigo0806. All contributors are listed in [CONTRIBUTORS.md](../CONTRIBUTORS.md).
 
 ## [2.2.0] - 2026-12-24
 
