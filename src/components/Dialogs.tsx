@@ -14,6 +14,7 @@ import { CURRENCIES, currencyOf } from '../lib/currencies';
 import { fromTemplate, type Template } from '../lib/templates';
 import { modKeyLabel } from '../lib/shortcuts';
 import { parseDateRanges } from '../lib/dateRanges';
+import { fieldsLosingValues } from '../lib/customFields';
 
 const U = OP.util;
 const STATUSES = ['Draft', 'In review', 'Approved', 'Baselined', 'Final'];
@@ -134,6 +135,13 @@ function SettingsDialog() {
             </div>
           ))}
           <button type="button" className="btn ghost" onClick={() => setFields(fields.concat([{ id: 'c' + Date.now().toString(36) + fields.length, name: '', type: 'text' }]))}><Icon name="plus" />Add field</button>
+        </div>
+        <div role="status">
+          {fieldsLosingValues(p, fields).map(f => (
+            <p className="alert warn inline" key={f.id}>{f.tasks === 1
+              ? `${f.name} has a value in 1 task. It is deleted when you press Save.`
+              : `${f.name} has values in ${f.tasks} tasks. They are deleted when you press Save.`}</p>
+          ))}
         </div>
       </div>
     </Modal>
