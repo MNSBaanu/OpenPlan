@@ -10,6 +10,7 @@ import { modKeyLabel } from '../lib/shortcuts';
 import { useScrollHint } from '../lib/useScrollHint';
 import type { ViewName } from '../types';
 import { initialsOf } from '../collab/presence';
+import { count } from '../lib/count';
 import { installApp, useCanInstall } from '../lib/install';
 
 const U = OP.util;
@@ -216,7 +217,7 @@ export function Backstage() {
       <button className="bs-tile" onClick={() => st.setUI({ guide: true, backstage: false })}><Icon name="check" /><div><b>Getting started guide</b><span>Show the four-step checklist again</span></div></button></>;
   } else {
     const props: [string, string][] = [
-      ['Start', U.fmtLong(s.startDn)], ['Finish', U.fmtLong(s.finishDn)], ['Duration', U.num(s.duration) + ' days'],
+      ['Start', U.fmtLong(s.startDn)], ['Finish', U.fmtLong(s.finishDn)], ['Duration', count(s.duration, 'day', U.num(s.duration))],
       ['Cost', U.money(s.totalCost, p.currency)], ['Budget', p.budget ? U.money(p.budget, p.currency) : '—'], ['Work', U.num(s.totalWork) + ' hrs'],
       ['Tasks', String(p.tasks.length)], ['Resources', String(p.resources.length)], ['Status', p.status], ['Manager', p.manager || '—'], ['Organisation', p.organization || '—']
     ];

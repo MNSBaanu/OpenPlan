@@ -500,6 +500,18 @@ describe('updateAsScheduled', () => {
     expect(task(b).percent).toBe(75);
   });
 
+  it('uses the singular in the toast for one task', () => {
+    openPlan([['A', 1]], p => {
+      p.start = '2026-03-02';
+      p.statusDate = '2026-03-09';
+      p.workDays = [1, 2, 3, 4, 5];
+      p.holidays = [];
+      p.tasks.forEach(t => { t.duration = 4; });
+    });
+    updateAsScheduled();
+    expect(S().toastMsg?.text).toMatch(/^Updated 1 task to /);
+  });
+
   it('shows a toast when nothing needs to be updated', () => {
     openDatedPlan(p => {
       p.tasks[0].percent = 100;
