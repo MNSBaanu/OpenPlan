@@ -64,7 +64,13 @@ function cell(v: unknown, ref: string, header: boolean) {
   if (typeof v === 'number' && isFinite(v)) return `<c r="${ref}"><v>${v}</v></c>`;
   const text = v == null ? '' : String(v);
   if (!text) return '';
-  if (ISO_DATE.test(text)) return `<c r="${ref}" s="2"><v>${Date.parse(text) / 864e5 + 25569}</v></c>`;
+  if (ISO_DATE.test(text)) {
+    const date = new Date(text);
+    // A date in a text field can be invalid or roll over into the next month.
+    if (Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === text) {
+      return `<c r="${ref}" s="2"><v>${date.getTime() / 864e5 + 25569}</v></c>`;
+    }
+  }
   return `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${xml(text)}</t></is></c>`;
 }
 

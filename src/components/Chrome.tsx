@@ -3,7 +3,7 @@ import OP from '../core';
 import { useApp, ask, VIEW_NAMES, ZOOMS, PREV_STORE } from '../store';
 import { hasImage, loadProject, openTemplate, runAction } from '../lib/actions';
 import { TEMPLATES } from '../lib/templates';
-import { MAX, deleteVersion, listVersions, saveVersion, type Version } from '../lib/versions';
+import { MAX, deleteVersion, listVersions, nextVersionName, saveVersion, type Version } from '../lib/versions';
 import { fitProject } from '../views/GanttView';
 import Icon from './Icon';
 import { modKeyLabel } from '../lib/shortcuts';
@@ -109,7 +109,7 @@ function VersionsPage() {
   const st = useApp();
   const [list, setList] = useState(listVersions), [name, setName] = useState('');
   const doSave = () => {
-    const err = saveVersion(name || 'Version ' + (list.length + 1), st.p);
+    const err = saveVersion(name.trim() || nextVersionName(listVersions()), st.p);
     if (err) { st.toast(err, true); return; }
     st.toast('Version saved');
     setName('');

@@ -427,7 +427,9 @@ export function addResource() {
   const st = S();
   let uid = 0;
   st.commit(p => {
-    const r = M.newResource(p, { name: '', type: 'Full-time', reportsTo: p.resources.length ? p.resources[0].uid : null });
+    // A new person reports to the first Work resource; a material or a cost is never a boss.
+    const boss = p.resources.find(x => x.kind === 'Work');
+    const r = M.newResource(p, { name: '', type: 'Full-time', reportsTo: boss ? boss.uid : null });
     uid = r.uid;
     p.resources.push(r);
   });

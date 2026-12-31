@@ -72,4 +72,42 @@ describe('Chart accessible labels', () => {
       expect(svg).toContain('&lt;b&gt;&quot;x&quot;&lt;/b&gt;');
     }
   });
+
+  it('gives both Cost & Budget charts role="img" and descriptive escaped aria-labels', () => {
+    const data = [
+      { label: 'Jan 26', value: 100, cum: 100 },
+      { label: 'Mar 26', value: 450, cum: 550 },
+      { label: 'Jun 26', value: 200, cum: 750 },
+    ];
+    const monthlySvg = OP.charts.costChart({
+      data,
+      kind: 'monthly',
+      p: { currency: 'Rs.', budget: 1000 },
+    });
+    const monthlyDoc = new DOMParser().parseFromString(monthlySvg, 'image/svg+xml').documentElement;
+    expect(monthlyDoc.getAttribute('role')).toBe('img');
+    expect(monthlyDoc.getAttribute('aria-label')).toBe(
+      'Monthly cost, Jan 26 to Jun 26. Highest: Mar 26, Rs. 450.',
+    );
+
+    const cumWithBudget = OP.charts.costChart({
+      data,
+      kind: 'cumulative',
+      p: { currency: 'Rs.', budget: 1000 },
+    });
+    const cumDoc = new DOMParser().parseFromString(cumWithBudget, 'image/svg+xml').documentElement;
+    expect(cumDoc.getAttribute('role')).toBe('img');
+    expect(cumDoc.getAttribute('aria-label')).toBe(
+      'Cumulative cost, Jan 26 to Jun 26: Rs. 750 in total. Budget: Rs. 1,000.',
+    );
+
+    const cumNoBudget = OP.charts.costChart({
+      data,
+      kind: 'cumulative',
+      p: { currency: '<b>$</b>', budget: 0 },
+    });
+    expect(cumNoBudget).not.toContain('Budget:');
+    expect(cumNoBudget).not.toContain('<b>$</b>');
+    expect(cumNoBudget).toContain('&lt;b&gt;$&lt;/b&gt;');
+  });
 });

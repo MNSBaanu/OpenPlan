@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import OP from '../core';
-import { MAX, deleteVersion, listVersions, saveVersion } from './versions';
+import { MAX, deleteVersion, listVersions, nextVersionName, saveVersion } from './versions';
 
 const KEY = 'openplan.versions';
 const plan = () => OP.model.normalize(OP.demo());
@@ -34,6 +34,27 @@ describe('saved versions', () => {
     expect(listVersions()[0].name).toBe('Version');
     saveVersion('', plan());
     expect(listVersions()[0].name).toBe('Version');
+  });
+
+  it('names a version after the highest number in the list', () => {
+    let tick = 0;
+    vi.spyOn(Date, 'now').mockImplementation(() => ++tick);
+    const save = () => { const name = nextVersionName(listVersions()); saveVersion(name, plan()); return name; };
+    expect([save(), save(), save()]).toEqual(['Version 1', 'Version 2', 'Version 3']);
+    deleteVersion(listVersions().find(v => v.name === 'Version 1')!.id);
+    expect(save()).toBe('Version 4');
+  });
+
+  it('keeps counting when the list is full', () => {
+    for (let i = 1; i <= MAX + 3; i++) saveVersion(nextVersionName(listVersions()), plan());
+    const names = listVersions().map(v => v.name);
+    expect(names[0]).toBe('Version ' + (MAX + 3));
+    expect(new Set(names).size).toBe(MAX);
+  });
+
+  it('does not count names that people typed themselves', () => {
+    for (const name of ['Before sprint 2', 'Version 7b', 'Old Version 9', 'Version']) saveVersion(name, plan());
+    expect(nextVersionName(listVersions())).toBe('Version 1');
   });
 
   it('deleteVersion removes only the requested version', () => {

@@ -62,6 +62,11 @@ const fs = require('fs'); const T = L.OUT;
     const raw = await proj(pg); const orig = raw.tasks.length; raw.tasks.pop(); await pg.evaluate(j => localStorage.setItem('openplan.project', JSON.stringify(j)), raw); await pg.reload(); await pg.waitForSelector('.ribbon-tabs');
     await file('Versions'); eq(await pg.locator('.ver-list tbody tr').count(), 1); await pg.locator('.ver-list .btn', { hasText: 'Restore' }).click(); await confirm(pg); eq((await proj(pg)).tasks.length, orig);
     await file('Versions'); await pg.locator('.ver-list .icon-btn').click(); await confirm(pg); ok(/No versions/.test(await pg.locator('.bs-body').innerText()), 'not deleted'); });
+  await step('Versions: automatic names stay different after one is deleted', async () => {
+    await file('Versions'); const save = async () => { await pg.locator('.ver-form .btn.primary').click(); await pg.waitForTimeout(300); }, names = () => pg.locator('.ver-list tbody td:first-child').allInnerTexts();
+    await save(); await save(); await save(); eq((await names()).join(), 'Version 3,Version 2,Version 1'); await pg.locator('.ver-list [aria-label="Delete Version 1"]').click(); await confirm(pg);
+    await pg.locator('#version-name').fill('  '); await save(); eq((await names()).join(), 'Version 4,Version 3,Version 2');
+    for (let i = 0; i < 3; i++) { await pg.locator('.ver-list .icon-btn').first().click(); await confirm(pg); } ok(/No versions/.test(await pg.locator('.bs-body').innerText()), 'not deleted'); await clean(pg); });
   await step('dialogs: Enter opens a template, Project information starts on the name, deleting a version starts on Cancel', async () => {
     const focused = () => pg.evaluate(() => { const e = document.activeElement; return (e.getAttribute('name') || e.textContent || '').trim(); });
     await file('New'); const card = pg.locator('.bs-card').nth(2), name = await card.locator('b').innerText(); await card.click(); await pg.waitForSelector('dialog[open]');

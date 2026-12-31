@@ -102,6 +102,21 @@ const L = require('./lib.cjs'); const { step, eq, ok, proj, toast, row, tab, con
     await pg.locator('dialog[open] .btn.primary').click(); const p = await proj(pg); eq([p.currency, p.currencyCode], ['zł', 'PLN']); return codes.length + ' currencies'; });
     await step('custom field: add via project dialog and see it as a column', async () => {
     await pg.locator('.ribbon button[title="Custom Fields"]').click(); await pg.waitForSelector('dialog[open]'); const t = await pg.locator('dialog[open]').innerText(); ok(/[Cc]ustom/.test(t), 'no custom field section'); await pg.keyboard.press('Escape'); });
+    await step('custom field: removing one with values says how many tasks lose them, before Save', async () => {
+      const dlg = pg.locator('dialog[open]'), note = dlg.locator('[role=status]').first(), field = dlg.locator('.mini-row.cf');
+      const open = async () => { await pg.locator('.ribbon button[title="Custom Fields"]').click(); await dlg.waitFor(); };
+      const save = async () => { await dlg.locator('.btn.primary').click(); await dlg.waitFor({ state: 'detached' }); };
+      const remove = () => field.last().locator('button[aria-label="Remove field"]').click();
+      await pg.locator('.statusbar button[title="Gantt Chart"], .statusbar button[aria-label="Gantt Chart"]').first().click(); await tab(pg, 'Project');
+      await open(); await dlg.locator('button', { hasText: 'Add field' }).click(); await field.last().locator('input').fill('Reviewer');
+      await remove(); eq(await note.innerText(), '', 'a new field has no values');
+      await dlg.locator('button', { hasText: 'Add field' }).click(); await field.last().locator('input').fill('Reviewer'); await save();
+      for (const n of [2, 3]) { await row(pg, n); await pg.locator('aside.drawer label', { hasText: 'Reviewer' }).locator('input').fill('Ana'); await pg.keyboard.press('Tab'); await pg.waitForTimeout(200); }
+      await open(); await remove(); eq((await note.innerText()).trim(), 'Reviewer has values in 2 tasks. They are deleted when you press Save.');
+      await dlg.locator('.btn', { hasText: 'Cancel' }).click(); let p = await proj(pg); const id = p.customFields.find(f => f.name === 'Reviewer').id;
+      eq(p.tasks.filter(t => t.custom[id] === 'Ana').length, 2, 'Cancel keeps the values');
+      await open(); await remove(); await save(); p = await proj(pg);
+      ok(!p.customFields.some(f => f.id === id) && !p.tasks.some(t => t.custom[id]), 'Save removes the field and its values'); });
   //Issue #101: Test keyboard shortcuts for moving tasks up and down
   await step('keyboard shortcuts: move task down and up', async () => {
     await pg.locator('.statusbar button[title="Gantt Chart"], .statusbar button[aria-label="Gantt Chart"]').first().click();

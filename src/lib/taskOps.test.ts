@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import OP from '../core';
 import type { Project, Task } from '../types';
-import { addLink, changeAssignments, createRecurring, deleteSelected, duplicateBlocks, duplicateSelected, indent, linkSelected, markPercent, move, recurringDates, setDuration, setFinish, setPercent, setPreds, setStart, setUnits, setWork, taskWork, unlinkSelected, updateAsScheduled } from './taskOps';
+import { addLink, addResource, changeAssignments, createRecurring, deleteSelected, duplicateBlocks, duplicateSelected, indent, linkSelected, markPercent, move, recurringDates, setDuration, setFinish, setPercent, setPreds, setStart, setUnits, setWork, taskWork, unlinkSelected, updateAsScheduled } from './taskOps';
 import { S } from '../store';
 
 const M = OP.model;
@@ -233,6 +233,16 @@ describe('createRecurring', () => {
       ['Review 1', 2, true, 'SNET', '2026-03-02'],
       ['Review 2', 2, true, 'SNET', '2026-03-09']
     ]);
+  });
+});
+
+describe('addResource', () => {
+  it('does not make a new person report to a material when it is the first resource', () => {
+    openPlan([['A', 1]], q => { q.resources.push(M.newResource(q, { name: 'Paint', kind: 'Material' })); });
+    addResource();
+    const added = S().p.resources[S().p.resources.length - 1];
+    expect(added.kind).toBe('Work');
+    expect(added.reportsTo).toBeNull();
   });
 });
 

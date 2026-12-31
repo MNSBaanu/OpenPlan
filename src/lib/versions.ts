@@ -24,6 +24,12 @@ function store(list: Version[]): boolean {
   }
 }
 
+// The name for a version saved without one: "Version 4" when "Version 3" is the highest in the list.
+export function nextVersionName(list: Version[]): string {
+  const numbers = list.map(v => Number(/^Version (\d{1,9})$/.exec(v.name)?.[1] ?? 0));
+  return 'Version ' + (Math.max(0, ...numbers) + 1);
+}
+
 // Returns an error message when the version could not be saved.
 export function saveVersion(name: string, p: Project): string | null {
   const v: Version = { id: Date.now().toString(36), name: name.trim() || 'Version', project: p.name, at: new Date().toISOString(), json: JSON.stringify(p) };
