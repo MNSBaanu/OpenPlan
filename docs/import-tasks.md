@@ -23,7 +23,7 @@ The imported tasks are added under a new summary task.
 
 1. Open **File › Open › Import from Excel or CSV**.
 2. Either copy the cells in Excel or Google Sheets and paste them into the box, or choose a `.csv` file.
-3. OpenPlan detects the separator from the first line: a tab first (for pasted spreadsheet cells), otherwise `;` or `,`, whichever appears more often outside quoted cells.
+3. OpenPlan checks the first nonblank line for a separator. It uses a tab if it finds one outside quotes. Otherwise it uses whichever appears more often outside quotes, a semicolon or a comma.
 
 Blank rows are ignored.
 

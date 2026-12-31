@@ -3,7 +3,7 @@ import type { Project } from '../../types';
 
 const M = OP.model;
 
-// Picks the separator from the first line: a tab if there is one, otherwise ; or , whichever appears more often.
+// Picks the separator from the first nonblank line: a tab if there is one, otherwise ; or , whichever appears more often.
 // Characters inside quoted cells don't count, so a heading such as "Task; name" doesn't decide it.
 function detectSeparator(text: string): string {
   const count: Record<string, number> = { '\t': 0, ';': 0, ',': 0 };
@@ -23,6 +23,8 @@ function detectSeparator(text: string): string {
 
 // Splits CSV, or tab-separated text pasted from Excel or Sheets, into rows of cells.
 export function parseTable(text: string): string[][] {
+  // Stop at the last leading line break so the first row keeps its indentation and empty cells.
+  text = text.replace(/^\s*[\r\n]/, '');
   const sep = detectSeparator(text);
   const rows: string[][] = [];
   let row: string[] = [], cell = '', quoted = false;

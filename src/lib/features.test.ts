@@ -69,6 +69,16 @@ describe('table import', () => {
     expect(parseTable('Task;Days\n\nDesign;5\r\n\r\n;\nBuild;3\n\n')).toEqual([['Task', 'Days'], ['Design', '5'], ['Build', '3']]);
   });
 
+  it('detects the separator after leading blank lines', () => {
+    const res = projectFromTable('\r\n  \r\nTask;Days;Predecessors\r\nDesign;5;\r\nBuild;3;1');
+    const [design, build] = res.project.tasks;
+    expect(res.tasks).toBe(2);
+    expect(design.name).toBe('Design');
+    expect(design.duration).toBe(5);
+    expect(build.preds).toEqual([{ uid: design.uid, type: 'FS', lag: 0 }]);
+    expect(parseTable('\n\t\n\tTask\tDays\n1\tDesign\t5')).toEqual([['', 'Task', 'Days'], ['1', 'Design', '5']]);
+  });
+
   it('matches columns by heading and maps predecessors from the ID column', () => {
     const res = projectFromTable([
       'ID,WBS,Task Name,Duration,Predecessors,Resources,% Complete',
