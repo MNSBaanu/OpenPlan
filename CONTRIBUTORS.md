@@ -37,6 +37,8 @@ The list is in the order of the first contribution. It names some of the work of
 | <img src="https://github.com/PhysBY.png?size=80" width="40" height="40" alt=""> | [PhysBY](https://github.com/PhysBY) | A warning before a custom field with values is removed ([all](https://github.com/MNSBaanu/OpenPlan/pulls?q=is%3Apr+is%3Amerged+author%3APhysBY)) |
 | <img src="https://github.com/wakashegepromax.png?size=80" width="40" height="40" alt=""> | [wakashegepromax](https://github.com/wakashegepromax) | Labels for screen readers on the Cost & Budget charts ([all](https://github.com/MNSBaanu/OpenPlan/pulls?q=is%3Apr+is%3Amerged+author%3Awakashegepromax)) |
 | <img src="https://github.com/ShivamBhatane.png?size=80" width="40" height="40" alt=""> | [ShivamBhatane](https://github.com/ShivamBhatane) | Resource names in the accessible labels of the Resource Sheet buttons ([all](https://github.com/MNSBaanu/OpenPlan/pulls?q=is%3Apr+is%3Amerged+author%3AShivamBhatane)) |
+| <img src="https://github.com/vivekaashyap.png?size=80" width="40" height="40" alt=""> | [vivekaashyap](https://github.com/vivekaashyap) | Microsoft Project baseline import and tests for baseline and leveling ([all](https://github.com/MNSBaanu/OpenPlan/pulls?q=is%3Apr+is%3Amerged+author%3Avivekaashyap)) |
+| <img src="https://github.com/EricJunior1.png?size=80" width="40" height="40" alt=""> | [EricJunior1](https://github.com/EricJunior1) | Import preview announced to screen readers ([all](https://github.com/MNSBaanu/OpenPlan/pulls?q=is%3Apr+is%3Amerged+author%3AEricJunior1)) |
 
 Your name can be here too: choose an [open issue](https://github.com/MNSBaanu/OpenPlan/issues) and read the [contributing guide](.github/CONTRIBUTING.md). You are added after your first pull request is merged.
 
