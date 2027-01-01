@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import OP from '../core';
 import type { Project, Task } from '../types';
-import { addLink, addResource, changeAssignments, createRecurring, deleteSelected, duplicateBlocks, duplicateSelected, indent, linkSelected, markPercent, move, recurringDates, setDuration, setFinish, setPercent, setPreds, setStart, setUnits, setWork, taskWork, unlinkSelected, updateAsScheduled } from './taskOps';
+import { addLink, addResource, changeAssignments, clearBaseline, clearLeveling, createRecurring, deleteSelected, duplicateBlocks, duplicateSelected, indent, levelAll, linkSelected, markPercent, move, recurringDates, setBaseline, setDuration, setFinish, setPercent, setPreds, setStart, setUnits, setWork, taskWork, unlinkSelected, updateAsScheduled } from './taskOps';
 import { S } from '../store';
 
 const M = OP.model;
@@ -719,5 +719,124 @@ describe('setPreds', () => {
     expect(task(b).preds).toHaveLength(1);
     expect(setPreds(b, '')).toBe(true);
     expect(task(b).preds).toEqual([]);
+  });
+});
+describe('setBaseline', () => {
+  it('saves a baseline at once when there is none, turns a Draft plan into Baselined, and shows the baseline', () => {
+    const [a] = openPlan([['A', 1]]);
+    expect(S().p.baseline).toBeNull();
+    S().setUI({ showBaseline: false });
+
+    setBaseline();
+
+    expect(S().p.baseline).not.toBeNull();
+    expect(S().p.baseline!.tasks[a]).toMatchObject({ duration: 2 });
+    expect(S().p.status).toBe('Baselined');
+    expect(S().showBaseline).toBe(true);
+    expect(S().toastMsg?.text).toMatch(/Baseline saved/);
+    expect(S().dialog).toBeNull();
+  });
+
+  it('leaves another status, such as Approved, unchanged', () => {
+    openPlan([['A', 1]], p => { p.status = 'Approved'; });
+    setBaseline();
+    expect(S().p.baseline).not.toBeNull();
+    expect(S().p.status).toBe('Approved');
+  });
+
+  it('asks first when a baseline already exists, and keeps the old baseline until the answer', () => {
+    const [a] = openPlan([['A', 1]]);
+    setBaseline();
+    // The plan changed after the first baseline: the old snapshot still says duration 2.
+    S().commit(p => { p.tasks.find(t => t.uid === a)!.duration = 5; });
+
+    const before = JSON.stringify(S().p.baseline);
+    setBaseline();
+    expect(S().dialog!.props!.message).toMatch(/Replace the existing baseline/);
+    expect(JSON.stringify(S().p.baseline)).toBe(before);
+    expect(S().p.baseline!.tasks[a].duration).toBe(2);
+
+    S().dialog!.props!.onOk();
+    expect(S().p.baseline!.tasks[a].duration).toBe(5);
+    expect(S().p.status).toBe('Baselined');
+  });
+});
+
+describe('clearBaseline', () => {
+  it('asks first, and removes the baseline after the answer', () => {
+    openPlan([['A', 1]], p => { OP.setBaseline(p); });
+    expect(S().p.baseline).not.toBeNull();
+
+    clearBaseline();
+    expect(S().dialog!.props!.message).toMatch(/Clear the baseline/);
+    expect(S().p.baseline).not.toBeNull();
+
+    S().dialog!.props!.onOk();
+    expect(S().p.baseline).toBeNull();
+  });
+
+  it('asks first and leaves a plan without a baseline without one', () => {
+    openPlan([['A', 1]]);
+    clearBaseline();
+    expect(S().dialog).not.toBeNull();
+    S().dialog!.props!.onOk();
+    expect(S().p.baseline).toBeNull();
+  });
+});
+
+describe('levelAll and clearLeveling', () => {
+  const row = (uid: number) => S().s.rows.find((r: any) => r.task.uid === uid)!;
+
+  // Two tasks at the same time for one person at 100%.
+  function openConflict(names = ['A', 'B']) {
+    return openPlan(names.map(n => [n, 1] as [string, number]), p => {
+      const r = M.newResource(p, { name: 'Ann', kind: 'Work' });
+      p.resources.push(r);
+      p.tasks.forEach(t => t.assignments.push({ res: r.uid, units: 100 }));
+    });
+  }
+
+  it('delays one of two tasks at the same time for one person at 100%, and says how many moved', () => {
+    const [a, b] = openConflict();
+    levelAll();
+    expect(task(a).levelDelay).toBe(0);
+    expect(task(b).levelDelay).toBe(2);
+    expect(row(b).startDn).toBeGreaterThan(row(a).startDn);
+    expect(S().toastMsg?.text).toBe('Leveled — delayed 1 task');
+  });
+
+  it('delays two of three tasks at the same time for one person, and counts them', () => {
+    const [a, b, c] = openConflict(['A', 'B', 'C']);
+    levelAll();
+    expect(task(a).levelDelay).toBe(0);
+    expect(task(b).levelDelay).toBe(2);
+    expect(task(c).levelDelay).toBe(4);
+    expect(S().toastMsg?.text).toBe('Leveled — delayed 2 tasks');
+  });
+
+  it('changes nothing and says so when there is no conflict', () => {
+    const [a, b] = openPlan([['A', 1], ['B', 1]], p => {
+      const ann = M.newResource(p, { name: 'Ann', kind: 'Work' });
+      const bob = M.newResource(p, { name: 'Bob', kind: 'Work' });
+      p.resources.push(ann, bob);
+      p.tasks[0].assignments.push({ res: ann.uid, units: 100 });
+      p.tasks[1].assignments.push({ res: bob.uid, units: 100 });
+    });
+    const before = JSON.stringify(S().p.tasks.map(t => [t.uid, t.levelDelay]));
+    levelAll();
+    expect(S().toastMsg?.text).toBe('No overallocations to level.');
+    expect(JSON.stringify(S().p.tasks.map(t => [t.uid, t.levelDelay]))).toBe(before);
+    expect(row(a).startDn).toBe(row(b).startDn);
+  });
+
+  it('clearLeveling sets every delay back to 0', () => {
+    const [a, b] = openConflict();
+    levelAll();
+    expect(task(b).levelDelay).toBe(2);
+    expect(row(b).startDn).toBeGreaterThan(row(a).startDn);
+
+    clearLeveling();
+    expect(S().p.tasks.map(t => t.levelDelay)).toEqual([0, 0]);
+    expect(row(b).startDn).toBe(row(a).startDn);
   });
 });
