@@ -23,6 +23,7 @@ export default function BoardView() {
   const people = st.p.resources.filter(r => r.kind === 'Work');
   const effectiveFilter = activeBoardFilter(personFilter, people);
   const tasks = filterBoardTasks(allTasks, effectiveFilter, people);
+  const person = people.find(p => String(p.uid) === effectiveFilter);
   const moveTo = (r: Row, col: number) => {
     if (!COLUMNS[col].has(r)) ops.setPercent(r.task.uid, COLUMNS[col].percent);
   };
@@ -47,7 +48,8 @@ export default function BoardView() {
           </select>
         </div>
       )}
-      <div className="board">
+      {!tasks.length && <div className="empty"><h3>{person ? 'No tasks for ' + (person.name || 'Unnamed') : 'Every task has a person'}</h3><div>Choose Everyone to see all tasks.</div></div>}
+      {!!tasks.length && <div className="board">
         {COLUMNS.map((c, ci) => {
           const cards = tasks.filter(c.has);
           return (
@@ -75,7 +77,7 @@ export default function BoardView() {
             </section>
           );
         })}
-      </div>
+      </div>}
     </div>
   );
 }
