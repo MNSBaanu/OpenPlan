@@ -8,6 +8,7 @@ import { projectToMspXml } from './io/exportMsp';
 import { icsEventCount, projectToIcs } from './io/exportIcs';
 import { type Template } from './templates';
 import { noteSaved } from './backup';
+import { count } from './count';
 import type { Project } from '../types';
 
 const U = OP.util, C = OP.charts, IO = OP.io;
@@ -20,7 +21,7 @@ const TYPES = [{ description: 'OpenPlan project', accept: { 'application/x-openp
 function readProjectFile(text: string, name: string, asXml = false): { project: Project; message: string } {
   if (asXml || /\.xml$/i.test(name) || /^\s*</.test(text)) {
     const r = projectFromMspXml(text);
-    return { project: r.project, message: 'Imported ' + name + ': ' + r.tasks + ' tasks, ' + r.resources + ' resources' + (r.warnings.length ? '. Note: ' + r.warnings.join('; ') + '.' : '') };
+    return { project: r.project, message: 'Imported ' + name + ': ' + count(r.tasks, 'task') + ', ' + count(r.resources, 'resource') + (r.warnings.length ? '. Note: ' + r.warnings.join('; ') + '.' : '') };
   }
   return { project: IO.fromJSON(text), message: 'Opened ' + name };
 }

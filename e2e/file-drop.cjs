@@ -23,7 +23,7 @@ const XML = '<?xml version="1.0"?><Project xmlns="http://schemas.microsoft.com/p
     eq(await drag([['a.openplan', plan]]), [true, true]); await L.until(async () => /Opened a\.openplan/.test(await toast(pg)), 3000, 'no message');
     await pg.waitForTimeout(400); eq((await proj(pg)).name, 'Dropped plan'); eq(await hint(), 0, 'border'); await restore(); eq((await proj(pg)).tasks.length, 22); });
   await step('a Microsoft Project XML file opens too', async () => {
-    await drag([['b.xml', XML]]); await L.until(async () => /Imported b\.xml: 1 tasks/.test(await toast(pg)), 3000, 'no message'); await pg.waitForTimeout(400); eq(await names(), ['Only task']); await restore(); });
+    await drag([['b.xml', XML]]); await L.until(async () => /Imported b\.xml: 1 task/.test(await toast(pg)), 3000, 'no message'); await pg.waitForTimeout(400); eq(await names(), ['Only task']); await restore(); });
   for (const [what, files, re] of [
     ['a picture', [['photo.png', '\x89PNG']], /Could not open photo\.png\. Drop an OpenPlan project/],
     ['a file that is not a project', [['bad.json', '{"hello":1}']], /Not an OpenPlan project/],

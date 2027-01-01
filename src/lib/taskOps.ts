@@ -1,6 +1,7 @@
 import OP from '../core';
 import { ask, S, focusKey, rowByUid } from '../store';
 import { modKeyLabel } from './shortcuts';
+import { count } from './count';
 import type { Calendar, Project, Task } from '../types';
 
 const U = OP.util, M = OP.model;
@@ -345,7 +346,7 @@ export function updateAsScheduled() {
       marks.forEach(m => { const t = findTask(p, m.uid); [t.percent, t.actualStart, t.actualFinish] = m.prev; });
       delete (p as any).onTrackMarks;
     });
-    st.toast('Removed on-track progress from ' + marks.length + ' tasks');
+    st.toast('Removed on-track progress from ' + count(marks.length, 'task'));
     return;
   }
   const changed: OnTrackMark[] = [];
@@ -365,7 +366,7 @@ export function updateAsScheduled() {
     });
     if (changed.length) (p as any).onTrackMarks = changed;
   });
-  st.toast(n ? 'Updated ' + n + ' tasks to ' + U.fmt(s.statusDn) : 'Nothing to update — tasks are already at or ahead of the status date. To clear progress, select tasks and click 0%.');
+  st.toast(n ? 'Updated ' + count(n, 'task') + ' to ' + U.fmt(s.statusDn) : 'Nothing to update — tasks are already at or ahead of the status date. To clear progress, select tasks and click 0%.');
 }
 
 export function setBaseline() {
@@ -388,7 +389,7 @@ export function levelAll() {
   let res: any = null;
   st.commit(p => { res = OP.level(p); });
   if (!res || (!res.moved && !res.unresolved.length)) st.toast('No overallocations to level.');
-  else if (res.unresolved.length) st.toast('Leveled ' + res.moved + ' tasks. Still overallocated: ' + res.unresolved.join(', ') + ' (assigned above max units, or on tasks that cannot move: started, in progress or Must start/finish on)', true);
+  else if (res.unresolved.length) st.toast('Leveled ' + count(res.moved, 'task') + '. Still overallocated: ' + res.unresolved.join(', ') + ' (assigned above max units, or on tasks that cannot move: started, in progress or Must start/finish on)', true);
   else st.toast('Leveled — delayed ' + res.moved + ' task' + (res.moved === 1 ? '' : 's'));
 }
 
@@ -412,7 +413,7 @@ export function createRecurring(o: { name: string; duration: number; first: numb
   const lvl = ids.length ? st.p.tasks[ids[ids.length - 1]].level : 1;
   let head = 0;
   st.commit(p => {
-    const summary = M.newTask(p, { name: o.name, level: lvl, notes: 'Recurring: every ' + o.every + ' ' + o.unit + (o.every > 1 ? 's' : '') + ', ' + o.count + ' times' });
+    const summary = M.newTask(p, { name: o.name, level: lvl, notes: 'Recurring: every ' + o.every + ' ' + o.unit + (o.every > 1 ? 's' : '') + ', ' + count(o.count, 'time') });
     head = summary.uid;
     const list = [summary];
     recurringDates(cal, o.first, o.count, o.every, o.unit).forEach((dn, k) => {

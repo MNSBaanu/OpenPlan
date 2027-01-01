@@ -20,7 +20,7 @@ fs.writeFileSync(T + 'site.xml', xml); fs.writeFileSync(T + 'bad.xml', '<Project
     await chooser(() => tile('Microsoft Project XML').click(), T + 'site.xml'); const p = await proj(pg);
     eq(p.tasks.map(t => t.name), ['Plan', 'Write brief', 'Approve brief', 'Build', 'Design pages', 'Write copy', 'Launch']); eq(p.name, 'Website Launch'); eq(p.holidays, ['2026-04-03']); eq(p.resources.length, 1);
     const idx = Object.fromEntries(p.tasks.map(t => [t.uid, t.name])); const dp = p.tasks.find(t => t.name === 'Design pages'); eq([idx[dp.preds[0].uid], dp.preds[0].lag], ['Approve brief', 1]); eq(dp.assignments[0].units, 100);
-    const t = await toast(pg); ok(/Imported site\.xml: 7 tasks, 1 resources/.test(t) && /1 link/.test(t), t); return t.slice(0, 90); });
+    const t = await toast(pg); ok(/Imported site\.xml: 7 tasks, 1 resource/.test(t) && /1 link/.test(t), t); return t.slice(0, 90); });
   await step('the imported plan is scheduled and drawn: no broken numbers, finish date is real', async () => {
     await pg.locator('.rtab.file').click().catch(() => {}); await pg.keyboard.press('Escape'); await L.open(pg); await clean(pg);
     const fin = await pg.locator('table.grid tbody tr:nth-child(7) td[data-col="finish"]').innerText(); ok(/\d{1,2} \w{3} \d{2}/.test(fin), 'finish=' + fin); return 'Launch finishes ' + fin; });

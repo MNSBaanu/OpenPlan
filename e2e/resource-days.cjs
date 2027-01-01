@@ -73,7 +73,7 @@ const L = require('./lib.cjs'); const { step, eq, ok, proj, toast, clean } = L;
     ok(await pg.locator('dialog[open]').count() === 0, 'dialog still open');
     eq((await proj(pg)).resources[0].workDays, [1]); });
   await step('a rate change on a date that does not exist is named and not saved, the others are kept', async () => {
-    await pg.locator('button[aria-label="Resource details"]').first().click(); await pg.waitForSelector('dialog[open]');
+    await pg.locator('button[aria-label^="Details of "]').first().click(); await pg.waitForSelector('dialog[open]');
     await pg.locator('dialog[open] textarea[name=rates]').fill('2026-02-31 45\n2026-03-01 45\n2026-13-01 50');
     await pg.locator('dialog[open] .btn.primary').click();
     const t = await L.until(async () => { const x = await toast(pg); return /rate line/.test(x) && x; }, 6000, 'no message');

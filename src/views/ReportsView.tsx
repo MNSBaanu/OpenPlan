@@ -4,6 +4,7 @@ import { useApp, type Store } from '../store';
 import { runAction } from '../lib/actions';
 import { extractTables, tablesToTsv } from '../lib/copyTable';
 import { modKeyLabel } from '../lib/shortcuts';
+import { count } from '../lib/count';
 import Icon from '../components/Icon';
 import { Kpi } from './BudgetView';
 import type { Row } from '../types';
@@ -43,7 +44,7 @@ const build: Record<string, (st: Store) => ReactNode> = {
     return <>
       <div className="kpis">
         <Kpi k="Start" v={d(s.startDn)} />
-        <Kpi k="Finish" v={d(s.finishDn)} s={U.num(s.duration) + ' working days'} />
+        <Kpi k="Finish" v={d(s.finishDn)} s={count(s.duration, 'working day', U.num(s.duration))} />
         <Kpi k="% complete" v={(tot ? Math.round(dn / tot * 100) : 0) + '%'} />
         <Kpi k="Cost" v={money(s.totalCost)} s={p.budget ? 'Budget ' + money(p.budget) : ''} />
         <Kpi k="Tasks" v={ls.filter((r: Row) => !r.milestone).length} s={ls.filter((r: Row) => r.critical && !r.milestone).length + ' critical'} />
