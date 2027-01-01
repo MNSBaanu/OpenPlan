@@ -289,10 +289,12 @@ function ImportDialog() {
         <button type="button" className="btn" onClick={() => fileRef.current?.click()}><Icon name="upload" />Choose CSV file…</button>
         <input ref={fileRef} type="file" accept=".csv,.tsv,.txt,text/csv" hidden onChange={e => pickFile(e.target.files?.[0])} />
       </div>
-      {ok && <p className="muted">Found {ok.tasks} task{ok.tasks > 1 ? 's' : ''} and {ok.resources} resource{ok.resources === 1 ? '' : 's'}. Importing replaces the current plan, which you can bring back from File › Open › Restore Previous Project.</p>}
-      {ok && ok.ignored.length > 0 && <p className="muted">{notUsedNote(ok.ignored)}</p>}
-      {ok && ok.warnings.length > 0 && <p className="alert warn inline">{ok.warnings.join('; ')}.</p>}
-      {result && 'error' in result && <p className="alert inline">{result.error}</p>}
+      <div role="status" aria-label="Import preview">
+        {ok && <p className="muted">Found {ok.tasks} task{ok.tasks > 1 ? 's' : ''} and {ok.resources} resource{ok.resources === 1 ? '' : 's'}. Importing replaces the current plan, which you can bring back from File › Open › Restore Previous Project.</p>}
+        {ok && ok.ignored.length > 0 && <p className="muted">{notUsedNote(ok.ignored)}</p>}
+        {ok && ok.warnings.length > 0 && <p className="alert warn inline">{ok.warnings.join('; ')}.</p>}
+        {result && 'error' in result && <p className="alert inline">{result.error}</p>}
+      </div>
     </Modal>
   );
 }

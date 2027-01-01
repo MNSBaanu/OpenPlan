@@ -41,8 +41,14 @@ const fs = require('fs'); const T = L.OUT;
   await L.open(pg);
   await step('Import dialog: pasted CSV with dashed IDs keeps links', async () => {
     await file('Open'); await tile('Import from Excel').click(); await pg.waitForSelector('dialog[open]');
-    await pg.locator('#import-text').fill('ID,Task,Duration,Predecessors,Resources\nT-1,Design,3,,Ann\nT-2,Build,4,T-1,"Ann, Bob"\nT-3,Test,2,"T-2FS+1d",Bob'); await pg.waitForTimeout(300);
-    ok(/Found 3 tasks and 2 resources/.test(await pg.locator('dialog[open]').innerText()), 'preview'); await pg.locator('dialog[open] .btn.primary').click(); const p = await proj(pg); eq([p.tasks.length, p.tasks.map(t => t.preds.length)], [3, [0, 1, 1]]); eq(p.tasks[2].preds[0].lag, 1); });
+    const status = pg.locator('dialog[open]').getByRole('status', { name: 'Import preview' });
+    eq(await status.count(), 1);
+    const region = await status.elementHandle();
+    eq(await region.innerText(), '');
+    await pg.locator('#import-text').fill('ID,Task,Duration,Predecessors,Resources\nT-1,Design,3,,Ann\nT-2,Build,4,T-1,"Ann, Bob"\nT-3,Test,2,"T-2FS+1d",Bob');
+    await status.getByText(/Found 3 tasks and 2 resources/).waitFor();
+    ok(await region.evaluate(el => el.isConnected), 'import status region was replaced');
+    await pg.locator('dialog[open] .btn.primary').click(); const p = await proj(pg); eq([p.tasks.length, p.tasks.map(t => t.preds.length)], [3, [0, 1, 1]]); eq(p.tasks[2].preds[0].lag, 1); });
   await step('Import dialog: CSV file chooser + Excel-style tab paste + error text', async () => {
     fs.writeFileSync(T + 'in.csv', 'Task Name;Duration\nAlpha;2\nBeta;3d'); await file('Open'); await tile('Import from Excel').click(); await pg.waitForSelector('dialog[open]');
     await chooser(() => pg.locator('dialog[open] button', { hasText: 'Choose CSV' }).click(), T + 'in.csv'); ok(/Found 2 tasks/.test(await pg.locator('dialog[open]').innerText()), 'semicolon csv');
