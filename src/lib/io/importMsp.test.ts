@@ -113,9 +113,16 @@ describe('Microsoft Project XML import', () => {
     expect(res.warnings.join(' | ')).toMatch(/1 link to tasks that could not be found was skipped/);
     expect(res.warnings.join(' | ')).toMatch(/1 assignment to resources that could not be found was skipped/);
     expect(res.warnings.join(' | ')).toMatch(/1 inactive task was left out/);
-    expect(res.warnings.join(' | ')).toMatch(/baseline was not imported/);
-    expect(res.warnings).toHaveLength(4);
+    expect(res.warnings.join(' | ')).not.toMatch(/baseline/);
+    expect(res.warnings).toHaveLength(3);
     expect([res.tasks, res.resources]).toEqual([7, 3]);
+  });
+
+  it('reads baseline number 0, with the import time as when it was saved', () => {
+    expect(p.baseline).not.toBeNull();
+    expect(Object.keys(p.baseline!.tasks)).toEqual([String(uidOf('Design pages'))]);
+    expect(p.baseline!.tasks[uidOf('Design pages')]).toEqual({ start: '2026-03-05', finish: '2026-03-05', duration: 0, cost: 0, work: 0 });
+    expect(Math.abs(Date.now() - Date.parse(p.baseline!.savedAt))).toBeLessThan(60000);
   });
 
   it('produces a plan the scheduler can run, with the links respected', () => {
@@ -162,6 +169,25 @@ describe('Microsoft Project XML import: edge cases', () => {
     expect(r.warnings.join(' | ')).toMatch(/durations were not understood/);
     expect(r.warnings.join(' | ')).toMatch(/constraints had no date/);
     expect(r.project.name).toBe('plan.xml');
+  });
+
+  it('reads a full baseline: dates, duration, work and cost', () => {
+    const base = '<Baseline><Number>0</Number><Start>2026-03-02T08:00:00</Start><Finish>2026-03-04T17:00:00</Finish><Duration>PT24H0M0S</Duration><DurationFormat>7</DurationFormat><Work>PT20H30M0S</Work><Cost>1234.5</Cost></Baseline>';
+    const r = projectFromMspXml(wrap(`<Tasks>${task(1, 'A', 1, dur(16) + base)}${task(2, 'B', 1, dur(8))}</Tasks>`));
+    expect(r.warnings).toEqual([]);
+    expect(Object.keys(r.project.baseline!.tasks)).toEqual([String(r.project.tasks[0].uid)]);
+    expect(r.project.baseline!.tasks[r.project.tasks[0].uid]).toEqual({ start: '2026-03-02', finish: '2026-03-04', duration: 3, cost: 1234.5, work: 20.5 });
+  });
+
+  it('still warns about other baselines, which are not imported', () => {
+    const other = '<Baseline><Number>1</Number><Start>2026-03-02T08:00:00</Start></Baseline>';
+    const only = projectFromMspXml(wrap(`<Tasks>${task(1, 'A', 1, dur(8) + other)}</Tasks>`));
+    expect(only.project.baseline).toBeNull();
+    expect(only.warnings.join(' | ')).toMatch(/baseline was not imported/);
+    const first = '<Baseline><Number>0</Number><Start>2026-03-02T08:00:00</Start></Baseline>';
+    const both = projectFromMspXml(wrap(`<Tasks>${task(1, 'A', 1, dur(8) + first + other)}</Tasks>`));
+    expect(both.project.baseline).not.toBeNull();
+    expect(both.warnings.join(' | ')).toMatch(/other baselines were not imported/);
   });
 
   it('handles a large plan quickly', () => {
