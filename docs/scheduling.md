@@ -54,3 +54,10 @@ Project start **Monday 2 March 2026**, working Monday–Friday, no holidays:
 | 5 | Launch (milestone) | 0d | 3, 4 | Fri 13 Mar | Fri 13 Mar | 0 | ✓ |
 
 Build and Test each wait for their FS link — Build's Thursday start crosses the weekend to finish Wednesday. Document also starts Thursday after Design, but it only needs to be done before Launch on Friday 13th, so it carries **5 working days of slack**. Slip Document more than that and Launch moves; Design, Build and Test are the critical path — slip any of them by a day and the project finishes a day later.
+
+## Glossary
+
+- [Lag](#links-and-lag) is the waiting time built into a link between tasks. For example, paint may need two working days to dry before you can add a second coat.
+- A [baseline](tracking.md#1-set-a-baseline-before-work-starts) is a saved copy of the approved plan you can compare with current dates and costs.
+- A person is [overallocated](resources.md#too-much-work) when their tasks add up to more than their available time. Two tasks at 60% each on the same day exceed a full-time person's 100% limit.
+- [Leveling](resources.md#leveling) moves tasks to reduce overlaps without changing who does the work. It can push the finish date back.
