@@ -84,9 +84,9 @@ export function StatusBar() {
         ))}
       </div>
       <div className="sb-zoom" title="Timescale zoom">
-        <button className="z-btn" aria-label="Zoom out" onClick={() => setZoom(zi - 1)}>−</button>
+        <button className="z-btn" aria-label="Zoom out" disabled={zi <= 0} onClick={() => setZoom(zi - 1)}>−</button>
         <input type="range" min={0} max={3} step={1} value={zi} aria-label="Timescale zoom" onChange={e => setZoom(+e.target.value)} />
-        <button className="z-btn" aria-label="Zoom in" onClick={() => setZoom(zi + 1)}>+</button>
+        <button className="z-btn" aria-label="Zoom in" disabled={zi >= ZOOMS.length - 1} onClick={() => setZoom(zi + 1)}>+</button>
         <button className="z-btn z-fit" title="Fit the whole project in the chart" aria-label="Fit the whole project in the chart" onClick={fitProject}><Icon name="fit" /></button>
       </div>
     </footer>

@@ -36,6 +36,16 @@ const fs = require('fs');
     eq(p.errors, [], 'errors'); await p.context().close(); });
   await step('gantt: zoom in/out and timescales', async () => {
     await stat('Gantt Chart'); for (const t of ['Zoom in', 'Zoom in', 'Zoom out', 'Zoom out', 'Zoom out']) { await stat(t); } await pg.locator('.statusbar input[type=range]').fill('3'); await pg.waitForTimeout(300); await pg.locator('.statusbar input[type=range]').fill('0'); await clean(pg); });
+  await step('gantt: zoom buttons are off at the ends of the scale', async () => {
+    const out = pg.locator('.statusbar button[aria-label="Zoom out"]'), into = pg.locator('.statusbar button[aria-label="Zoom in"]'), slider = pg.locator('.statusbar input[type=range]');
+    const off = async () => [await slider.inputValue(), await out.isDisabled(), await into.isDisabled()];
+    await slider.fill('0'); eq(await off(), ['0', true, false], 'first step');
+    for (const want of [['1', false, false], ['2', false, false], ['3', false, true]]) { await into.click(); eq(await off(), want, 'after Zoom in'); }
+    for (const want of [['2', false, false], ['1', false, false], ['0', true, false]]) { await out.click(); eq(await off(), want, 'after Zoom out'); }
+    await pg.locator('.statusbar button[aria-label="Fit the whole project in the chart"]').click(); await pg.waitForTimeout(300); const fit = await off(); eq(fit, [fit[0], fit[0] === '0', fit[0] === '3'], 'after Fit');
+    await tab(pg, 'View'); const scale = pg.locator('.ribbon select').filter({ has: pg.locator('option[value="quarter"]') });
+    for (const [v, want] of [['quarter', ['3', false, true]], ['day', ['0', true, false]]]) { await scale.selectOption(v); eq(await off(), want, 'timescale ' + v); }
+    return 'fit: step ' + fit[0]; });
   await step('gantt: show-all / top-level / selected-only subtasks', async () => {
     await tab(pg, 'View'); const n0 = await pg.locator('table.grid tbody tr').count(); await pg.locator('.ribbon button[title="Show only top-level tasks"]').click(); await pg.waitForTimeout(250); const n1 = await pg.locator('table.grid tbody tr').count();
     await pg.locator('.ribbon button[title="Show all subtasks"]').click(); await pg.waitForTimeout(250); const n2 = await pg.locator('table.grid tbody tr').count(); ok(n1 < n0 && n2 === n0, [n0, n1, n2].join(',')); return [n0, n1, n2].join('→'); });
