@@ -721,6 +721,7 @@ describe('setPreds', () => {
     expect(task(b).preds).toEqual([]);
   });
 });
+
 describe('setBaseline', () => {
   it('saves a baseline at once when there is none, turns a Draft plan into Baselined, and shows the baseline', () => {
     const [a] = openPlan([['A', 1]]);
