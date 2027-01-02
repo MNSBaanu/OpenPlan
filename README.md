@@ -42,6 +42,7 @@ Then open http://localhost:5173.
 ## Documentation
 
 - [Import tasks](docs/import-tasks.md)
+- [Keep your work safe](docs/saving.md)
 - [Save, export and print](docs/export.md)
 - [How dates are calculated](docs/scheduling.md)
 - [Track progress](docs/tracking.md)
