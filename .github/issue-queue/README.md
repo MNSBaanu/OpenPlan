@@ -2,7 +2,7 @@
 
 Ready-written issues that are posted automatically, so there are always issues for contributors to pick up.
 
-The workflow `.github/workflows/issue-queue.yml` counts the **available** issues: open, labelled `good first issue` or `help wanted`, with nobody assigned and no comment from anyone but the maintainer. When fewer than 10 are available, it posts the next files from this folder, in file-name order, until there are 10 again.
+The workflow `.github/workflows/issue-queue.yml` counts the **available** issues: open, labelled `good first issue` or `help wanted`, with nobody assigned and no comment from anyone but the maintainer. When fewer than 20 are available, it posts the next files from this folder, in file-name order, until there are 20 again.
 
 ## Add an issue
 
